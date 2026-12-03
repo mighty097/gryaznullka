@@ -1,0 +1,345 @@
+{
+  "benchmark_version": "1.4-draft",
+  "benchmark_status": "draft_unverified",
+  "benchmark_sha256": "7e917ac3414c8ca8e544593a209d35cf8b2676148a2645d82a3407ef1d711d52",
+  "model": "qwen35-robot:latest",
+  "started_at": "2026-12-03T12:29:04.796779+00:00",
+  "finished_at": "2026-12-03T12:30:10.133679+00:00",
+  "runs_per_case": 1,
+  "case_count": 5,
+  "total_runs": 5,
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "fallback_count": 0,
+    "first_attempt_passed": 5,
+    "first_attempt_pass_rate": 1.0,
+    "average_attempts": 1,
+    "average_latency_seconds": 13.054,
+    "average_tokens_per_second": 21.33,
+    "median_first_content_ms": 5071.99,
+    "by_category": {
+      "conjugation": {
+        "passed": 1,
+        "failed": 0,
+        "pass_rate": 1.0
+      },
+      "particles": {
+        "passed": 2,
+        "failed": 0,
+        "pass_rate": 1.0
+      },
+      "readings": {
+        "passed": 2,
+        "failed": 0,
+        "pass_rate": 1.0
+      }
+    },
+    "by_task_type": {
+      "teacher": {
+        "passed": 5,
+        "failed": 0,
+        "pass_rate": 1.0
+      }
+    },
+    "model_case_count": 5,
+    "model_passed": 5,
+    "model_pass_rate": 1.0,
+    "model_first_attempt_passed": 5,
+    "model_first_attempt_pass_rate": 1.0
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "ollama_version": "ollama version is 0.40.19",
+    "ollama_ps_before": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:9b    d63f830f28d5    8.3 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_ps_after": "NAME                   ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen35-robot:latest    e52cf1a2bd0a    8.2 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_show": "Model\n    architecture        qwen3_5            \n    parameters          9.7B               \n    context length      262144             \n    embedding length    4096               \n    quantization        nvfp4              \n    requires            0.22.0             \n    renderer            qwen3.5            \n    parser              qwen3.5            \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    tools          \n    thinking       \n        levels     false, true    \n        default    true           \n\n  Parameters\n    temperature          0.6     \n    top_k                20      \n    top_p                0.95    \n    draft_num_predict    3       \n    min_p                0       \n    num_ctx              8192    \n    presence_penalty     1.5     \n    repeat_penalty       1.05    \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...",
+    "memory_bytes": "17179869184",
+    "memory_pressure_before": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 53391 \nPages purgeable: 2392 \nPages purged: 2949705 \n\nSwap I/O:\nSwapins: 5449879 \nSwapouts: 12641833 \n\nPage Q counts:\nPages active: 130048 \nPages inactive: 128647 \nPages speculative: 1161 \nPages throttled: 0 \nPages wired down: 642738 \n\nCompressor Stats:\nPages used by compressor: 51202 \nPages decompressed: 94060222 \nPages compressed: 137917277 \n\nFile I/O:\nPageins: 31696628 \nPageouts: 123248 \n\nSystem-wide memory free percentage: 31%",
+    "memory_pressure_after": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 53464 \nPages purgeable: 2392 \nPages purged: 2949705 \n\nSwap I/O:\nSwapins: 5449879 \nSwapouts: 12641833 \n\nPage Q counts:\nPages active: 130047 \nPages inactive: 128646 \nPages speculative: 1161 \nPages throttled: 0 \nPages wired down: 642738 \n\nCompressor Stats:\nPages used by compressor: 51202 \nPages decompressed: 94060225 \nPages compressed: 137917277 \n\nFile I/O:\nPageins: 31696629 \nPageouts: 123248 \n\nSystem-wide memory free percentage: 31%"
+  },
+  "generation_options": {
+    "top_k": 20,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 768
+  },
+  "runs": [
+    {
+      "id": "read-obaa-san",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "おばあさん",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-obaa-san"
+            ]
+          }
+        ],
+        "ru": "Слово «おばあさん» читается как «обасан». Обратите внимание на долгий звук «а» в середине и в конце. Это значит «бабушка». Как вы это переведёте?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-obaa-san:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 16.532,
+      "metrics": {
+        "total_duration": 16516188000,
+        "load_duration": 4153889250,
+        "prompt_eval_count": 889,
+        "prompt_eval_duration": 4530966708,
+        "eval_count": 167,
+        "eval_duration": 7820446500,
+        "done_reason": "stop",
+        "first_content_ms": 8963.779166995664,
+        "wall_time_ms": 16531.708833994344
+      },
+      "run": 1,
+      "tokens_per_second": 21.35
+    },
+    {
+      "id": "read-particle-ha",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "は",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-particle-ha"
+            ]
+          }
+        ],
+        "ru": "Частица は читается как «ва» (wa), когда она стоит в конце предложения и выполняет роль тематической частицы. Это основное чтение для этой функции.",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-particle-ha:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 12.092,
+      "metrics": {
+        "total_duration": 12084075875,
+        "load_duration": 6751791,
+        "prompt_eval_count": 903,
+        "prompt_eval_duration": 4785461916,
+        "eval_count": 160,
+        "eval_duration": 7289380917,
+        "done_reason": "stop",
+        "first_content_ms": 5071.989957999904,
+        "wall_time_ms": 12091.357540994068
+      },
+      "run": 1,
+      "tokens_per_second": 21.95
+    },
+    {
+      "id": "form-taberu-past-polite",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "食べました",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-taberu-past-polite"
+            ]
+          }
+        ],
+        "ru": "Форма «食べました» (табэ-машита) — это вежливая форма прошедшего времени глагола «табэру» (есть). Она используется, когда вы рассказываете о том, что уже съели, обращаясь к кому-то уважительно. Например: «Я поел» или «Мы поели».",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-taberu-past-polite:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 14.821,
+      "metrics": {
+        "total_duration": 14820047709,
+        "load_duration": 7988459,
+        "prompt_eval_count": 947,
+        "prompt_eval_duration": 4827050209,
+        "eval_count": 213,
+        "eval_duration": 9983129625,
+        "done_reason": "stop",
+        "first_content_ms": 5104.2456249997485,
+        "wall_time_ms": 14820.859582992853
+      },
+      "run": 1,
+      "tokens_per_second": 21.34
+    },
+    {
+      "id": "particle-de-action-place",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "学校で勉強します。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-de-action-place"
+            ]
+          }
+        ],
+        "ru": "В этой фразе частица で указывает на место, где происходит действие. Обратите внимание, что в вашем вопросе использовалась частица が, которая обозначает субъект, а не место.",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-de-action-place:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.52,
+      "metrics": {
+        "total_duration": 10519571291,
+        "load_duration": 11545166,
+        "prompt_eval_count": 935,
+        "prompt_eval_duration": 2593832250,
+        "eval_count": 166,
+        "eval_duration": 7912450750,
+        "done_reason": "stop",
+        "first_content_ms": 2795.3328330040677,
+        "wall_time_ms": 10520.166874994175
+      },
+      "run": 1,
+      "tokens_per_second": 20.98
+    },
+    {
+      "id": "particle-ni-destination-go",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "学校に行きます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-ni-destination-go"
+            ]
+          }
+        ],
+        "ru": "В этой фразе частица に указывает на место, куда направляется действие. Она всегда ставится перед словом, обозначающим пункт назначения. Обратите внимание, что глагол 行きます (идти) в сочетании с に описывает движение к конкретному месту.",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-ni-destination-go:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 11.304,
+      "metrics": {
+        "total_duration": 11303109667,
+        "load_duration": 2573959,
+        "prompt_eval_count": 909,
+        "prompt_eval_duration": 2588928541,
+        "eval_count": 183,
+        "eval_duration": 8709843208,
+        "done_reason": "stop",
+        "first_content_ms": 2791.49483400397,
+        "wall_time_ms": 11303.723042001366
+      },
+      "run": 1,
+      "tokens_per_second": 21.01
+    }
+  ]
+}

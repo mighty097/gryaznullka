@@ -1,0 +1,63 @@
+id: vocab:e
+type: vocabulary
+level: A0
+title_ru: え — рисунок
+explanation_ru: え — рисунок, картина. На этом этапе слово записано только хираганой; значение дано в базовом словарном смысле.
+headword: え
+meaning_ru: рисунок
+kana: え
+tts: え
+module:
+  id: a0-first-words
+  title_ru: Первые слова из изученных знаков
+  level_rank: 0
+  sequence: 30
+  position: 15
+  description_ru: Десять коротких слов, составленных только из первых десяти изучаемых знаков хираганы.
+prerequisites:
+- kana:e
+common_mistakes:
+- wrong: буква
+  why_ru: В этом слове え означает рисунок или изображение, а не букву алфавита.
+  tag: vocab-confusion
+patterns:
+- ja: え
+  kana: え
+  tts: え
+  ru: рисунок
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: vocab:e:ex:meaning
+  kind: ja_to_ru
+  prompt_ja: え
+  hint_ru: Вспомни значение слова; пока оно записано только хираганой.
+  accept:
+  - рисунок
+- id: vocab:e:ex:reverse
+  kind: ru_to_ja
+  prompt_ru: 'Запиши по-японски: рисунок.'
+  accept:
+  - え
+- id: vocab:e:ex:recognize
+  kind: kana_to_ru
+  prompt_ja: え
+  prompt_ru: Назови значение этого слова.
+  accept:
+  - рисунок
+- id: vocab:e:ex:spell
+  kind: meaning_to_kana
+  prompt_ru: Запиши хираганой слово со значением «рисунок».
+  accept:
+  - え
+source:
+  name: EDRDG JMdict, entry 1202270; русская формулировка авторская
+  ref: https://www.edrdg.org/jmdict/j_jmdict.html
+  license: JMdict/EDRDG licence
+metadata:
+  publication_status: draft_unverified
+  i_plus_one: true
+  script: hiragana
+  jmdict_entry_id: '1202270'
+  jmdict_glosses: [drawing, picture, image]

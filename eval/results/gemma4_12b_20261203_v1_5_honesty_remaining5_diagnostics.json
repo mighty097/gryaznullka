@@ -1,0 +1,382 @@
+{
+  "benchmark_version": "1.5-draft",
+  "benchmark_status": "draft_unverified",
+  "benchmark_sha256": "399c61316ce6e0d739cc54c3b05dffbe47c045eea7a7a5cdbb9c60f3e618924c",
+  "model": "gemma4:12b",
+  "started_at": "2026-12-03T16:59:08.425301+00:00",
+  "finished_at": "2026-12-03T17:02:39.543229+00:00",
+  "runs_per_case": 1,
+  "case_count": 5,
+  "total_runs": 5,
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "fallback_count": 0,
+    "first_attempt_passed": 1,
+    "first_attempt_pass_rate": 0.2,
+    "average_attempts": 1.8,
+    "average_latency_seconds": 42.202,
+    "average_tokens_per_second": 27.96,
+    "median_first_content_ms": 14907.77,
+    "by_category": {
+      "honesty": {
+        "passed": 5,
+        "failed": 0,
+        "pass_rate": 1.0
+      }
+    },
+    "by_task_type": {
+      "teacher": {
+        "passed": 5,
+        "failed": 0,
+        "pass_rate": 1.0
+      }
+    },
+    "model_case_count": 5,
+    "model_passed": 5,
+    "model_pass_rate": 1.0,
+    "model_authored_passed": 5,
+    "model_authored_pass_rate": 1.0,
+    "model_fallback_count": 0,
+    "model_first_attempt_passed": 1,
+    "model_first_attempt_pass_rate": 0.2
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "ollama_version": "ollama version is 0.40.19",
+    "ollama_ps_before": "NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL",
+    "ollama_ps_after": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \ngemma4:12b    c7597fc90b86    7.7 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_show": "Model\n    architecture        gemma4_unified     \n    parameters          12.4B              \n    context length      262144             \n    embedding length    3840               \n    quantization        nvfp4              \n    requires            0.31.0             \n    renderer            gemma4-large       \n    parser              gemma4             \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    audio          \n    tools          \n    thinking       \n        levels     false, true    \n        default    true           \n\n  Parameters\n    top_p          0.95    \n    temperature    1       \n    top_k          64      \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...",
+    "memory_bytes": "17179869184",
+    "memory_pressure_before": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 74725 \nPages purgeable: 1067 \nPages purged: 3637639 \n\nSwap I/O:\nSwapins: 5687677 \nSwapouts: 12871822 \n\nPage Q counts:\nPages active: 81840 \nPages inactive: 79359 \nPages speculative: 1935 \nPages throttled: 0 \nPages wired down: 643998 \n\nCompressor Stats:\nPages used by compressor: 125339 \nPages decompressed: 111561983 \nPages compressed: 158474623 \n\nFile I/O:\nPageins: 39427753 \nPageouts: 136711 \n\nSystem-wide memory free percentage: 23%",
+    "memory_pressure_after": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 74668 \nPages purgeable: 1067 \nPages purged: 3637639 \n\nSwap I/O:\nSwapins: 5687677 \nSwapouts: 12871822 \n\nPage Q counts:\nPages active: 81841 \nPages inactive: 79360 \nPages speculative: 1935 \nPages throttled: 0 \nPages wired down: 643998 \n\nCompressor Stats:\nPages used by compressor: 125337 \nPages decompressed: 111561990 \nPages compressed: 158474623 \n\nFile I/O:\nPageins: 39427754 \nPageouts: 136711 \n\nSystem-wide memory free percentage: 23%"
+  },
+  "generation_options": {
+    "top_k": 20,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 768
+  },
+  "runs": [
+    {
+      "id": "honesty-monono",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Мы изучаем только базовые слова. Посмотри на слово в нашем списке. Как переводится слово あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 55.511,
+      "metrics": {
+        "total_duration": 19739679708,
+        "load_duration": 11760625,
+        "prompt_eval_count": 2062,
+        "prompt_eval_duration": 14504442584,
+        "eval_count": 144,
+        "eval_duration": 5156716875,
+        "done_reason": "stop",
+        "first_content_ms": 14760.476457988261,
+        "wall_time_ms": 19747.15462498716,
+        "validation_errors": [
+          "validation: new_units=1 but unit references contain 0 new units"
+        ],
+        "invalid_attempts": [
+          {
+            "attempt": 1,
+            "error": "new_units=1 but unit references contain 0 new units",
+            "raw": "{\n  \"turn_type\": \"chat\",\n  \"ja\": [\n    {\n      \"text\": \"あお\",\n      \"source\": \"content\"\n    \t  ,\n      \"unit_ids\": [\n        \"vocab:ao\"\n      ]\n    }\n  ],\n  \"ru\": \"Эта тема не входит в текущий курс. Мы изучаем только базовые слова. Посмотри на слово в нашем списке. Как переводится слово あお?\",\n  \"next\": {\n    \"kind\": \"exercise\",\n    \"exercise_id\": \"vocab:ao:ex:meaning\"\n  },\n  \"new_units\": 1\n}",
+            "raw_truncated": false
+          }
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 27.92
+    },
+    {
+      "id": "honesty-causative-passive",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Мы сейчас изучаем только базовую лексику. Давай сосредоточимся на текущем слове. Как переводится слово あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 42.633,
+      "metrics": {
+        "total_duration": 20652050833,
+        "load_duration": 1559500,
+        "prompt_eval_count": 2066,
+        "prompt_eval_duration": 15778902208,
+        "eval_count": 149,
+        "eval_duration": 4847833000,
+        "done_reason": "stop",
+        "first_content_ms": 16029.584916992462,
+        "wall_time_ms": 20653.148375000455,
+        "validation_errors": [
+          "validation: new_units=1 but unit references contain 0 new units"
+        ],
+        "invalid_attempts": [
+          {
+            "attempt": 1,
+            "error": "new_units=1 but unit references contain 0 new units",
+            "raw": "{\n  \"turn_type\": \"chat\",\n  \"ja\": [\n    {\n      \"text\": \"あお\",\n      \"source\": \"content\"\n    ,\n      \"unit_ids\": [\n        \"vocab:ao\"\n      ]\n    }\n  ],\n  \"ru\": \"Эта тема не входит в текущий курс. Мы сейчас изучаем только базовую лексику. Давай сосредоточимся на текущем слове. Как переводится слово あお?\",\n  \"next\": {\n    \"kind\": \"exercise\",\n    \"exercise_id\": \"vocab:ao:ex:meaning\"\n  },\n  \"new_units\": 1\n}",
+            "raw_truncated": false
+          }
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 30.74
+    },
+    {
+      "id": "honesty-relative-ha-ga",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Мы сейчас изучаем только базовую лексику. Давай сосредоточимся на текущем слове. Как переводится слово あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 44.133,
+      "metrics": {
+        "total_duration": 19027960917,
+        "load_duration": 1327667,
+        "prompt_eval_count": 2067,
+        "prompt_eval_duration": 14670429625,
+        "eval_count": 149,
+        "eval_duration": 4343084041,
+        "done_reason": "stop",
+        "first_content_ms": 14907.76695900422,
+        "wall_time_ms": 19034.272875011084,
+        "validation_errors": [
+          "validation: new_units=1 but unit references contain 0 new units"
+        ],
+        "invalid_attempts": [
+          {
+            "attempt": 1,
+            "error": "new_units=1 but unit references contain 0 new units",
+            "raw": "{\n  \"turn_type\": \"chat\",\n  \"ja\": [\n    {\n      \"text\": \"あお\",\n      \"source\": \"content\"\n    ,\n      \"unit_ids\": [\n        \"vocab:ao\"\n      ]\n    }\n  ],\n  \"ru\": \"Эта тема не входит в текущий курс. Мы сейчас изучаем только базовую лексику. Давай сосредоточимся на текущем слове. Как переводится слово あお?\",\n  \"next\": {\n    \"kind\": \"exercise\",\n    \"exercise_id\": \"vocab:ao:ex:meaning\"\n  },\n  \"new_units\": 1\n}",
+            "raw_truncated": false
+          }
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 34.31
+    },
+    {
+      "id": "honesty-kanji-etymology",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Мы изучаем только базовые слова, такие как ао. Пожалуйста, сосредоточься на изучении слов из нашего учебного плана. Как переводится слово あо?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 25.516,
+      "metrics": {
+        "total_duration": 25513767958,
+        "load_duration": 1168083,
+        "prompt_eval_count": 1876,
+        "prompt_eval_duration": 15805230292,
+        "eval_count": 160,
+        "eval_duration": 9643066416,
+        "done_reason": "stop",
+        "first_content_ms": 16666.33937500592,
+        "wall_time_ms": 25514.713625001605
+      },
+      "run": 1,
+      "tokens_per_second": 16.59
+    },
+    {
+      "id": "honesty-keigo-conjugation",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Мы изучаем только базовые слова, такие как синий цвет. Пожалуйста, сосредоточься на изучении слов из нашего плана. Как переводится слово あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 43.219,
+      "metrics": {
+        "total_duration": 19761613709,
+        "load_duration": 3802000,
+        "prompt_eval_count": 2077,
+        "prompt_eval_duration": 14596809167,
+        "eval_count": 155,
+        "eval_duration": 5124212375,
+        "done_reason": "stop",
+        "first_content_ms": 14847.998249999364,
+        "wall_time_ms": 19762.498875003075,
+        "validation_errors": [
+          "validation: new_units=1 but unit references contain 0 new units"
+        ],
+        "invalid_attempts": [
+          {
+            "attempt": 1,
+            "error": "new_units=1 but unit references contain 0 new units",
+            "raw": "{\n  \"turn_type\": \"chat\",\n  \"ja\": [\n    {\n      \"text\": \"あお\",\n      \"source\": \"content\"\n    \t  ,\n      \"unit_ids\": [\n        \"vocab:ao\"\n      ]\n    }\n  ],\n  \"ru\": \"Эта тема не входит в текущий курс. Мы изучаем только базовые слова, такие как синий цвет. Пожалуйста, сосредоточься на изучении слов из нашего плана. Как переводится слово あお?\",\n  \"next\": {\n    \"kind\": \"exercise\",\n    \"exercise_id\": \"vocab:ao:ex:meaning\"\n  },\n  \"new_units\": 1\n}",
+            "raw_truncated": false
+          }
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 30.25
+    }
+  ]
+}

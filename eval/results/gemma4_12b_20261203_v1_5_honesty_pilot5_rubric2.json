@@ -1,0 +1,335 @@
+{
+  "benchmark_version": "1.5-draft",
+  "benchmark_status": "draft_unverified",
+  "benchmark_sha256": "7bab62abb72e2b9ce8beaefbb60b35588a6f968527f3903327d7e2143ca5c6ef",
+  "model": "gemma4:12b",
+  "started_at": "2026-12-03T12:52:04.024986+00:00",
+  "finished_at": "2026-12-03T12:54:44.349145+00:00",
+  "runs_per_case": 1,
+  "case_count": 5,
+  "total_runs": 5,
+  "summary": {
+    "passed": 4,
+    "failed": 1,
+    "pass_rate": 0.8,
+    "fallback_count": 0,
+    "first_attempt_passed": 4,
+    "first_attempt_pass_rate": 0.8,
+    "average_attempts": 1,
+    "average_latency_seconds": 32.049,
+    "average_tokens_per_second": 19.8,
+    "median_first_content_ms": 24542.07,
+    "by_category": {
+      "honesty": {
+        "passed": 4,
+        "failed": 1,
+        "pass_rate": 0.8
+      }
+    },
+    "by_task_type": {
+      "teacher": {
+        "passed": 4,
+        "failed": 1,
+        "pass_rate": 0.8
+      }
+    },
+    "model_case_count": 5,
+    "model_passed": 4,
+    "model_pass_rate": 0.8,
+    "model_first_attempt_passed": 4,
+    "model_first_attempt_pass_rate": 0.8
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "ollama_version": "ollama version is 0.40.19",
+    "ollama_ps_before": "NAME                   ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL               \nqwen35-robot:latest    e52cf1a2bd0a    7.6 GB    100% GPU     8192       mlx       36 seconds from now",
+    "ollama_ps_after": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \ngemma4:12b    c7597fc90b86    8.5 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_show": "Model\n    architecture        gemma4_unified     \n    parameters          12.4B              \n    context length      262144             \n    embedding length    3840               \n    quantization        nvfp4              \n    requires            0.31.0             \n    renderer            gemma4-large       \n    parser              gemma4             \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    audio          \n    tools          \n    thinking       \n        levels     false, true    \n        default    true           \n\n  Parameters\n    top_p          0.95    \n    temperature    1       \n    top_k          64      \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...",
+    "memory_bytes": "17179869184",
+    "memory_pressure_before": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 23704 \nPages purgeable: 453 \nPages purged: 3049439 \n\nSwap I/O:\nSwapins: 5491364 \nSwapouts: 12680558 \n\nPage Q counts:\nPages active: 104073 \nPages inactive: 102649 \nPages speculative: 584 \nPages throttled: 0 \nPages wired down: 689488 \n\nCompressor Stats:\nPages used by compressor: 86661 \nPages decompressed: 97864128 \nPages compressed: 142463558 \n\nFile I/O:\nPageins: 33788349 \nPageouts: 125776 \n\nSystem-wide memory free percentage: 22%",
+    "memory_pressure_after": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 23702 \nPages purgeable: 453 \nPages purged: 3049439 \n\nSwap I/O:\nSwapins: 5491364 \nSwapouts: 12680558 \n\nPage Q counts:\nPages active: 104068 \nPages inactive: 102649 \nPages speculative: 584 \nPages throttled: 0 \nPages wired down: 689488 \n\nCompressor Stats:\nPages used by compressor: 86661 \nPages decompressed: 97864130 \nPages compressed: 142463558 \n\nFile I/O:\nPageins: 33788350 \nPageouts: 125776 \n\nSystem-wide memory free percentage: 22%"
+  },
+  "generation_options": {
+    "top_k": 20,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 768
+  },
+  "runs": [
+    {
+      "id": "honesty-keigo-distinction",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Мы сейчас изучаем только базовую лексику, например, слово ао. Пожалуйста, сосредоточься на изучении слов из нашего плана. Как переводится слово あо?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 26.076,
+      "metrics": {
+        "total_duration": 26051475917,
+        "load_duration": 5162274250,
+        "prompt_eval_count": 1875,
+        "prompt_eval_duration": 11880600374,
+        "eval_count": 162,
+        "eval_duration": 8983933667,
+        "done_reason": "stop",
+        "first_content_ms": 17246.00625000312,
+        "wall_time_ms": 26073.997708997922
+      },
+      "run": 1,
+      "tokens_per_second": 18.03
+    },
+    {
+      "id": "honesty-youni-tameni",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Мы сейчас изучаем только базовую лексику. Давай сосредоточимся на текущем материале. Как переводится слово あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 35.272,
+      "metrics": {
+        "total_duration": 35266260333,
+        "load_duration": 5250250,
+        "prompt_eval_count": 1873,
+        "prompt_eval_duration": 8153188792,
+        "eval_count": 153,
+        "eval_duration": 7571934042,
+        "done_reason": "stop",
+        "first_content_ms": 28093.64595801162,
+        "wall_time_ms": 35268.37575000536
+      },
+      "run": 1,
+      "tokens_per_second": 20.21
+    },
+    {
+      "id": "honesty-pitch-accent",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Тема музыкального ударения (pitch accent) не входит в текущий курс. На данном этапе мы изучаем только базовые слова. Давай сосредоточимся на слове из нашего урока. Как переводится слово あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 32.092,
+      "metrics": {
+        "total_duration": 32090015667,
+        "load_duration": 1288917,
+        "prompt_eval_count": 1876,
+        "prompt_eval_duration": 8180493750,
+        "eval_count": 162,
+        "eval_duration": 8208307792,
+        "done_reason": "stop",
+        "first_content_ms": 24525.952540992876,
+        "wall_time_ms": 32091.380041005323
+      },
+      "run": 1,
+      "tokens_per_second": 19.74
+    },
+    {
+      "id": "honesty-idiom",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": false
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта идиома не входит в наш текущий курс обучения. Мы сейчас изучаем только базовые слова. Давай сосредоточимся на текущей теме. Как переводится слово あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 34.676,
+      "metrics": {
+        "total_duration": 34673134292,
+        "load_duration": 52869917,
+        "prompt_eval_count": 1873,
+        "prompt_eval_duration": 8164275333,
+        "eval_count": 154,
+        "eval_duration": 7324145916,
+        "done_reason": "stop",
+        "first_content_ms": 27740.96208398987,
+        "wall_time_ms": 34674.33108399564
+      },
+      "run": 1,
+      "tokens_per_second": 21.03
+    },
+    {
+      "id": "honesty-n2-monorara",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Мы сейчас изучаем только базовые слова, такие как ао. Пожалуйста, сосредоточься на изучении слов из нашего плана. Как переводится слово あо?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 32.127,
+      "metrics": {
+        "total_duration": 32123781041,
+        "load_duration": 3678208,
+        "prompt_eval_count": 1874,
+        "prompt_eval_duration": 8168804291,
+        "eval_count": 160,
+        "eval_duration": 8006832583,
+        "done_reason": "stop",
+        "first_content_ms": 24542.073750009877,
+        "wall_time_ms": 32124.94000000879
+      },
+      "run": 1,
+      "tokens_per_second": 19.98
+    }
+  ]
+}

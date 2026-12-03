@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "japanese-sensei-core"
+version = "0.6.0.dev0"
+description = "A local-first, model-agnostic core for a personal Japanese language tutor."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "LicenseRef-Proprietary"
+authors = [{ name = "Japanese Sensei contributors" }]
+dependencies = [
+    "PyYAML>=6.0",
+    "fsrs>=6,<7",
+    "fugashi>=1.4",
+    "unidic-lite>=1.0.8",
+]
+
+[project.scripts]
+sensei = "japanese_sensei.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

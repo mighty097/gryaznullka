@@ -1,0 +1,111 @@
+version: 1
+title: Japanese validator v1 — lexical and i+1 regression set
+source_status: technical_regression_draft
+dictionary_source_date: '2026-11-30'
+notes:
+  - This set checks dictionary lookup, token coverage and the one-new-word i+1 limit.
+  - It is not a native-speaker review or a full grammar/naturalness benchmark.
+  - Positive cases are isolated dictionary forms, not complete pedagogical sentences.
+max_new_terms: 1
+good:
+  - id: good-01
+    text: あい
+  - id: good-02
+    text: あお
+  - id: good-03
+    text: いえ
+  - id: good-04
+    text: いけ
+  - id: good-05
+    text: うえ
+  - id: good-06
+    text: え
+  - id: good-07
+    text: かお
+  - id: good-08
+    text: き
+  - id: good-09
+    text: きく
+  - id: good-10
+    text: こえ
+  - id: good-11
+    text: ねこ
+  - id: good-12
+    text: いぬ
+  - id: good-13
+    text: みず
+  - id: good-14
+    text: やま
+  - id: good-15
+    text: かわ
+  - id: good-16
+    text: そら
+  - id: good-17
+    text: はな
+  - id: good-18
+    text: ほん
+  - id: good-19
+    text: がくせい
+  - id: good-20
+    text: せんせい
+bad:
+  - id: bad-01
+    text: ぴゃぴゅぴょ
+    expected_issue: unknown_word
+  - id: bad-02
+    text: ゔぇぬほ
+    expected_issue: unknown_word
+  - id: bad-03
+    text: ぬぇん
+    expected_issue: unknown_word
+  - id: bad-04
+    text: びゃっきょ
+    expected_issue: unknown_word
+  - id: bad-05
+    text: ゔぉぴゃ
+    expected_issue: unknown_word
+  - id: bad-06
+    text: ぴょぬぇ
+    expected_issue: unknown_word
+  - id: bad-07
+    text: ぬぉゔぇ
+    expected_issue: unknown_word
+  - id: bad-08
+    text: ゔゃぴゅ
+    expected_issue: unknown_word
+  - id: bad-09
+    text: ぴぇんぬ
+    expected_issue: unknown_word
+  - id: bad-10
+    text: びゅぉ
+    expected_issue: unknown_word
+  - id: bad-11
+    text: ねこ いぬ
+    expected_issue: i_plus_one_exceeded
+  - id: bad-12
+    text: みず やま
+    expected_issue: i_plus_one_exceeded
+  - id: bad-13
+    text: そら はな
+    expected_issue: i_plus_one_exceeded
+  - id: bad-14
+    text: ほん みず
+    expected_issue: i_plus_one_exceeded
+  - id: bad-15
+    text: がくせい せんせい
+    expected_issue: i_plus_one_exceeded
+  - id: bad-16
+    text: いえ いけ
+    expected_issue: i_plus_one_exceeded
+  - id: bad-17
+    text: あお あい
+    expected_issue: i_plus_one_exceeded
+  - id: bad-18
+    text: かお こえ
+    expected_issue: i_plus_one_exceeded
+  - id: bad-19
+    text: きく ねこ
+    expected_issue: i_plus_one_exceeded
+  - id: bad-20
+    text: うえ ほん
+    expected_issue: i_plus_one_exceeded

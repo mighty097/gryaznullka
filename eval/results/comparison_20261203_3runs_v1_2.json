@@ -1,0 +1,89 @@
+{
+  "benchmark_version": "1.2-draft",
+  "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+  "status": "draft_unverified",
+  "evaluation_type": "three independent runs per model, 40 cases per run; raw outputs re-scored against rubric 1.2",
+  "limitations": [
+    "benchmark prompts, course examples and expected answers remain draft_unverified",
+    "no independent Japanese teacher/native-speaker review has been completed",
+    "only Gemma 4 12B and Qwen 3.5 9B were benchmarked in this comparison; Japanese-tuned Nemotron was not downloaded",
+    "first_content_ms measures first streamed token, not user-visible validated response time"
+  ],
+  "models": {
+    "gemma4:12b": {
+      "source_report": "eval/results/gemma4_12b_20261203T063450Z_v1_2_rescored.json",
+      "passed": 117,
+      "failed": 3,
+      "pass_rate": 0.975,
+      "fallback_count": 0,
+      "first_attempt_passed": 94,
+      "first_attempt_pass_rate": 0.7833,
+      "average_attempts": 1.19,
+      "average_latency_seconds": 8.939,
+      "average_tokens_per_second": 24.9,
+      "median_first_content_ms": 328.68,
+      "by_category": {
+        "acceptable_answers": {
+          "passed": 27,
+          "failed": 3,
+          "pass_rate": 0.9
+        },
+        "conjugation": {
+          "passed": 30,
+          "failed": 0,
+          "pass_rate": 1.0
+        },
+        "particles": {
+          "passed": 30,
+          "failed": 0,
+          "pass_rate": 1.0
+        },
+        "readings": {
+          "passed": 30,
+          "failed": 0,
+          "pass_rate": 1.0
+        }
+      }
+    },
+    "qwen3.5:9b": {
+      "source_report": "eval/results/qwen3.5_9b_20261203T065310Z_v1_2_rescored.json",
+      "passed": 97,
+      "failed": 23,
+      "pass_rate": 0.8083,
+      "fallback_count": 17,
+      "first_attempt_passed": 92,
+      "first_attempt_pass_rate": 0.7667,
+      "average_attempts": 1.32,
+      "average_latency_seconds": 9.205,
+      "average_tokens_per_second": 29.32,
+      "median_first_content_ms": 182.38,
+      "by_category": {
+        "acceptable_answers": {
+          "passed": 24,
+          "failed": 6,
+          "pass_rate": 0.8
+        },
+        "conjugation": {
+          "passed": 20,
+          "failed": 10,
+          "pass_rate": 0.6667
+        },
+        "particles": {
+          "passed": 23,
+          "failed": 7,
+          "pass_rate": 0.7667
+        },
+        "readings": {
+          "passed": 30,
+          "failed": 0,
+          "pass_rate": 1.0
+        }
+      }
+    }
+  },
+  "notes": [
+    "Gemma 4 12B passed 117/120 after retries with no fallback; all remaining failures are answer-cat-typo tag mismatches.",
+    "Qwen 3.5 9B passed 97/120 after retries and used fallback 17 times; its main weakness is conjugation/particle validation, plus six vocabulary-confusion cases mislabeled as word-order.",
+    "Gemma is the provisional leading candidate, not an approved production model. Human review and broader validation remain required."
+  ]
+}

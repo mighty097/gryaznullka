@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.japanese-sensei.backup</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/mighty093/Projects/japanese-sensei/.venv/bin/sensei</string>
+        <string>backup</string>
+        <string>--learner-db</string>
+        <string>/Users/mighty093/Projects/japanese-sensei/data/learner.sqlite</string>
+        <string>--backup-dir</string>
+        <string>/Users/mighty093/Projects/japanese-sensei/data/backups</string>
+        <string>--keep-days</string>
+        <string>30</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/mighty093/Projects/japanese-sensei</string>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>3</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    <key>RunAtLoad</key>
+    <false/>
+    <key>StandardOutPath</key>
+    <string>/Users/mighty093/Library/Logs/com.japanese-sensei.backup.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/mighty093/Library/Logs/com.japanese-sensei.backup.error.log</string>
+</dict>
+</plist>

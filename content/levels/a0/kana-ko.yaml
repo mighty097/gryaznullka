@@ -1,0 +1,64 @@
+id: kana:ko
+type: kana
+level: A0
+title_ru: Хирагана こ
+explanation_ru: 'Знак こ передаёт сочетание согласного и гласного, приблизительно «ко». Не добавляй после него отдельный гласный звук: это один слоговой знак.'
+headword: こ
+meaning_ru: Звук «ко» (приблизительно)
+kana: こ
+tts: こ
+module:
+  id: a0-hiragana-k-row
+  title_ru: 'Хирагана: ряд K'
+  level_rank: 0
+  sequence: 20
+  position: 14
+  description_ru: 'Пять знаков ряда K: か, き, く, け, こ. Каждый знак соответствует одной море — базовой ритмической единице японского языка.'
+prerequisites:
+- kana:a
+- kana:i
+- kana:u
+- kana:e
+- kana:o
+common_mistakes:
+- wrong: ко
+  why_ru: Русская подсказка показывает приблизительное чтение, но задание просит знак хираганы.
+  tag: script
+patterns:
+- ja: こ
+  kana: こ
+  tts: こ
+  ru: Знак хираганы для приблизительного звука «ко».
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: kana:ko:ex:write
+  kind: sound_ru_to_kana
+  prompt_ru: Запиши знак хираганы для звука «ко».
+  accept:
+  - こ
+- id: kana:ko:ex:sound
+  kind: kana_to_sound_ru
+  prompt_ja: こ
+  prompt_ru: Какой звук передаёт этот знак?
+  accept:
+  - ко
+- id: kana:ko:ex:identify
+  kind: identify_kana
+  prompt_ru: Назови знак хираганы для звука «ко».
+  accept:
+  - こ
+- id: kana:ko:ex:copy
+  kind: copy_kana
+  prompt_ru: Перепиши знак, который обозначает звук «ко».
+  accept:
+  - こ
+source:
+  name: Авторский учебный материал; таблица хираганы
+  ref: Проектная спецификация Sensei, раздел «Язык урока»
+  license: project-authored
+metadata:
+  publication_status: draft_unverified
+  script: hiragana
+  sound_ru_approximation: ко

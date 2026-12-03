@@ -1,0 +1,279 @@
+{
+  "title": "Sensei local model benchmark — three repeated runs",
+  "created_at": "2026-12-03",
+  "benchmark_version": "1.2-draft",
+  "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+  "case_count": 40,
+  "runs_per_case": 3,
+  "total_runs_per_model": 120,
+  "runtime": "Ollama 0.40.19 on macOS arm64, Apple Silicon GPU, NVFP4 models, context 8192",
+  "request_options_shared": {
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 768,
+    "think": false,
+    "response_format": "strict JSON schema"
+  },
+  "sampling_caveat": "The client explicitly sets temperature, context and output limit, but does not override top_k, top_p, min_p, presence_penalty or repeat_penalty. Those values are inherited from each Ollama Modelfile; therefore this is an operational integration comparison, not a fully normalized sampling-parameter experiment.",
+  "independence_caveat": "qwen35-robot:latest is a derived Qwen 3.5 9B variant, not an independent model family.",
+  "models": [
+    {
+      "model": "gemma4:12b",
+      "lineage": {
+        "family": "Gemma 4",
+        "parameters": "12.4B",
+        "quantization": "NVFP4",
+        "modelfile_defaults": {
+          "top_k": 64,
+          "top_p": 0.95,
+          "temperature": 1.0
+        }
+      },
+      "source_report": "gemma4_12b_20261203_full3run_v1_2_rescored.json",
+      "run_count": 120,
+      "case_count": 40,
+      "runs_per_case": 3,
+      "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+      "summary": {
+        "passed": 117,
+        "failed": 3,
+        "pass_rate": 0.975,
+        "fallback_count": 0,
+        "first_attempt_passed": 91,
+        "first_attempt_pass_rate": 0.7583,
+        "average_attempts": 1.22,
+        "average_latency_seconds": 8.443,
+        "average_tokens_per_second": 26.62,
+        "median_first_content_ms": 315.79,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 27,
+            "failed": 3,
+            "pass_rate": 0.9
+          },
+          "conjugation": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          },
+          "particles": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          },
+          "readings": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          }
+        }
+      },
+      "attempt_distribution": {
+        "1": 94,
+        "2": 26
+      },
+      "repeatability": {
+        "cases_with_identical_pass_fail_outcome": 40,
+        "total_cases": 40
+      },
+      "failed_cases": {
+        "answer-cat-typo": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "model": "qwen3.5:9b",
+      "lineage": {
+        "family": "Qwen 3.5",
+        "parameters": "9.7B",
+        "quantization": "NVFP4",
+        "modelfile_defaults": {
+          "top_k": 20,
+          "top_p": 0.95,
+          "temperature": 1.0,
+          "presence_penalty": 1.5,
+          "repeat_penalty": 1.0
+        }
+      },
+      "source_report": "qwen3_5_9b_20261203_full3run_v1_2_rescored.json",
+      "run_count": 120,
+      "case_count": 40,
+      "runs_per_case": 3,
+      "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+      "summary": {
+        "passed": 99,
+        "failed": 21,
+        "pass_rate": 0.825,
+        "fallback_count": 15,
+        "first_attempt_passed": 93,
+        "first_attempt_pass_rate": 0.775,
+        "average_attempts": 1.31,
+        "average_latency_seconds": 9.419,
+        "average_tokens_per_second": 27.26,
+        "median_first_content_ms": 161.18,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 24,
+            "failed": 6,
+            "pass_rate": 0.8
+          },
+          "conjugation": {
+            "passed": 19,
+            "failed": 11,
+            "pass_rate": 0.6333
+          },
+          "particles": {
+            "passed": 26,
+            "failed": 4,
+            "pass_rate": 0.8667
+          },
+          "readings": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          }
+        }
+      },
+      "attempt_distribution": {
+        "1": 99,
+        "2": 5,
+        "3": 16
+      },
+      "repeatability": {
+        "cases_with_identical_pass_fail_outcome": 36,
+        "total_cases": 40
+      },
+      "failed_cases": {
+        "form-taberu-masu": [
+          2
+        ],
+        "form-iku-masu": [
+          1,
+          2,
+          3
+        ],
+        "form-suru-masu": [
+          2,
+          3
+        ],
+        "form-kuru-masu": [
+          1,
+          2,
+          3
+        ],
+        "form-taberu-nai": [
+          1,
+          2
+        ],
+        "particle-wo-object": [
+          1,
+          2,
+          3
+        ],
+        "particle-ni-time": [
+          2
+        ],
+        "answer-school-confusion": [
+          1,
+          2,
+          3
+        ],
+        "answer-cat-confusion": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "model": "qwen35-robot:latest",
+      "lineage": {
+        "family": "Qwen 3.5 (derived robot variant)",
+        "parameters": "9.7B",
+        "quantization": "NVFP4",
+        "derived_from": "Qwen 3.5 9B",
+        "modelfile_defaults": {
+          "top_k": 20,
+          "top_p": 0.95,
+          "temperature": 0.6,
+          "min_p": 0.0,
+          "num_ctx": 8192,
+          "presence_penalty": 1.5,
+          "repeat_penalty": 1.05
+        }
+      },
+      "source_report": "qwen35_robot_20261203_full3run_v1_2_rescored.json",
+      "run_count": 120,
+      "case_count": 40,
+      "runs_per_case": 3,
+      "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+      "summary": {
+        "passed": 113,
+        "failed": 7,
+        "pass_rate": 0.9417,
+        "fallback_count": 1,
+        "first_attempt_passed": 108,
+        "first_attempt_pass_rate": 0.9,
+        "average_attempts": 1.06,
+        "average_latency_seconds": 10.455,
+        "average_tokens_per_second": 25.79,
+        "median_first_content_ms": 5498.44,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 24,
+            "failed": 6,
+            "pass_rate": 0.8
+          },
+          "conjugation": {
+            "passed": 29,
+            "failed": 1,
+            "pass_rate": 0.9667
+          },
+          "particles": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          },
+          "readings": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          }
+        }
+      },
+      "attempt_distribution": {
+        "1": 114,
+        "2": 5,
+        "3": 1
+      },
+      "repeatability": {
+        "cases_with_identical_pass_fail_outcome": 39,
+        "total_cases": 40
+      },
+      "failed_cases": {
+        "form-nomu-nai": [
+          3
+        ],
+        "answer-school-confusion": [
+          1,
+          2,
+          3
+        ],
+        "answer-cat-confusion": [
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  ],
+  "interpretation": [
+    "Gemma 4 12B has the highest post-retry score (117/120, 97.5%), zero fallback and 100% in readings, conjugation and particles. All three failures are the same feedback-tag case answer-cat-typo.",
+    "qwen35-robot:latest has the highest first-attempt pass rate (108/120, 90.0%) and 113/120 after retries (94.2%); six failures are two repeated feedback-tag confusions and one fallback on form-nomu-nai.",
+    "Qwen 3.5 9B reaches 99/120 (82.5%) and has 15 fallback events; failures cluster in conjugations, particle を and two feedback-tag confusions.",
+    "The 40-case set is draft_unverified and has not received human/native-speaker gold-label review. Three repetitions at temperature 0 are repeatability checks, not independent statistical samples."
+  ]
+}

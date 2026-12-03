@@ -1,0 +1,59 @@
+id: kana:a
+type: kana
+level: A0
+title_ru: Хирагана あ
+explanation_ru: 'Знак あ передаёт звук, близкий к русскому «а». Это первый гласный знак ряда хираганы. Русская запись только приблизительная: ориентируйся на японское звучание из аудио, когда оно будет подключено.'
+headword: あ
+meaning_ru: Звук «а» (приблизительно)
+kana: あ
+tts: あ
+module:
+  id: a0-hiragana-vowels
+  title_ru: 'Хирагана: гласные'
+  level_rank: 0
+  sequence: 10
+  position: 10
+  description_ru: Пять базовых гласных знаков хираганы. Порядок изучения — あ, い, う, え, お.
+prerequisites: []
+common_mistakes:
+- wrong: а
+  why_ru: Русская буква — только подсказка к звучанию; в задании требуется знак хираганы.
+  tag: script
+patterns:
+- ja: あ
+  kana: あ
+  tts: あ
+  ru: Знак хираганы для приблизительного звука «а».
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: kana:a:ex:write
+  kind: sound_ru_to_kana
+  prompt_ru: Запиши знак хираганы для звука «а».
+  accept:
+  - あ
+- id: kana:a:ex:sound
+  kind: kana_to_sound_ru
+  prompt_ja: あ
+  prompt_ru: Какой звук передаёт этот знак?
+  accept:
+  - а
+- id: kana:a:ex:identify
+  kind: identify_kana
+  prompt_ru: Назови знак хираганы для звука «а».
+  accept:
+  - あ
+- id: kana:a:ex:copy
+  kind: copy_kana
+  prompt_ru: Перепиши знак, который обозначает звук «а».
+  accept:
+  - あ
+source:
+  name: Авторский учебный материал; таблица хираганы
+  ref: Проектная спецификация Sensei, раздел «Язык урока»
+  license: project-authored
+metadata:
+  publication_status: draft_unverified
+  script: hiragana
+  sound_ru_approximation: а

@@ -1,0 +1,59 @@
+id: kana:i
+type: kana
+level: A0
+title_ru: Хирагана い
+explanation_ru: 'Знак い передаёт звук, близкий к русскому «и». Это второй гласный знак ряда хираганы. Русская запись только приблизительная: ориентируйся на японское звучание из аудио, когда оно будет подключено.'
+headword: い
+meaning_ru: Звук «и» (приблизительно)
+kana: い
+tts: い
+module:
+  id: a0-hiragana-vowels
+  title_ru: 'Хирагана: гласные'
+  level_rank: 0
+  sequence: 10
+  position: 11
+  description_ru: Пять базовых гласных знаков хираганы. Порядок изучения — あ, い, う, え, お.
+prerequisites: []
+common_mistakes:
+- wrong: и
+  why_ru: Русская буква помогает приблизительно вспомнить звук, но ответ нужно записать знаком хираганы.
+  tag: script
+patterns:
+- ja: い
+  kana: い
+  tts: い
+  ru: Знак хираганы для приблизительного звука «и».
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: kana:i:ex:write
+  kind: sound_ru_to_kana
+  prompt_ru: Запиши знак хираганы для звука «и».
+  accept:
+  - い
+- id: kana:i:ex:sound
+  kind: kana_to_sound_ru
+  prompt_ja: い
+  prompt_ru: Какой звук передаёт этот знак?
+  accept:
+  - и
+- id: kana:i:ex:identify
+  kind: identify_kana
+  prompt_ru: Назови знак хираганы для звука «и».
+  accept:
+  - い
+- id: kana:i:ex:copy
+  kind: copy_kana
+  prompt_ru: Перепиши знак, который обозначает звук «и».
+  accept:
+  - い
+source:
+  name: Авторский учебный материал; таблица хираганы
+  ref: Проектная спецификация Sensei, раздел «Язык урока»
+  license: project-authored
+metadata:
+  publication_status: draft_unverified
+  script: hiragana
+  sound_ru_approximation: и

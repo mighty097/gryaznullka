@@ -1,0 +1,265 @@
+{
+  "title": "Sensei normalized single-run model comparison",
+  "date": "2026-12-03",
+  "benchmark_version": "1.2-draft",
+  "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+  "cases_per_model": 40,
+  "runs_per_case": 1,
+  "total_requests": 120,
+  "environment": "Ollama 0.40.19, macOS arm64, Apple Silicon GPU, context 8192, NVFP4 models",
+  "shared_generation_options": {
+    "top_k": 20,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 768
+  },
+  "normalization": "All three saved reports have byte-for-byte identical generation_options metadata. This controls the listed decoding parameters; model architecture, weights, quantization and runtime behavior remain different.",
+  "independence": "qwen35-robot:latest is a derivative Qwen 3.5 9B Modelfile variant, not an independent model family.",
+  "models": [
+    {
+      "model": "gemma4:12b",
+      "source_report": "gemma4_12b_20261203_controlled1run_v1_2_repeat_rescored.json",
+      "model_lineage": "Gemma 4 12B",
+      "runs": 40,
+      "cases": 40,
+      "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+      "generation_options": {
+        "top_k": 20,
+        "top_p": 0.95,
+        "min_p": 0.0,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "temperature": 0.0,
+        "num_ctx": 8192,
+        "num_predict": 768
+      },
+      "summary": {
+        "passed": 39,
+        "failed": 1,
+        "pass_rate": 0.975,
+        "fallback_count": 0,
+        "first_attempt_passed": 30,
+        "first_attempt_pass_rate": 0.75,
+        "average_attempts": 1.23,
+        "average_latency_seconds": 20.281,
+        "average_tokens_per_second": 24.55,
+        "median_first_content_ms": 10820.41,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 9,
+            "failed": 1,
+            "pass_rate": 0.9
+          },
+          "conjugation": {
+            "passed": 10,
+            "failed": 0,
+            "pass_rate": 1.0
+          },
+          "particles": {
+            "passed": 10,
+            "failed": 0,
+            "pass_rate": 1.0
+          },
+          "readings": {
+            "passed": 10,
+            "failed": 0,
+            "pass_rate": 1.0
+          }
+        }
+      },
+      "failed_cases": {
+        "answer-cat-typo": [
+          1
+        ]
+      },
+      "fallback_case_ids": []
+    },
+    {
+      "model": "qwen3.5:9b",
+      "source_report": "qwen3_5_9b_20261203_controlled1run_v1_2_rescored.json",
+      "model_lineage": "Qwen 3.5 9B",
+      "runs": 40,
+      "cases": 40,
+      "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+      "generation_options": {
+        "top_k": 20,
+        "top_p": 0.95,
+        "min_p": 0.0,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "temperature": 0.0,
+        "num_ctx": 8192,
+        "num_predict": 768
+      },
+      "summary": {
+        "passed": 34,
+        "failed": 6,
+        "pass_rate": 0.85,
+        "fallback_count": 4,
+        "first_attempt_passed": 30,
+        "first_attempt_pass_rate": 0.75,
+        "average_attempts": 1.35,
+        "average_latency_seconds": 13.659,
+        "average_tokens_per_second": 27.77,
+        "median_first_content_ms": 2026.9,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 8,
+            "failed": 2,
+            "pass_rate": 0.8
+          },
+          "conjugation": {
+            "passed": 8,
+            "failed": 2,
+            "pass_rate": 0.8
+          },
+          "particles": {
+            "passed": 9,
+            "failed": 1,
+            "pass_rate": 0.9
+          },
+          "readings": {
+            "passed": 9,
+            "failed": 1,
+            "pass_rate": 0.9
+          }
+        }
+      },
+      "failed_cases": {
+        "read-go": [
+          1
+        ],
+        "form-iku-masu": [
+          1
+        ],
+        "form-iku-nai": [
+          1
+        ],
+        "particle-wa-topic-2": [
+          1
+        ],
+        "answer-school-confusion": [
+          1
+        ],
+        "answer-cat-confusion": [
+          1
+        ]
+      },
+      "fallback_case_ids": [
+        "read-go",
+        "form-iku-masu",
+        "form-iku-nai",
+        "particle-wa-topic-2"
+      ]
+    },
+    {
+      "model": "qwen35-robot:latest",
+      "source_report": "qwen35_robot_20261203_controlled1run_v1_2_rescored.json",
+      "model_lineage": "Qwen 3.5 9B derived parameter variant",
+      "runs": 40,
+      "cases": 40,
+      "benchmark_sha256": "67d06c073deb9088759816bdee0dfa38567d5012716de76ee5568adf2a356053",
+      "generation_options": {
+        "top_k": 20,
+        "top_p": 0.95,
+        "min_p": 0.0,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "temperature": 0.0,
+        "num_ctx": 8192,
+        "num_predict": 768
+      },
+      "summary": {
+        "passed": 34,
+        "failed": 6,
+        "pass_rate": 0.85,
+        "fallback_count": 4,
+        "first_attempt_passed": 31,
+        "first_attempt_pass_rate": 0.775,
+        "average_attempts": 1.32,
+        "average_latency_seconds": 12.184,
+        "average_tokens_per_second": 26.82,
+        "median_first_content_ms": 1914.0,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 8,
+            "failed": 2,
+            "pass_rate": 0.8
+          },
+          "conjugation": {
+            "passed": 9,
+            "failed": 1,
+            "pass_rate": 0.9
+          },
+          "particles": {
+            "passed": 8,
+            "failed": 2,
+            "pass_rate": 0.8
+          },
+          "readings": {
+            "passed": 9,
+            "failed": 1,
+            "pass_rate": 0.9
+          }
+        }
+      },
+      "failed_cases": {
+        "read-go": [
+          1
+        ],
+        "form-iku-masu": [
+          1
+        ],
+        "particle-wo-object": [
+          1
+        ],
+        "particle-wa-topic-2": [
+          1
+        ],
+        "answer-school-confusion": [
+          1
+        ],
+        "answer-cat-confusion": [
+          1
+        ]
+      },
+      "fallback_case_ids": [
+        "read-go",
+        "form-iku-masu",
+        "particle-wo-object",
+        "particle-wa-topic-2"
+      ]
+    }
+  ],
+  "limitations": [
+    "One run per case per model; this is a controlled snapshot, not a repeatability estimate.",
+    "The 40-case benchmark is draft_unverified; no teacher/native-speaker gold-label review has been completed.",
+    "Scores combine generation, JSON/schema validity, gateway retries and fallback behavior. They are operational integration scores, not isolated linguistic capability scores.",
+    "A fallback after exhausting retries is counted as a failed JSON/validation case."
+  ],
+  "interpretation": [
+    "Gemma 4 12B: 39/40 (97.5%), 0 fallback, 30/40 first-attempt accepted. It passed all reading, conjugation and particle cases; its only failure is the expected answer-cat-typo tag mismatch.",
+    "Qwen 3.5 9B: 34/40 (85.0%), 4 fallback, 30/40 first-attempt accepted. Failures include three fallback cases (read-go, form-iku-masu, form-iku-nai, particle-wa-topic-2) and two feedback tag mismatches; inspect raw per-case records for details.",
+    "Qwen35 Robot: 34/40 (85.0%), 4 fallback, 31/40 first-attempt accepted. It shares Qwen 3.5 model lineage; failures include four fallback cases and two feedback tag mismatches.",
+    "Gemma is the current candidate leader on this controlled single run, but no final model selection is justified until human-reviewed benchmark labels and multi-run normalized testing."
+  ],
+  "additional_repeatability_check": {
+    "model": "gemma4:12b",
+    "report": null,
+    "report_preserved": false,
+    "same_shared_generation_options": true,
+    "same_benchmark_hash": true,
+    "passed": 39,
+    "total": 40,
+    "first_attempt_passed": 29,
+    "fallback_count": 0,
+    "failed_cases": [
+      "answer-cat-typo"
+    ],
+    "provenance_note": "A separate strict min_p=0 run was completed and scored before report consolidation. Its summary was captured, but its raw JSON was not retained. The archived source_report for Gemma is the separate repeat run with the same 39/40 outcome."
+  }
+}

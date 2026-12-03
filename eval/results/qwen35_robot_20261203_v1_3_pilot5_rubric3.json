@@ -1,0 +1,265 @@
+{
+  "benchmark_version": "1.3-draft",
+  "benchmark_status": "draft_unverified",
+  "benchmark_sha256": "f01141d8f322c421897d3123be9639fb14491a708aabafa1137f0f55ce086574",
+  "model": "qwen35-robot:latest",
+  "started_at": "2026-12-03T12:05:32.956507+00:00",
+  "finished_at": "2026-12-03T12:05:59.990587+00:00",
+  "runs_per_case": 1,
+  "case_count": 5,
+  "total_runs": 5,
+  "summary": {
+    "passed": 1,
+    "failed": 4,
+    "pass_rate": 0.2,
+    "fallback_count": 0,
+    "first_attempt_passed": 1,
+    "first_attempt_pass_rate": 0.2,
+    "average_attempts": 1,
+    "average_latency_seconds": 5.394,
+    "average_tokens_per_second": 26.14,
+    "median_first_content_ms": 1366.33,
+    "by_category": {
+      "incorrect_answers": {
+        "passed": 1,
+        "failed": 4,
+        "pass_rate": 0.2
+      }
+    }
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "ollama_version": "ollama version is 0.40.19",
+    "ollama_ps_before": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:9b    d63f830f28d5    8.3 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_ps_after": "NAME                   ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen35-robot:latest    e52cf1a2bd0a    8.2 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_show": "Model\n    architecture        qwen3_5            \n    parameters          9.7B               \n    context length      262144             \n    embedding length    4096               \n    quantization        nvfp4              \n    requires            0.22.0             \n    renderer            qwen3.5            \n    parser              qwen3.5            \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    tools          \n    thinking       \n        levels     false, true    \n        default    true           \n\n  Parameters\n    temperature          0.6     \n    top_k                20      \n    top_p                0.95    \n    draft_num_predict    3       \n    min_p                0       \n    num_ctx              8192    \n    presence_penalty     1.5     \n    repeat_penalty       1.05    \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...",
+    "memory_bytes": "17179869184",
+    "memory_pressure_before": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 20295 \nPages purgeable: 195 \nPages purged: 2842223 \n\nSwap I/O:\nSwapins: 5247732 \nSwapouts: 12332305 \n\nPage Q counts:\nPages active: 182049 \nPages inactive: 160049 \nPages speculative: 883 \nPages throttled: 0 \nPages wired down: 596927 \n\nCompressor Stats:\nPages used by compressor: 46914 \nPages decompressed: 91348000 \nPages compressed: 134249744 \n\nFile I/O:\nPageins: 29974689 \nPageouts: 121689 \n\nSystem-wide memory free percentage: 35%",
+    "memory_pressure_after": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 20347 \nPages purgeable: 195 \nPages purged: 2842223 \n\nSwap I/O:\nSwapins: 5247732 \nSwapouts: 12332305 \n\nPage Q counts:\nPages active: 181943 \nPages inactive: 160155 \nPages speculative: 883 \nPages throttled: 0 \nPages wired down: 596927 \n\nCompressor Stats:\nPages used by compressor: 46914 \nPages decompressed: 91348002 \nPages compressed: 134249744 \n\nFile I/O:\nPageins: 29974690 \nPageouts: 121689 \n\nSystem-wide memory free percentage: 35%"
+  },
+  "generation_options": {
+    "top_k": 20,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 768
+  },
+  "runs": [
+    {
+      "id": "error-nomu-masu",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": false,
+        "correction": true,
+        "explanation_guidance": false
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "reading",
+        "detail": "Неверное чтение иероглифа: «のみる» означает «смотреть», а не «пить».",
+        "corrected_ja": "飲みます",
+        "explanation_ru": "Глагол «пить» читается как «のむ» (nomu), а не «みる» (miru)."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 8.67,
+      "metrics": {
+        "total_duration": 8641318583,
+        "load_duration": 3048246083,
+        "prompt_eval_count": 323,
+        "prompt_eval_duration": 1457266208,
+        "eval_count": 101,
+        "eval_duration": 3969076417,
+        "done_reason": "stop",
+        "first_content_ms": 4711.666333008907,
+        "wall_time_ms": 8656.499333010288
+      },
+      "run": 1,
+      "tokens_per_second": 25.45
+    },
+    {
+      "id": "error-study-particle",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true,
+        "correction": true,
+        "explanation_guidance": false
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "particle",
+        "detail": "Вместо «に» нужно использовать «で» для обозначения места действия.",
+        "corrected_ja": "がっこうでべんきょうします",
+        "explanation_ru": "Предлог «で» используется, чтобы указать место, где происходит действие."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 4.974,
+      "metrics": {
+        "total_duration": 4960618333,
+        "load_duration": 1210916,
+        "prompt_eval_count": 340,
+        "prompt_eval_duration": 1480117084,
+        "eval_count": 90,
+        "eval_duration": 3475374875,
+        "done_reason": "stop",
+        "first_content_ms": 1670.852916999138,
+        "wall_time_ms": 4962.413542001741
+      },
+      "run": 1,
+      "tokens_per_second": 25.9
+    },
+    {
+      "id": "error-vocab-teacher",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": false,
+        "correction": true,
+        "explanation_guidance": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "word-order",
+        "detail": "Слово «учитель» — это сэнсэй, а не гакусэй (гакусэй — это «ученик»).",
+        "corrected_ja": "せんせい",
+        "explanation_ru": "Вы написали «гакусэй» (ученик), но нужно было написать «сэнсэй» (учитель)."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 5.635,
+      "metrics": {
+        "total_duration": 5629978708,
+        "load_duration": 842750,
+        "prompt_eval_count": 321,
+        "prompt_eval_duration": 1226675375,
+        "eval_count": 115,
+        "eval_duration": 4397663667,
+        "done_reason": "stop",
+        "first_content_ms": 1366.3342079962604,
+        "wall_time_ms": 5630.856374991708
+      },
+      "run": 1,
+      "tokens_per_second": 26.15
+    },
+    {
+      "id": "error-script-hiragana",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": false,
+        "correction": true,
+        "explanation_guidance": false,
+        "explanation_no_contradictions": true,
+        "detail_no_contradictions": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "reading",
+        "detail": "Используйте хирагану, а не катакану.",
+        "corrected_ja": "ねこ",
+        "explanation_ru": "Слово «кот» пишется хираганой: «ねこ»."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 3.726,
+      "metrics": {
+        "total_duration": 3718390458,
+        "load_duration": 541250,
+        "prompt_eval_count": 318,
+        "prompt_eval_duration": 538798917,
+        "eval_count": 84,
+        "eval_duration": 3177664417,
+        "done_reason": "stop",
+        "first_content_ms": 631.4703750103945,
+        "wall_time_ms": 3719.3319580110256
+      },
+      "run": 1,
+      "tokens_per_second": 26.43
+    },
+    {
+      "id": "error-politeness-thanks",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true,
+        "correction": true,
+        "explanation_guidance": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "politeness",
+        "detail": "Для вежливого обращения к преподавателю необходимо использовать окончание -masu.",
+        "corrected_ja": "ありがとうございます",
+        "explanation_ru": "Фраза 'ありがとう' является разговорной. В учебном контексте требуется вежливая форма 'ありがとうございます'."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 3.965,
+      "metrics": {
+        "total_duration": 3956805167,
+        "load_duration": 490042,
+        "prompt_eval_count": 308,
+        "prompt_eval_duration": 443802416,
+        "eval_count": 94,
+        "eval_duration": 3510197084,
+        "done_reason": "stop",
+        "first_content_ms": 532.6413750008214,
+        "wall_time_ms": 3958.7179999944055
+      },
+      "run": 1,
+      "tokens_per_second": 26.78
+    }
+  ]
+}

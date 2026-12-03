@@ -1,0 +1,112 @@
+{
+  "benchmark_version": "1.1-draft",
+  "status": "draft_unverified",
+  "evaluation_type": "post-hoc scoring of one 40-case run per model using benchmark rubric 1.1",
+  "limitations": [
+    "one run per model; no confidence interval or repeat-run stability estimate",
+    "benchmark prompts, course examples and expected answers are draft_unverified",
+    "no independent Japanese teacher/native-speaker review has been completed",
+    "first_content_ms measures first streamed token, not user-visible validated response time"
+  ],
+  "models": {
+    "gemma4:12b": {
+      "source_report": "eval/results/gemma4_12b_20261203T051545Z_rescored.json",
+      "original_benchmark_version": "1.0-draft",
+      "scored_with_benchmark_version": "1.1-draft",
+      "runs": 40,
+      "passed": 39,
+      "failed": 1,
+      "pass_rate": 0.975,
+      "first_attempt_passed": 31,
+      "first_attempt_pass_rate": 0.775,
+      "fallback_count": 0,
+      "average_attempts": 1.2,
+      "average_latency_seconds": 10.47,
+      "average_tokens_per_second": 26.58,
+      "median_first_content_ms": 3070.58,
+      "by_category": {
+        "readings": {
+          "passed": 10,
+          "total": 10,
+          "pass_rate": 1.0
+        },
+        "conjugation": {
+          "passed": 10,
+          "total": 10,
+          "pass_rate": 1.0
+        },
+        "particles": {
+          "passed": 10,
+          "total": 10,
+          "pass_rate": 1.0
+        },
+        "acceptable_answers": {
+          "passed": 9,
+          "total": 10,
+          "pass_rate": 0.9
+        }
+      },
+      "failed_cases": [
+        "answer-cat-typo"
+      ],
+      "raw_source_report": "eval/results/gemma4_12b_20261203T051545Z.json",
+      "rescored_benchmark_sha256": "79218a5927c67c4e26dd4f0daca067fec4bef6cd71e82b2964fc086e95ea3e31"
+    },
+    "qwen3.5:9b": {
+      "source_report": "eval/results/qwen3.5_9b_20261203T052255Z_rescored.json",
+      "original_benchmark_version": "1.0-draft",
+      "scored_with_benchmark_version": "1.1-draft",
+      "runs": 40,
+      "passed": 32,
+      "failed": 8,
+      "pass_rate": 0.8,
+      "first_attempt_passed": 31,
+      "first_attempt_pass_rate": 0.775,
+      "fallback_count": 6,
+      "average_attempts": 1.32,
+      "average_latency_seconds": 10.797,
+      "average_tokens_per_second": 29.34,
+      "median_first_content_ms": 1902.27,
+      "by_category": {
+        "readings": {
+          "passed": 10,
+          "total": 10,
+          "pass_rate": 1.0
+        },
+        "conjugation": {
+          "passed": 6,
+          "total": 10,
+          "pass_rate": 0.6
+        },
+        "particles": {
+          "passed": 8,
+          "total": 10,
+          "pass_rate": 0.8
+        },
+        "acceptable_answers": {
+          "passed": 8,
+          "total": 10,
+          "pass_rate": 0.8
+        }
+      },
+      "failed_cases": [
+        "form-iku-masu",
+        "form-suru-masu",
+        "form-kuru-masu",
+        "form-taberu-nai",
+        "particle-wo-object",
+        "particle-ni-time",
+        "answer-school-confusion",
+        "answer-cat-confusion"
+      ],
+      "raw_source_report": "eval/results/qwen3.5_9b_20261203T052255Z.json",
+      "rescored_benchmark_sha256": "79218a5927c67c4e26dd4f0daca067fec4bef6cd71e82b2964fc086e95ea3e31"
+    }
+  },
+  "notes": [
+    "Gemma 4 12B was additionally re-run on the two negative-form cases that had been false negatives under rubric 1.0; both passed under rubric 1.1.",
+    "Qwen 3.5 9B was not fully rerun after the final rubric wording adjustment; its stored outputs were re-scored against rubric 1.1.",
+    "Gemma 4 12B is the provisional front-runner, not an approved production model; repeat runs and human review remain required.",
+    "Raw outputs and rubric-1.1 rescored reports are retained separately; the rescored reports include the SHA-256 of the current benchmark dataset."
+  ]
+}

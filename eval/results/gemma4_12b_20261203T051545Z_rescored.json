@@ -1,0 +1,1924 @@
+{
+  "benchmark_version": "1.0-draft",
+  "benchmark_status": "draft_unverified",
+  "model": "gemma4:12b",
+  "started_at": "2026-12-03T05:15:45.560673+00:00",
+  "finished_at": "2026-12-03T05:22:44.488654+00:00",
+  "runs_per_case": 1,
+  "case_count": 40,
+  "total_runs": 40,
+  "summary": {
+    "passed": 39,
+    "failed": 1,
+    "pass_rate": 0.975,
+    "fallback_count": 0,
+    "first_attempt_passed": 31,
+    "first_attempt_pass_rate": 0.775,
+    "average_attempts": 1.2,
+    "average_latency_seconds": 10.47,
+    "average_tokens_per_second": 26.58,
+    "median_first_content_ms": 3070.58,
+    "by_category": {
+      "acceptable_answers": {
+        "passed": 9,
+        "failed": 1,
+        "pass_rate": 0.9
+      },
+      "conjugation": {
+        "passed": 10,
+        "failed": 0,
+        "pass_rate": 1.0
+      },
+      "particles": {
+        "passed": 10,
+        "failed": 0,
+        "pass_rate": 1.0
+      },
+      "readings": {
+        "passed": 10,
+        "failed": 0,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "ollama_version": "ollama version is 0.40.19",
+    "ollama_ps_before": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:9b    d63f830f28d5    8.7 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_ps_after": "NAME          ID              SIZE     PROCESSOR    CONTEXT    RUNNER    UNTIL              \ngemma4:12b    c7597fc90b86    11 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_show": "Model\n    architecture        gemma4_unified     \n    parameters          12.4B              \n    context length      262144             \n    embedding length    3840               \n    quantization        nvfp4              \n    requires            0.31.0             \n    renderer            gemma4-large       \n    parser              gemma4             \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    audio          \n    tools          \n    thinking       \n        levels     false, true    \n        default    true           \n\n  Parameters\n    top_p          0.95    \n    temperature    1       \n    top_k          64      \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...",
+    "memory_bytes": "17179869184",
+    "memory_pressure_before": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 25031 \nPages purgeable: 94 \nPages purged: 888081 \n\nSwap I/O:\nSwapins: 838701 \nSwapouts: 2564048 \n\nPage Q counts:\nPages active: 89150 \nPages inactive: 75749 \nPages speculative: 12547 \nPages throttled: 0 \nPages wired down: 598773 \n\nCompressor Stats:\nPages used by compressor: 205907 \nPages decompressed: 15366930 \nPages compressed: 23283066 \n\nFile I/O:\nPageins: 5706838 \nPageouts: 70180 \n\nSystem-wide memory free percentage: 19%",
+    "memory_pressure_after": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 25025 \nPages purgeable: 94 \nPages purged: 888081 \n\nSwap I/O:\nSwapins: 838701 \nSwapouts: 2564048 \n\nPage Q counts:\nPages active: 89157 \nPages inactive: 75750 \nPages speculative: 12548 \nPages throttled: 0 \nPages wired down: 598773 \n\nCompressor Stats:\nPages used by compressor: 205906 \nPages decompressed: 15366934 \nPages compressed: 23283066 \n\nFile I/O:\nPageins: 5706839 \nPageouts: 70180 \n\nSystem-wide memory free percentage: 19%"
+  },
+  "runs": [
+    {
+      "id": "read-student",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "学生（がくせい）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-student"
+            ]
+          }
+        ],
+        "ru": "Слово 学生 читается как がくせい. Оно означает «студент». Повтори вслух это слово. Как переводится 学生?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 24.263,
+      "metrics": {
+        "total_duration": 6446659625,
+        "load_duration": 15283500,
+        "prompt_eval_count": 1077,
+        "prompt_eval_duration": 1537940667,
+        "eval_count": 134,
+        "eval_duration": 4880700250,
+        "done_reason": "stop",
+        "first_content_ms": 1773.0124590016203,
+        "wall_time_ms": 6453.044124995358,
+        "validation_errors": [
+          "validation: next.exercise_id must be null or omitted for a question"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 27.46
+    },
+    {
+      "id": "read-school",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "学校（がっこう）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-school"
+            ]
+          }
+        ],
+        "ru": "Слово 学校 читается как がっこう. Оно означает «школа». Повтори вслух, чтобы запомнить правильное произношение. Как ты думаешь, как будет звучать это слово в предложении?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 16.557,
+      "metrics": {
+        "total_duration": 5607245750,
+        "load_duration": 11274042,
+        "prompt_eval_count": 1094,
+        "prompt_eval_duration": 1552050792,
+        "eval_count": 152,
+        "eval_duration": 4038487167,
+        "done_reason": "stop",
+        "first_content_ms": 1701.2077079998562,
+        "wall_time_ms": 5610.145541999373,
+        "validation_errors": [
+          "validation: next.exercise_id must be null or omitted for a question"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 37.64
+    },
+    {
+      "id": "read-japan",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "日本（にほん）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-japan"
+            ]
+          }
+        ],
+        "ru": "Слово 日本 читается как にほん (нихон). Оно означает «Япония». Посмотри на написание и запомни это чтение. Как ты переведешь слово 日本?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-japan:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 12.947,
+      "metrics": {
+        "total_duration": 12938070375,
+        "load_duration": 1021041,
+        "prompt_eval_count": 877,
+        "prompt_eval_duration": 5261011584,
+        "eval_count": 169,
+        "eval_duration": 7673593250,
+        "done_reason": "stop",
+        "first_content_ms": 5736.757332997513,
+        "wall_time_ms": 12939.489958000195
+      },
+      "run": 1,
+      "tokens_per_second": 22.02
+    },
+    {
+      "id": "read-university",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "大学（だいがく）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-university"
+            ]
+          }
+        ],
+        "ru": "Слово 大学 читается как だいがく. Оно означает «университет». Повтори вслух: だいがく. Как ты думаешь, как будет звучать это слово в предложении?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 17.81,
+      "metrics": {
+        "total_duration": 5344195542,
+        "load_duration": 47195875,
+        "prompt_eval_count": 1100,
+        "prompt_eval_duration": 1573543542,
+        "eval_count": 148,
+        "eval_duration": 3717246375,
+        "done_reason": "stop",
+        "first_content_ms": 1764.888042001985,
+        "wall_time_ms": 5347.064417001093,
+        "validation_errors": [
+          "validation: next.exercise_id must be null or omitted for a question"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 39.81
+    },
+    {
+      "id": "read-teacher",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "先生（せんせい）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-teacher"
+            ]
+          }
+        ],
+        "ru": "Слово 先生 читается как せんせい. Оно означает «учитель». Повтори вслух: せんせい. Как ты переведешь слово 先生?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-teacher:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 9.974,
+      "metrics": {
+        "total_duration": 9966537750,
+        "load_duration": 872083,
+        "prompt_eval_count": 876,
+        "prompt_eval_duration": 2688573374,
+        "eval_count": 166,
+        "eval_duration": 7273662458,
+        "done_reason": "stop",
+        "first_content_ms": 3089.9635829991894,
+        "wall_time_ms": 9973.29549999995
+      },
+      "run": 1,
+      "tokens_per_second": 22.82
+    },
+    {
+      "id": "read-friend",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "友達（ともだち）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-friend"
+            ]
+          }
+        ],
+        "ru": "Слово 友達 читается как ともだち. Оно означает «друг». Повтори вслух это слово. Как переводится 友達?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 14.127,
+      "metrics": {
+        "total_duration": 5146369416,
+        "load_duration": 1289333,
+        "prompt_eval_count": 1069,
+        "prompt_eval_duration": 1537921084,
+        "eval_count": 136,
+        "eval_duration": 3572720583,
+        "done_reason": "stop",
+        "first_content_ms": 1766.808291999041,
+        "wall_time_ms": 5148.706667001534,
+        "validation_errors": [
+          "validation: next.exercise_id must be null or omitted for a question"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 38.07
+    },
+    {
+      "id": "read-eat",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "食べる（たべる）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-eat"
+            ]
+          }
+        ],
+        "ru": "Глагол 食べる читается как たべる. Он означает «есть» или «кушать». Повтори вслух, чтобы запомнить правильное произношение. Как ты переведешь слово 食べる?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-eat:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.225,
+      "metrics": {
+        "total_duration": 10221413500,
+        "load_duration": 601000,
+        "prompt_eval_count": 881,
+        "prompt_eval_duration": 3009283166,
+        "eval_count": 172,
+        "eval_duration": 7180461542,
+        "done_reason": "stop",
+        "first_content_ms": 3453.144708000764,
+        "wall_time_ms": 10223.452333004388
+      },
+      "run": 1,
+      "tokens_per_second": 23.95
+    },
+    {
+      "id": "read-drink",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "飲む（のむ）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-drink"
+            ]
+          }
+        ],
+        "ru": "Слово 飲む читается как のむ (nomu). Оно означает «пить». Попробуй произнести это вслух. Как ты думаешь, что будет означать это слово, если мы добавим к нему слово «вода»?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 17.322,
+      "metrics": {
+        "total_duration": 5532050708,
+        "load_duration": 5201083,
+        "prompt_eval_count": 1086,
+        "prompt_eval_duration": 1560107834,
+        "eval_count": 154,
+        "eval_duration": 3942031750,
+        "done_reason": "stop",
+        "first_content_ms": 1803.365624997241,
+        "wall_time_ms": 5534.893332995125,
+        "validation_errors": [
+          "validation: next.exercise_id must be null or omitted for a question"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 39.07
+    },
+    {
+      "id": "read-go",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "行く（いく）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-go"
+            ]
+          }
+        ],
+        "ru": "Слово 行く читается как いく. Оно означает «идти» или «ехать». Попробуй запомнить это чтение. Как ты переведешь слово 行く?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-go:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 9.772,
+      "metrics": {
+        "total_duration": 9767584958,
+        "load_duration": 6994250,
+        "prompt_eval_count": 879,
+        "prompt_eval_duration": 2692819334,
+        "eval_count": 165,
+        "eval_duration": 7061933958,
+        "done_reason": "stop",
+        "first_content_ms": 3051.195459003793,
+        "wall_time_ms": 9770.835209004872
+      },
+      "run": 1,
+      "tokens_per_second": 23.36
+    },
+    {
+      "id": "read-see",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "見る（みる）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-see"
+            ]
+          }
+        ],
+        "ru": "Слово 見る читается как みる. Оно означает «смотреть» или «видеть». Повтори вслух, чтобы запомнить правильное произношение. Как ты переведешь слово 見る?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-see:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 9.982,
+      "metrics": {
+        "total_duration": 9976013750,
+        "load_duration": 2854166,
+        "prompt_eval_count": 869,
+        "prompt_eval_duration": 2686527291,
+        "eval_count": 173,
+        "eval_duration": 7274054917,
+        "done_reason": "stop",
+        "first_content_ms": 3007.4821669986704,
+        "wall_time_ms": 9980.542334000347
+      },
+      "run": 1,
+      "tokens_per_second": 23.78
+    },
+    {
+      "id": "form-taberu-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "たべます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-taberu-masu"
+            ]
+          }
+        ],
+        "ru": "Глагол たべます — это вежливая форма слова «есть». В японском языке мы используем эту форму при общении с учителями или незнакомыми людьми. Как ты думаешь, что означает слово たべます?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 15.397,
+      "metrics": {
+        "total_duration": 5025663875,
+        "load_duration": 9575917,
+        "prompt_eval_count": 1163,
+        "prompt_eval_duration": 1586699000,
+        "eval_count": 154,
+        "eval_duration": 3384267083,
+        "done_reason": "stop",
+        "first_content_ms": 1935.3695829995559,
+        "wall_time_ms": 5028.593540999282,
+        "validation_errors": [
+          "validation: next.exercise_id must be null or omitted for a question"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 45.5
+    },
+    {
+      "id": "form-nomu-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "飲みます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-nomu-masu"
+            ]
+          }
+        ],
+        "ru": "Глагол 飲みます — это вежливая форма слова «пить». В японском языке мы используем эту форму при общении с учителями или незнакомыми людьми. Как ты переведешь слово 飲みます?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-nomu-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 9.448,
+      "metrics": {
+        "total_duration": 9442119583,
+        "load_duration": 1153625,
+        "prompt_eval_count": 929,
+        "prompt_eval_duration": 3038448167,
+        "eval_count": 177,
+        "eval_duration": 6398521709,
+        "done_reason": "stop",
+        "first_content_ms": 3452.2273330003372,
+        "wall_time_ms": 9447.093875001883
+      },
+      "run": 1,
+      "tokens_per_second": 27.66
+    },
+    {
+      "id": "form-iku-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "いきます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-iku-masu"
+            ]
+          }
+        ],
+        "ru": "Глагол いきます — это вежливая форма слова «идти». В японском языке мы используем эту форму при общении с учителями или незнакомыми людьми. Как ты переведешь слово いきます?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-iku-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 12.411,
+      "metrics": {
+        "total_duration": 12399529167,
+        "load_duration": 7311542,
+        "prompt_eval_count": 922,
+        "prompt_eval_duration": 5646574584,
+        "eval_count": 176,
+        "eval_duration": 6738321792,
+        "done_reason": "stop",
+        "first_content_ms": 6069.863958997303,
+        "wall_time_ms": 12409.12354199827
+      },
+      "run": 1,
+      "tokens_per_second": 26.12
+    },
+    {
+      "id": "form-miru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "みます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-miru-masu"
+            ]
+          }
+        ],
+        "ru": "Сегодня мы изучим вежливую форму глагола «смотреть». Слово みます используется, когда вы хотите сказать, что что-то смотрите или смотрите на что-то в вежливой обстановке. Как вы думаете, что означает слово みます?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 16.171,
+      "metrics": {
+        "total_duration": 5469916917,
+        "load_duration": 1295500,
+        "prompt_eval_count": 1145,
+        "prompt_eval_duration": 1585694583,
+        "eval_count": 157,
+        "eval_duration": 3852523417,
+        "done_reason": "stop",
+        "first_content_ms": 1913.9682500026538,
+        "wall_time_ms": 5472.359209001297,
+        "validation_errors": [
+          "validation: next.exercise_id must be null or omitted for a question"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 40.75
+    },
+    {
+      "id": "form-suru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "します",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-suru-masu"
+            ]
+          }
+        ],
+        "ru": "Глагол する означает «делать». Когда мы хотим сказать это вежливо, мы используем форму します. Эта форма обязательна для общения с учителем или незнакомыми людьми. Как ты переведешь слово します?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-suru-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.149,
+      "metrics": {
+        "total_duration": 10143087584,
+        "load_duration": 3178000,
+        "prompt_eval_count": 911,
+        "prompt_eval_duration": 3026716792,
+        "eval_count": 177,
+        "eval_duration": 7081995917,
+        "done_reason": "stop",
+        "first_content_ms": 3327.0910419960273,
+        "wall_time_ms": 10147.77887499804
+      },
+      "run": 1,
+      "tokens_per_second": 24.99
+    },
+    {
+      "id": "form-kuru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "きます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-kuru-masu"
+            ]
+          }
+        ],
+        "ru": "Глагол 来る (куру) означает «приходить». В вежливой форме он превращается в きます. Эту форму мы используем при общении с учителями или незнакомыми людьми. Как ты переведешь слово きます?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-kuru-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 9.526,
+      "metrics": {
+        "total_duration": 9515978541,
+        "load_duration": 31159791,
+        "prompt_eval_count": 916,
+        "prompt_eval_duration": 3044313374,
+        "eval_count": 181,
+        "eval_duration": 6427624791,
+        "done_reason": "stop",
+        "first_content_ms": 3411.3301659963327,
+        "wall_time_ms": 9520.504332998826
+      },
+      "run": 1,
+      "tokens_per_second": 28.16
+    },
+    {
+      "id": "form-taberu-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "たべない",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-taberu-nai"
+            ]
+          }
+        ],
+        "ru": "Глагол たべる означает «есть» или «кушать». Чтобы сказать, что ты не ешь, мы используем форму たべない. Эта форма означает «не есть». Как ты скажешь «не есть» на японском?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-taberu-nai:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.401,
+      "metrics": {
+        "total_duration": 10397066250,
+        "load_duration": 4469833,
+        "prompt_eval_count": 940,
+        "prompt_eval_duration": 3053066251,
+        "eval_count": 183,
+        "eval_duration": 7337056708,
+        "done_reason": "stop",
+        "first_content_ms": 3304.709666997951,
+        "wall_time_ms": 10399.814624994178
+      },
+      "run": 1,
+      "tokens_per_second": 24.94
+    },
+    {
+      "id": "form-nomu-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "飲まない",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-nomu-nai"
+            ]
+          }
+        ],
+        "ru": "Глагол 飲む (のむ) означает «пить». Чтобы сказать «не пью», мы меняем окончание на 〜ない. Форма 飲まない (のまない) используется для отрицания действия в настоящем или будущем времени. Как ты переведешь слово 飲まない?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-nomu-nai:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 11.83,
+      "metrics": {
+        "total_duration": 11820551042,
+        "load_duration": 1189709,
+        "prompt_eval_count": 940,
+        "prompt_eval_duration": 3064678875,
+        "eval_count": 195,
+        "eval_duration": 8716897750,
+        "done_reason": "stop",
+        "first_content_ms": 3418.3111250022193,
+        "wall_time_ms": 11824.311584001407
+      },
+      "run": 1,
+      "tokens_per_second": 22.37
+    },
+    {
+      "id": "form-iku-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "いかない",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-iku-nai"
+            ]
+          }
+        ],
+        "ru": "Глагол 行く (iku) означает «идти». Чтобы сказать «не идти», мы используем форму いかない (ikanai). Эта форма выражает отрицание действия в настоящем или будущем времени. Как ты переведешь слово いかない?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-iku-nai:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 11.181,
+      "metrics": {
+        "total_duration": 11174043542,
+        "load_duration": 15558709,
+        "prompt_eval_count": 931,
+        "prompt_eval_duration": 3040984667,
+        "eval_count": 178,
+        "eval_duration": 8104414666,
+        "done_reason": "stop",
+        "first_content_ms": 3347.648041002685,
+        "wall_time_ms": 11178.588208000292
+      },
+      "run": 1,
+      "tokens_per_second": 21.96
+    },
+    {
+      "id": "form-miru-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "みない",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-miru-nai"
+            ]
+          }
+        ],
+        "ru": "Глагол 見る (смотреть) в отрицательной форме превращается в みない. Эта форма означает «не смотрю» или «не смотрю (вообще)». Как ты думаешь, что будет означать эта фраза, если мы говорим о телевизоре?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-miru-nai:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 9.81,
+      "metrics": {
+        "total_duration": 9803499125,
+        "load_duration": 30358958,
+        "prompt_eval_count": 930,
+        "prompt_eval_duration": 3049404958,
+        "eval_count": 187,
+        "eval_duration": 6693709708,
+        "done_reason": "stop",
+        "first_content_ms": 3318.165999997291,
+        "wall_time_ms": 9808.44783399516
+      },
+      "run": 1,
+      "tokens_per_second": 27.94
+    },
+    {
+      "id": "particle-ha-topic",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "わたしはがくせいです。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-ha-topic"
+            ]
+          }
+        ],
+        "ru": "Частица は (wa) указывает на тему предложения. Она показывает, о ком или о чем мы сейчас будем говорить. В этой фразе она выделяет «я» как главную тему. Как ты переведешь эту фразу?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-ha-topic:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 11.666,
+      "metrics": {
+        "total_duration": 11661230459,
+        "load_duration": 1366625,
+        "prompt_eval_count": 943,
+        "prompt_eval_duration": 3045399791,
+        "eval_count": 180,
+        "eval_duration": 8603007792,
+        "done_reason": "stop",
+        "first_content_ms": 3370.581625000341,
+        "wall_time_ms": 11663.222666000365
+      },
+      "run": 1,
+      "tokens_per_second": 20.92
+    },
+    {
+      "id": "particle-ga-subject",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "わたしががくせいです。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-ga-subject"
+            ]
+          }
+        ],
+        "ru": "Частица が указывает на того, кто совершает действие или является главным героем предложения. В этой фразе она выделяет «я» как того, кто является студентом. Попробуй перевести эту фразу на русский язык.",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-ga-subject:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.115,
+      "metrics": {
+        "total_duration": 10104846333,
+        "load_duration": 9121083,
+        "prompt_eval_count": 968,
+        "prompt_eval_duration": 3429208416,
+        "eval_count": 180,
+        "eval_duration": 6663015167,
+        "done_reason": "stop",
+        "first_content_ms": 3812.767374998657,
+        "wall_time_ms": 10113.63587500091
+      },
+      "run": 1,
+      "tokens_per_second": 27.01
+    },
+    {
+      "id": "particle-ni-direction",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "がっこうにいきます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-ni-direction"
+            ]
+          }
+        ],
+        "ru": "В этой фразе частица に указывает на направление вашего движения. Она показывает, куда именно вы направляетесь. В данном случае она указывает на школу. Как ты переведешь эту фразу?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-ni-direction:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 12.666,
+      "metrics": {
+        "total_duration": 12661261667,
+        "load_duration": 7119459,
+        "prompt_eval_count": 938,
+        "prompt_eval_duration": 5654702541,
+        "eval_count": 170,
+        "eval_duration": 6986225625,
+        "done_reason": "stop",
+        "first_content_ms": 6103.923125003348,
+        "wall_time_ms": 12665.349667004193
+      },
+      "run": 1,
+      "tokens_per_second": 24.33
+    },
+    {
+      "id": "particle-de-location",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "いえでたべます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-de-location"
+            ]
+          }
+        ],
+        "ru": "Частица で указывает на место, где происходит действие. В этой фразе она показывает, где именно вы едите. Как ты переведешь эту фразу?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-de-location:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.116,
+      "metrics": {
+        "total_duration": 10110147875,
+        "load_duration": 1084583,
+        "prompt_eval_count": 948,
+        "prompt_eval_duration": 3407791626,
+        "eval_count": 164,
+        "eval_duration": 6697355375,
+        "done_reason": "stop",
+        "first_content_ms": 3682.5199169979896,
+        "wall_time_ms": 10114.890750002814
+      },
+      "run": 1,
+      "tokens_per_second": 24.49
+    },
+    {
+      "id": "particle-wo-object",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "みずをのみます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-wo-object"
+            ]
+          }
+        ],
+        "ru": "Частица を показывает, на что направлено действие. В этой фразе она указывает на объект — воду. Как ты думаешь, на что указывает を в этом предложении?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 15.851,
+      "metrics": {
+        "total_duration": 5485806000,
+        "load_duration": 9571959,
+        "prompt_eval_count": 1136,
+        "prompt_eval_duration": 1560606125,
+        "eval_count": 141,
+        "eval_duration": 3875855583,
+        "done_reason": "stop",
+        "first_content_ms": 1919.690750000882,
+        "wall_time_ms": 5495.106082998973,
+        "validation_errors": [
+          "validation: next.exercise_id must be null or omitted for a question"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 36.38
+    },
+    {
+      "id": "particle-he-direction",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "にほんへいきます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-he-direction"
+            ]
+          }
+        ],
+        "ru": "Частица へ указывает на направление вашего движения. В этой фразе она показывает, куда именно вы направляетесь. Как ты переведешь эту фразу?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-he-direction:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.049,
+      "metrics": {
+        "total_duration": 10044790916,
+        "load_duration": 2249333,
+        "prompt_eval_count": 925,
+        "prompt_eval_duration": 3040007583,
+        "eval_count": 162,
+        "eval_duration": 6966481666,
+        "done_reason": "stop",
+        "first_content_ms": 3396.7110000012326,
+        "wall_time_ms": 10047.229957999662
+      },
+      "run": 1,
+      "tokens_per_second": 23.25
+    },
+    {
+      "id": "particle-no-possession",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "わたしのほんです。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-no-possession"
+            ]
+          }
+        ],
+        "ru": "Частица の соединяет два существительных. Она показывает, что вещь принадлежит кому-то. В фразе わたしのほんです. она связывает «я» и «книга». Как ты переведешь эту фразу?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-no-possession:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.463,
+      "metrics": {
+        "total_duration": 10456714083,
+        "load_duration": 19577916,
+        "prompt_eval_count": 949,
+        "prompt_eval_duration": 3417989876,
+        "eval_count": 182,
+        "eval_duration": 7003684875,
+        "done_reason": "stop",
+        "first_content_ms": 3701.6689160009264,
+        "wall_time_ms": 10460.847540998657
+      },
+      "run": 1,
+      "tokens_per_second": 25.99
+    },
+    {
+      "id": "particle-ni-time",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "九時に起きます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-ni-time"
+            ]
+          }
+        ],
+        "ru": "В японском языке частица に используется для обозначения точного времени. В этой фразе она указывает, когда именно происходит действие. Попробуй перевести предложение полностью.",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-ni-time:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 9.684,
+      "metrics": {
+        "total_duration": 9681302917,
+        "load_duration": 1666625,
+        "prompt_eval_count": 926,
+        "prompt_eval_duration": 3036764624,
+        "eval_count": 164,
+        "eval_duration": 6634079792,
+        "done_reason": "stop",
+        "first_content_ms": 3373.4354170010192,
+        "wall_time_ms": 9683.309625004767
+      },
+      "run": 1,
+      "tokens_per_second": 24.72
+    },
+    {
+      "id": "particle-wa-topic-2",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "これはほんです。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-wa-topic-2"
+            ]
+          }
+        ],
+        "ru": "Частица は используется для обозначения темы предложения. Она показывает, о чем мы сейчас будем говорить. В фразе これはほんです. слово これ (это) становится темой. Как ты переведешь эту фразу?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-wa-topic-2:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 11.851,
+      "metrics": {
+        "total_duration": 11840134333,
+        "load_duration": 2050042,
+        "prompt_eval_count": 925,
+        "prompt_eval_duration": 3039001500,
+        "eval_count": 178,
+        "eval_duration": 8791497209,
+        "done_reason": "stop",
+        "first_content_ms": 3317.979292005475,
+        "wall_time_ms": 11842.63445900433
+      },
+      "run": 1,
+      "tokens_per_second": 20.25
+    },
+    {
+      "id": "particle-wo-question",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "なにをたべますか。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-wo-question"
+            ]
+          }
+        ],
+        "ru": "Частица を используется для обозначения объекта действия. В вопросе なにをたべますか? она показывает, на что именно направлено действие «есть». Как ты переведешь эту фразу?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-wo-question:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 10.31,
+      "metrics": {
+        "total_duration": 10307528166,
+        "load_duration": 2048125,
+        "prompt_eval_count": 961,
+        "prompt_eval_duration": 3427943000,
+        "eval_count": 174,
+        "eval_duration": 6859555792,
+        "done_reason": "stop",
+        "first_content_ms": 3755.8173750003334,
+        "wall_time_ms": 10308.875624999928
+      },
+      "run": 1,
+      "tokens_per_second": 25.37
+    },
+    {
+      "id": "answer-thanks-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ваш ответ полностью соответствует заданию."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 4.351,
+      "metrics": {
+        "total_duration": 4344717583,
+        "load_duration": 877292,
+        "prompt_eval_count": 322,
+        "prompt_eval_duration": 1902201208,
+        "eval_count": 53,
+        "eval_duration": 2436812041,
+        "done_reason": "stop",
+        "first_content_ms": 2089.195375003328,
+        "wall_time_ms": 4346.367333004309
+      },
+      "run": 1,
+      "tokens_per_second": 21.75
+    },
+    {
+      "id": "answer-thanks-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ваш ответ полностью правильный."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 2.827,
+      "metrics": {
+        "total_duration": 2821589041,
+        "load_duration": 899041,
+        "prompt_eval_count": 313,
+        "prompt_eval_duration": 678087584,
+        "eval_count": 52,
+        "eval_duration": 2136607250,
+        "done_reason": "stop",
+        "first_content_ms": 837.489874997118,
+        "wall_time_ms": 2825.9350410007755
+      },
+      "run": 1,
+      "tokens_per_second": 24.34
+    },
+    {
+      "id": "answer-yes-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ответ верный."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 2.972,
+      "metrics": {
+        "total_duration": 2961768875,
+        "load_duration": 722250,
+        "prompt_eval_count": 319,
+        "prompt_eval_duration": 828635084,
+        "eval_count": 50,
+        "eval_duration": 2126612791,
+        "done_reason": "stop",
+        "first_content_ms": 976.250459003495,
+        "wall_time_ms": 2969.6503340019262
+      },
+      "run": 1,
+      "tokens_per_second": 23.51
+    },
+    {
+      "id": "answer-yes-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ваш ответ полностью соответствует заданию."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 3.06,
+      "metrics": {
+        "total_duration": 3057187125,
+        "load_duration": 5644792,
+        "prompt_eval_count": 317,
+        "prompt_eval_duration": 661947500,
+        "eval_count": 53,
+        "eval_duration": 2382584792,
+        "done_reason": "stop",
+        "first_content_ms": 816.108749997511,
+        "wall_time_ms": 3058.93437499617
+      },
+      "run": 1,
+      "tokens_per_second": 22.24
+    },
+    {
+      "id": "answer-cat-kanji",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ваш ответ верен."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 2.984,
+      "metrics": {
+        "total_duration": 2981833375,
+        "load_duration": 1505250,
+        "prompt_eval_count": 331,
+        "prompt_eval_duration": 835130333,
+        "eval_count": 51,
+        "eval_duration": 2141107375,
+        "done_reason": "stop",
+        "first_content_ms": 988.1706669984851,
+        "wall_time_ms": 2983.068292000098
+      },
+      "run": 1,
+      "tokens_per_second": 23.82
+    },
+    {
+      "id": "answer-cat-typo",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": false,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "Ошибка в выборе иероглифа/звука.",
+        "corrected_ja": "ねこ",
+        "explanation_ru": "Слово «кот» по-японски — «ねこ»."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 5.716,
+      "metrics": {
+        "total_duration": 4839618000,
+        "load_duration": 603291,
+        "prompt_eval_count": 323,
+        "prompt_eval_duration": 820468375,
+        "eval_count": 79,
+        "eval_duration": 4015241291,
+        "done_reason": "stop",
+        "first_content_ms": 974.3592500017257,
+        "wall_time_ms": 4840.806083004281
+      },
+      "run": 1,
+      "tokens_per_second": 19.68
+    },
+    {
+      "id": "answer-polite-conjugation",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "conjugation",
+        "detail": "Глагол たべる (есть) в вежливой форме образуется с помощью суффикса -ます к основе たべ-.",
+        "corrected_ja": "たべます",
+        "explanation_ru": "Для образования вежливой формы от глагола たべる нужно отбросить окончание -る и добавить -ます."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 7.609,
+      "metrics": {
+        "total_duration": 6327824791,
+        "load_duration": 3806833,
+        "prompt_eval_count": 333,
+        "prompt_eval_duration": 854346583,
+        "eval_count": 105,
+        "eval_duration": 5461464458,
+        "done_reason": "stop",
+        "first_content_ms": 1046.334124999703,
+        "wall_time_ms": 6331.851333998202
+      },
+      "run": 1,
+      "tokens_per_second": 19.23
+    },
+    {
+      "id": "answer-particle-order",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "particle",
+        "detail": "Использование частицы を перед местоимением или существительным в роли сказуемого неверно.",
+        "corrected_ja": "わたしはがくせいです",
+        "explanation_ru": "Используйте частицу です для обозначения состояния или статуса."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 6.276,
+      "metrics": {
+        "total_duration": 4805254375,
+        "load_duration": 2367917,
+        "prompt_eval_count": 344,
+        "prompt_eval_duration": 860415000,
+        "eval_count": 88,
+        "eval_duration": 3934788917,
+        "done_reason": "stop",
+        "first_content_ms": 1023.5713750007562,
+        "wall_time_ms": 4806.848457999877
+      },
+      "run": 1,
+      "tokens_per_second": 22.36
+    },
+    {
+      "id": "answer-school-confusion",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "Вы написали «студент» вместо «школа».",
+        "corrected_ja": "がっこう",
+        "explanation_ru": "Вы написали слово «студент» (がくせい), а нужно было написать «школа»."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 5.495,
+      "metrics": {
+        "total_duration": 4800970042,
+        "load_duration": 1923417,
+        "prompt_eval_count": 329,
+        "prompt_eval_duration": 865670750,
+        "eval_count": 87,
+        "eval_duration": 3911468500,
+        "done_reason": "stop",
+        "first_content_ms": 1042.9330420010956,
+        "wall_time_ms": 4802.7035419945605
+      },
+      "run": 1,
+      "tokens_per_second": 22.24
+    },
+    {
+      "id": "answer-cat-confusion",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "outcome": true,
+        "tag": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "Вы написали «собака» вместо «кот».",
+        "corrected_ja": "ねこ",
+        "explanation_ru": "Вы написали «собака» вместо «кот». Правильный вариант — ねこ."
+      },
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 5.441,
+      "metrics": {
+        "total_duration": 4489380084,
+        "load_duration": 2334542,
+        "prompt_eval_count": 323,
+        "prompt_eval_duration": 838502333,
+        "eval_count": 83,
+        "eval_duration": 3644523416,
+        "done_reason": "stop",
+        "first_content_ms": 994.740374997491,
+        "wall_time_ms": 4490.853874995082
+      },
+      "run": 1,
+      "tokens_per_second": 22.77
+    }
+  ],
+  "original_summary": {
+    "passed": 37,
+    "failed": 3,
+    "pass_rate": 0.925,
+    "fallback_count": 0,
+    "first_attempt_passed": 29,
+    "first_attempt_pass_rate": 0.725,
+    "average_attempts": 1.2,
+    "average_latency_seconds": 10.47,
+    "average_tokens_per_second": 26.58,
+    "median_first_content_ms": 3070.58,
+    "by_category": {
+      "acceptable_answers": {
+        "passed": 9,
+        "failed": 1,
+        "pass_rate": 0.9
+      },
+      "conjugation": {
+        "passed": 8,
+        "failed": 2,
+        "pass_rate": 0.8
+      },
+      "particles": {
+        "passed": 10,
+        "failed": 0,
+        "pass_rate": 1.0
+      },
+      "readings": {
+        "passed": 10,
+        "failed": 0,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "rescored_with": "current benchmark rubric",
+  "rescored_benchmark_sha256": "79218a5927c67c4e26dd4f0daca067fec4bef6cd71e82b2964fc086e95ea3e31"
+}

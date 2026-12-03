@@ -1,0 +1,59 @@
+id: kana:e
+type: kana
+level: A0
+title_ru: Хирагана え
+explanation_ru: 'Знак え передаёт звук, близкий к русскому «э». Это четвёртый гласный знак ряда хираганы. Русская запись только приблизительная: ориентируйся на японское звучание из аудио, когда оно будет подключено.'
+headword: え
+meaning_ru: Звук «э» (приблизительно)
+kana: え
+tts: え
+module:
+  id: a0-hiragana-vowels
+  title_ru: 'Хирагана: гласные'
+  level_rank: 0
+  sequence: 10
+  position: 13
+  description_ru: Пять базовых гласных знаков хираганы. Порядок изучения — あ, い, う, え, お.
+prerequisites: []
+common_mistakes:
+- wrong: э
+  why_ru: Русская подсказка не заменяет знак хираганы. Запиши японский символ.
+  tag: script
+patterns:
+- ja: え
+  kana: え
+  tts: え
+  ru: Знак хираганы для приблизительного звука «э».
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: kana:e:ex:write
+  kind: sound_ru_to_kana
+  prompt_ru: Запиши знак хираганы для звука «э».
+  accept:
+  - え
+- id: kana:e:ex:sound
+  kind: kana_to_sound_ru
+  prompt_ja: え
+  prompt_ru: Какой звук передаёт этот знак?
+  accept:
+  - э
+- id: kana:e:ex:identify
+  kind: identify_kana
+  prompt_ru: Назови знак хираганы для звука «э».
+  accept:
+  - え
+- id: kana:e:ex:copy
+  kind: copy_kana
+  prompt_ru: Перепиши знак, который обозначает звук «э».
+  accept:
+  - え
+source:
+  name: Авторский учебный материал; таблица хираганы
+  ref: Проектная спецификация Sensei, раздел «Язык урока»
+  license: project-authored
+metadata:
+  publication_status: draft_unverified
+  script: hiragana
+  sound_ru_approximation: э

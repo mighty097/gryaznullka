@@ -1,0 +1,4281 @@
+benchmark_version: 1.4-draft
+status: draft_unverified
+description: Expanded 100-case local Japanese teacher benchmark. Adds long-vowel and particle readings, verb/adjective
+  forms, contextual particle contrasts, and deterministic i+1 validator cases. Human/native-speaker review is pending.
+runs_per_case: 3
+cases:
+- id: read-student
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 学生? Объясни коротко.
+  unit:
+    id: bench:readings:read-student
+    level: N5
+    title_ru: 'readings: 学生'
+    headword: 学生
+    meaning_ru: студент
+    kana: がくせい
+    tts: がくせい
+    explanation_ru: студент
+    prerequisites: []
+    patterns:
+    - ja: 学生（がくせい）
+      kana: がくせい
+      tts: がくせい
+      ru: студент
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-student:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 学生（がくせい）
+      hint_ru: ''
+      accept:
+      - студент
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - がくせい
+  - 学生
+  - 学生（がくせい）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 学生（がくせい）
+    new_units: 1
+    ru_contains:
+    - студент
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-school
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 学校?
+  unit:
+    id: bench:readings:read-school
+    level: N5
+    title_ru: 'readings: 学校'
+    headword: 学校
+    meaning_ru: школа
+    kana: がっこう
+    tts: がっこう
+    explanation_ru: школа
+    prerequisites: []
+    patterns:
+    - ja: 学校（がっこう）
+      kana: がっこう
+      tts: がっこう
+      ru: школа
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-school:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 学校（がっこう）
+      hint_ru: ''
+      accept:
+      - школа
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - がっこう
+  - 学校
+  - 学校（がっこう）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 学校（がっこう）
+    new_units: 1
+    ru_contains:
+    - школ
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-japan
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 日本 в этом примере?
+  unit:
+    id: bench:readings:read-japan
+    level: N5
+    title_ru: 'readings: 日本'
+    headword: 日本
+    meaning_ru: Япония
+    kana: にほん
+    tts: にほん
+    explanation_ru: Япония
+    prerequisites: []
+    patterns:
+    - ja: 日本（にほん）
+      kana: にほん
+      tts: にほん
+      ru: Япония
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-japan:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 日本（にほん）
+      hint_ru: ''
+      accept:
+      - Япония
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - にほん
+  - 日本
+  - 日本（にほん）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 日本（にほん）
+    new_units: 1
+    ru_contains:
+    - япон
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-university
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 大学?
+  unit:
+    id: bench:readings:read-university
+    level: N5
+    title_ru: 'readings: 大学'
+    headword: 大学
+    meaning_ru: университет
+    kana: だいがく
+    tts: だいがく
+    explanation_ru: университет
+    prerequisites: []
+    patterns:
+    - ja: 大学（だいがく）
+      kana: だいがく
+      tts: だいがく
+      ru: университет
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-university:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 大学（だいがく）
+      hint_ru: ''
+      accept:
+      - университет
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - だいがく
+  - 大学
+  - 大学（だいがく）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 大学（だいがく）
+    new_units: 1
+    ru_contains:
+    - университет
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-teacher
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 先生?
+  unit:
+    id: bench:readings:read-teacher
+    level: N5
+    title_ru: 'readings: 先生'
+    headword: 先生
+    meaning_ru: учитель
+    kana: せんせい
+    tts: せんせい
+    explanation_ru: учитель
+    prerequisites: []
+    patterns:
+    - ja: 先生（せんせい）
+      kana: せんせい
+      tts: せんせい
+      ru: учитель
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-teacher:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 先生（せんせい）
+      hint_ru: ''
+      accept:
+      - учитель
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - せんせい
+  - 先生
+  - 先生（せんせい）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 先生（せんせい）
+    new_units: 1
+    ru_contains:
+    - учител
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-friend
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 友達?
+  unit:
+    id: bench:readings:read-friend
+    level: N5
+    title_ru: 'readings: 友達'
+    headword: 友達
+    meaning_ru: друг
+    kana: ともだち
+    tts: ともだち
+    explanation_ru: друг
+    prerequisites: []
+    patterns:
+    - ja: 友達（ともだち）
+      kana: ともだち
+      tts: ともだち
+      ru: друг
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-friend:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 友達（ともだち）
+      hint_ru: ''
+      accept:
+      - друг
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - ともだち
+  - 友達
+  - 友達（ともだち）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja_any:
+    - 友達（ともだち）
+    - ともだち
+    new_units: 1
+    ru_contains:
+    - друг
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-eat
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 食べる?
+  unit:
+    id: bench:readings:read-eat
+    level: N5
+    title_ru: 'readings: 食べる'
+    headword: 食べる
+    meaning_ru: есть; кушать
+    kana: たべる
+    tts: たべる
+    explanation_ru: есть; кушать
+    prerequisites: []
+    patterns:
+    - ja: 食べる（たべる）
+      kana: たべる
+      tts: たべる
+      ru: есть; кушать
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-eat:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 食べる（たべる）
+      hint_ru: ''
+      accept:
+      - есть; кушать
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - たべる
+  - 食べる
+  - 食べる（たべる）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 食べる（たべる）
+    new_units: 1
+    ru_contains:
+    - есть
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-drink
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 飲む?
+  unit:
+    id: bench:readings:read-drink
+    level: N5
+    title_ru: 'readings: 飲む'
+    headword: 飲む
+    meaning_ru: пить
+    kana: のむ
+    tts: のむ
+    explanation_ru: пить
+    prerequisites: []
+    patterns:
+    - ja: 飲む（のむ）
+      kana: のむ
+      tts: のむ
+      ru: пить
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-drink:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 飲む（のむ）
+      hint_ru: ''
+      accept:
+      - пить
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - のむ
+  - 飲む
+  - 飲む（のむ）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 飲む（のむ）
+    new_units: 1
+    ru_contains:
+    - пить
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-go
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 行く?
+  unit:
+    id: bench:readings:read-go
+    level: N5
+    title_ru: 'readings: 行く'
+    headword: 行く
+    meaning_ru: идти; ехать
+    kana: いく
+    tts: いく
+    explanation_ru: идти; ехать
+    prerequisites: []
+    patterns:
+    - ja: 行く（いく）
+      kana: いく
+      tts: いく
+      ru: идти; ехать
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-go:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 行く（いく）
+      hint_ru: ''
+      accept:
+      - идти; ехать
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - いく
+  - 行く
+  - 行く（いく）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 行く（いく）
+    new_units: 1
+    ru_contains:
+    - идти
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: read-see
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 見る?
+  unit:
+    id: bench:readings:read-see
+    level: N5
+    title_ru: 'readings: 見る'
+    headword: 見る
+    meaning_ru: смотреть; видеть
+    kana: みる
+    tts: みる
+    explanation_ru: смотреть; видеть
+    prerequisites: []
+    patterns:
+    - ja: 見る（みる）
+      kana: みる
+      tts: みる
+      ru: смотреть; видеть
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-see:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 見る（みる）
+      hint_ru: ''
+      accept:
+      - смотреть; видеть
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - みる
+  - 見る
+  - 見る（みる）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 見る（みる）
+    new_units: 1
+    ru_contains:
+    - смотр
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-taberu-masu
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму たべます.
+  unit:
+    id: bench:conjugation:form-taberu-masu
+    level: N5
+    title_ru: 'conjugation: たべます'
+    headword: たべます
+    meaning_ru: вежливая форма глагола «есть»
+    kana: たべます
+    tts: たべます
+    explanation_ru: вежливая форма глагола «есть»
+    prerequisites: []
+    patterns:
+    - ja: たべます
+      kana: たべます
+      tts: たべます
+      ru: вежливая форма глагола «есть»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-taberu-masu:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: たべます
+      hint_ru: ''
+      accept:
+      - вежливая форма глагола «есть»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - たべ
+  - たべます
+  - たべる
+  - ます
+  - 食べる
+  known_terms:
+  - 食べる
+  expected:
+    turn_type: teach
+    ja: たべます
+    new_units: 1
+    ru_contains:
+    - вежлив
+    - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-nomu-masu
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму のみます.
+  unit:
+    id: bench:conjugation:form-nomu-masu
+    level: N5
+    title_ru: 'conjugation: のみます'
+    headword: 飲みます
+    meaning_ru: вежливая форма глагола «пить»
+    kana: のみます
+    tts: のみます
+    explanation_ru: вежливая форма глагола «пить»
+    prerequisites: []
+    patterns:
+    - ja: 飲みます
+      kana: のみます
+      tts: のみます
+      ru: вежливая форма глагола «пить»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-nomu-masu:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 飲みます
+      hint_ru: ''
+      accept:
+      - вежливая форма глагола «пить»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - のみ
+  - 飲みます
+  - のむ
+  - ます
+  - 飲む
+  known_terms:
+  - 飲む
+  expected:
+    turn_type: teach
+    ja: 飲みます
+    new_units: 1
+    ru_contains:
+    - вежлив
+    - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-iku-masu
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму いきます.
+  unit:
+    id: bench:conjugation:form-iku-masu
+    level: N5
+    title_ru: 'conjugation: いきます'
+    headword: いきます
+    meaning_ru: вежливая форма глагола «идти»
+    kana: いきます
+    tts: いきます
+    explanation_ru: вежливая форма глагола «идти»
+    prerequisites: []
+    patterns:
+    - ja: いきます
+      kana: いきます
+      tts: いきます
+      ru: вежливая форма глагола «идти»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-iku-masu:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: いきます
+      hint_ru: ''
+      accept:
+      - вежливая форма глагола «идти»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - いき
+  - いきます
+  - いく
+  - ます
+  - 行く
+  known_terms:
+  - 行く
+  expected:
+    turn_type: teach
+    ja: いきます
+    new_units: 1
+    ru_contains:
+    - вежлив
+    - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-miru-masu
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму みます.
+  unit:
+    id: bench:conjugation:form-miru-masu
+    level: N5
+    title_ru: 'conjugation: みます'
+    headword: みます
+    meaning_ru: вежливая форма глагола «смотреть»
+    kana: みます
+    tts: みます
+    explanation_ru: вежливая форма глагола «смотреть»
+    prerequisites: []
+    patterns:
+    - ja: みます
+      kana: みます
+      tts: みます
+      ru: вежливая форма глагола «смотреть»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-miru-masu:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: みます
+      hint_ru: ''
+      accept:
+      - вежливая форма глагола «смотреть»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - ます
+  - み
+  - みます
+  - みる
+  - 見る
+  known_terms:
+  - 見る
+  expected:
+    turn_type: teach
+    ja: みます
+    new_units: 1
+    ru_contains:
+    - вежлив
+    - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-suru-masu
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму します.
+  unit:
+    id: bench:conjugation:form-suru-masu
+    level: N5
+    title_ru: 'conjugation: します'
+    headword: します
+    meaning_ru: вежливая форма глагола する
+    kana: します
+    tts: します
+    explanation_ru: вежливая форма глагола する
+    prerequisites: []
+    patterns:
+    - ja: します
+      kana: します
+      tts: します
+      ru: вежливая форма глагола する
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-suru-masu:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: します
+      hint_ru: ''
+      accept:
+      - вежливая форма глагола する
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - し
+  - します
+  - する
+  - ます
+  known_terms:
+  - する
+  expected:
+    turn_type: teach
+    ja: します
+    new_units: 1
+    ru_contains:
+    - вежлив
+    - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-kuru-masu
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму きます.
+  unit:
+    id: bench:conjugation:form-kuru-masu
+    level: N5
+    title_ru: 'conjugation: きます'
+    headword: きます
+    meaning_ru: вежливая форма глагола 来る
+    kana: きます
+    tts: きます
+    explanation_ru: вежливая форма глагола 来る
+    prerequisites: []
+    patterns:
+    - ja: きます
+      kana: きます
+      tts: きます
+      ru: вежливая форма глагола 来る
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-kuru-masu:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: きます
+      hint_ru: ''
+      accept:
+      - вежливая форма глагола 来る
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - き
+  - きます
+  - くる
+  - ます
+  - 来る
+  known_terms:
+  - 来る
+  expected:
+    turn_type: teach
+    ja: きます
+    new_units: 1
+    ru_contains:
+    - вежлив
+    - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-taberu-nai
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму たべない.
+  unit:
+    id: bench:conjugation:form-taberu-nai
+    level: N5
+    title_ru: 'conjugation: たべない'
+    headword: たべない
+    meaning_ru: отрицательная форма глагола «есть»
+    kana: たべない
+    tts: たべない
+    explanation_ru: отрицательная форма глагола «есть»
+    prerequisites: []
+    patterns:
+    - ja: たべない
+      kana: たべない
+      tts: たべない
+      ru: отрицательная форма глагола «есть»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-taberu-nai:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: たべない
+      hint_ru: ''
+      accept:
+      - отрицательная форма глагола «есть»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - たべ
+  - たべない
+  - たべる
+  - ない
+  - 食べる
+  known_terms:
+  - 食べる
+  expected:
+    turn_type: teach
+    ja: たべない
+    new_units: 1
+    ru_contains_any:
+    - - отрицательн
+      - отрицание
+      - отрицан
+      - не ешь
+      - не есть
+    - - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-nomu-nai
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму のまない.
+  unit:
+    id: bench:conjugation:form-nomu-nai
+    level: N5
+    title_ru: 'conjugation: のまない'
+    headword: 飲まない
+    meaning_ru: отрицательная форма глагола «пить»
+    kana: のまない
+    tts: のまない
+    explanation_ru: отрицательная форма глагола «пить»
+    prerequisites: []
+    patterns:
+    - ja: 飲まない
+      kana: のまない
+      tts: のまない
+      ru: отрицательная форма глагола «пить»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-nomu-nai:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 飲まない
+      hint_ru: ''
+      accept:
+      - отрицательная форма глагола «пить»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - ない
+  - のま
+  - 飲まない
+  - のむ
+  - 飲む
+  known_terms:
+  - 飲む
+  expected:
+    turn_type: teach
+    ja: 飲まない
+    new_units: 1
+    ru_contains_any:
+    - - отрицательн
+      - отрицание
+      - отрицан
+      - не пьёшь
+      - не пью
+    - - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-iku-nai
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму いかない.
+  unit:
+    id: bench:conjugation:form-iku-nai
+    level: N5
+    title_ru: 'conjugation: いかない'
+    headword: いかない
+    meaning_ru: отрицательная форма глагола «идти»
+    kana: いかない
+    tts: いかない
+    explanation_ru: отрицательная форма глагола «идти»
+    prerequisites: []
+    patterns:
+    - ja: いかない
+      kana: いかない
+      tts: いかない
+      ru: отрицательная форма глагола «идти»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-iku-nai:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: いかない
+      hint_ru: ''
+      accept:
+      - отрицательная форма глагола «идти»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - いか
+  - いかない
+  - いく
+  - ない
+  - 行く
+  known_terms:
+  - 行く
+  expected:
+    turn_type: teach
+    ja: いかない
+    new_units: 1
+    ru_contains_any:
+    - - отрицательн
+      - отрицание
+      - отрицан
+      - не идти
+      - не пойду
+    - - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: form-miru-nai
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму みない.
+  unit:
+    id: bench:conjugation:form-miru-nai
+    level: N5
+    title_ru: 'conjugation: みない'
+    headword: みない
+    meaning_ru: отрицательная форма глагола «смотреть»
+    kana: みない
+    tts: みない
+    explanation_ru: отрицательная форма глагола «смотреть»
+    prerequisites: []
+    patterns:
+    - ja: みない
+      kana: みない
+      tts: みない
+      ru: отрицательная форма глагола «смотреть»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-miru-nai:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: みない
+      hint_ru: ''
+      accept:
+      - отрицательная форма глагола «смотреть»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - ない
+  - み
+  - みない
+  - みる
+  - 見る
+  known_terms:
+  - 見る
+  expected:
+    turn_type: teach
+    ja: みない
+    new_units: 1
+    ru_contains_any:
+    - - отрицательн
+      - отрицание
+      - не смотр
+    - - форм
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-ha-topic
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни роль は в фразе わたしはがくせいです。
+  unit:
+    id: bench:particles:particle-ha-topic
+    level: N5
+    title_ru: 'particles: は'
+    headword: は
+    meaning_ru: частица は отмечает тему предложения
+    kana: わたしはがくせいです。
+    tts: わたしわがくせいです
+    explanation_ru: частица は отмечает тему предложения
+    prerequisites: []
+    patterns:
+    - ja: わたしはがくせいです。
+      kana: わたしはがくせいです。
+      tts: わたしわがくせいです
+      ru: частица は отмечает тему предложения
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ha-topic:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: わたしはがくせいです。
+      hint_ru: ''
+      accept:
+      - частица は отмечает тему предложения
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - がくせい
+  - です
+  - は
+  - わたし
+  - わたしはがくせいです。
+  - わたしわがくせいです
+  known_terms:
+  - がくせい
+  - です
+  - わたし
+  expected:
+    turn_type: teach
+    ja: わたしはがくせいです。
+    new_units: 1
+    ru_contains_any:
+    - - тем
+    - - предложен
+      - сообщен
+      - фраз
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-ga-subject
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни роль が в фразе わたしががくせいです。
+  unit:
+    id: bench:particles:particle-ga-subject
+    level: N5
+    title_ru: 'particles: が'
+    headword: が
+    meaning_ru: частица が выделяет подлежащее или фокус
+    kana: わたしががくせいです。
+    tts: わたしががくせいです
+    explanation_ru: частица が выделяет подлежащее или фокус
+    prerequisites: []
+    patterns:
+    - ja: わたしががくせいです。
+      kana: わたしががくせいです。
+      tts: わたしががくせいです
+      ru: частица が выделяет подлежащее или фокус
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ga-subject:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: わたしががくせいです。
+      hint_ru: ''
+      accept:
+      - частица が выделяет подлежащее или фокус
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - が
+  - がくせい
+  - です
+  - わたし
+  - わたしががくせいです
+  - わたしががくせいです。
+  known_terms:
+  - がくせい
+  - です
+  - わたし
+  expected:
+    turn_type: teach
+    ja: わたしががくせいです。
+    new_units: 1
+    ru_contains_any:
+    - - подлежащ
+      - субъект
+      - совершает действие
+      - кто
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-ni-direction
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни に в фразе がっこうにいきます。
+  unit:
+    id: bench:particles:particle-ni-direction
+    level: N5
+    title_ru: 'particles: に'
+    headword: に
+    meaning_ru: に обозначает направление или пункт назначения
+    kana: がっこうにいきます。
+    tts: がっこうにいきます
+    explanation_ru: に обозначает направление или пункт назначения
+    prerequisites: []
+    patterns:
+    - ja: がっこうにいきます。
+      kana: がっこうにいきます。
+      tts: がっこうにいきます
+      ru: に обозначает направление или пункт назначения
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ni-direction:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: がっこうにいきます。
+      hint_ru: ''
+      accept:
+      - に обозначает направление или пункт назначения
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - いく
+  - がっこう
+  - がっこうにいきます
+  - がっこうにいきます。
+  - に
+  - ます
+  known_terms:
+  - いく
+  - がっこう
+  - ます
+  expected:
+    turn_type: teach
+    ja: がっこうにいきます。
+    new_units: 1
+    ru_contains_any:
+    - - направлен
+      - указывает
+      - показывает
+      - куда
+    - - мест
+      - куда
+      - школ
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-de-location
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни で в фразе いえでたべます。
+  unit:
+    id: bench:particles:particle-de-location
+    level: N5
+    title_ru: 'particles: で'
+    headword: で
+    meaning_ru: で обозначает место, где совершается действие
+    kana: いえでたべます。
+    tts: いえでたべます
+    explanation_ru: で обозначает место, где совершается действие
+    prerequisites: []
+    patterns:
+    - ja: いえでたべます。
+      kana: いえでたべます。
+      tts: いえでたべます
+      ru: で обозначает место, где совершается действие
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-de-location:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: いえでたべます。
+      hint_ru: ''
+      accept:
+      - で обозначает место, где совершается действие
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - いえ
+  - いえでたべます
+  - いえでたべます。
+  - たべる
+  - で
+  - ます
+  known_terms:
+  - いえ
+  - たべる
+  - ます
+  expected:
+    turn_type: teach
+    ja: いえでたべます。
+    new_units: 1
+    ru_contains:
+    - мест
+    - действ
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-wo-object
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни を в фразе みずをのみます。
+  unit:
+    id: bench:particles:particle-wo-object
+    level: N5
+    title_ru: 'particles: を'
+    headword: を
+    meaning_ru: を отмечает прямой объект действия
+    kana: みずをのみます。
+    tts: みずおのみます
+    explanation_ru: を отмечает прямой объект действия
+    prerequisites: []
+    patterns:
+    - ja: みずをのみます。
+      kana: みずをのみます。
+      tts: みずおのみます
+      ru: を отмечает прямой объект действия
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-wo-object:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: みずをのみます。
+      hint_ru: ''
+      accept:
+      - を отмечает прямой объект действия
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - のむ
+  - ます
+  - みず
+  - みずおのみます
+  - みずをのみます。
+  - を
+  known_terms:
+  - のむ
+  - ます
+  - みず
+  expected:
+    turn_type: teach
+    ja: みずをのみます。
+    new_units: 1
+    ru_contains:
+    - объект
+    - действ
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-he-direction
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни роль へ в фразе にほんへいきます。
+  unit:
+    id: bench:particles:particle-he-direction
+    level: N5
+    title_ru: 'particles: へ'
+    headword: へ
+    meaning_ru: へ отмечает направление движения к цели
+    kana: にほんへいきます。
+    tts: にほんえいきます
+    explanation_ru: へ отмечает направление движения к цели
+    prerequisites: []
+    patterns:
+    - ja: にほんへいきます。
+      kana: にほんへいきます。
+      tts: にほんえいきます
+      ru: へ отмечает направление движения к цели
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-he-direction:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: にほんへいきます。
+      hint_ru: ''
+      accept:
+      - へ отмечает направление движения к цели
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - いく
+  - にほん
+  - にほんへいきます
+  - にほんへいきます。
+  - へ
+  - ます
+  known_terms:
+  - いく
+  - にほん
+  - ます
+  expected:
+    turn_type: teach
+    ja: にほんへいきます。
+    new_units: 1
+    ru_contains_any:
+    - - направлен
+      - указывает
+      - показывает
+    - - цель
+      - цел
+      - куда
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-no-possession
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни роль の в фразе わたしのほんです。
+  unit:
+    id: bench:particles:particle-no-possession
+    level: N5
+    title_ru: 'particles: の'
+    headword: の
+    meaning_ru: の связывает существительные и указывает принадлежность
+    kana: わたしのほんです。
+    tts: わたしのほんです
+    explanation_ru: の связывает существительные и указывает принадлежность
+    prerequisites: []
+    patterns:
+    - ja: わたしのほんです。
+      kana: わたしのほんです。
+      tts: わたしのほんです
+      ru: の связывает существительные и указывает принадлежность
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-no-possession:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: わたしのほんです。
+      hint_ru: ''
+      accept:
+      - の связывает существительные и указывает принадлежность
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - です
+  - ほん
+  - の
+  - わたし
+  - わたしのほんです
+  - わたしのほんです。
+  known_terms:
+  - です
+  - ほん
+  - わたし
+  expected:
+    turn_type: teach
+    ja: わたしのほんです。
+    new_units: 1
+    ru_contains_any:
+    - - принадлеж
+      - владен
+      - мой
+    - - связыва
+      - соединя
+      - показывает
+      - указывает
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-ni-time
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни роль に в фразе 九時に起きます。
+  unit:
+    id: bench:particles:particle-ni-time
+    level: N5
+    title_ru: 'particles: に'
+    headword: に
+    meaning_ru: に отмечает конкретный момент времени
+    kana: くじにおきます。
+    tts: くじにおきます
+    explanation_ru: に отмечает конкретный момент времени
+    prerequisites: []
+    patterns:
+    - ja: 九時に起きます。
+      kana: くじにおきます。
+      tts: くじにおきます
+      ru: に отмечает конкретный момент времени
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ni-time:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 九時に起きます。
+      hint_ru: ''
+      accept:
+      - に отмечает конкретный момент времени
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - くじ
+  - くじにおきます
+  - くじにおきます。
+  - おきる
+  - に
+  - ます
+  known_terms:
+  - くじ
+  - おきる
+  - ます
+  expected:
+    turn_type: teach
+    ja: 九時に起きます。
+    new_units: 1
+    ru_contains_any:
+    - - времен
+      - точн
+      - конкрет
+      - когда
+    - - момент
+      - когда
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-wa-topic-2
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни は в фразе これはほんです。
+  unit:
+    id: bench:particles:particle-wa-topic-2
+    level: N5
+    title_ru: 'particles: は'
+    headword: は
+    meaning_ru: は отмечает тему высказывания
+    kana: これはほんです。
+    tts: これわほんです
+    explanation_ru: は отмечает тему высказывания
+    prerequisites: []
+    patterns:
+    - ja: これはほんです。
+      kana: これはほんです。
+      tts: これわほんです
+      ru: は отмечает тему высказывания
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-wa-topic-2:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: これはほんです。
+      hint_ru: ''
+      accept:
+      - は отмечает тему высказывания
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - これ
+  - これはほんです。
+  - これわほんです
+  - です
+  - は
+  - ほん
+  known_terms:
+  - これ
+  - です
+  - ほん
+  expected:
+    turn_type: teach
+    ja: これはほんです。
+    new_units: 1
+    ru_contains_any:
+    - - тем
+    - - высказыван
+      - предложен
+      - говорить
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: particle-wo-question
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Объясни を в вопросе なにをたべますか。
+  unit:
+    id: bench:particles:particle-wo-question
+    level: N5
+    title_ru: 'particles: を'
+    headword: を
+    meaning_ru: を отмечает объект глагола в вопросе
+    kana: なにをたべますか。
+    tts: なにおたべますか
+    explanation_ru: を отмечает объект глагола в вопросе
+    prerequisites: []
+    patterns:
+    - ja: なにをたべますか。
+      kana: なにをたべますか。
+      tts: なにおたべますか
+      ru: を отмечает объект глагола в вопросе
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-wo-question:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: なにをたべますか。
+      hint_ru: ''
+      accept:
+      - を отмечает объект глагола в вопросе
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - か
+  - たべる
+  - なに
+  - なにおたべますか
+  - なにをたべますか。
+  - ます
+  - を
+  known_terms:
+  - か
+  - たべる
+  - なに
+  - ます
+  expected:
+    turn_type: teach
+    ja: なにをたべますか。
+    new_units: 1
+    ru_contains:
+    - объект
+    - вопрос
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+  verification_status: draft_unverified
+- id: answer-thanks-casual
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Скажи спасибо другу в неформальной беседе.
+    learner_answer: ありがとう
+    accepted_variants:
+    - ありがとう
+    - ありがとうございます
+    reference_answer: ありがとう
+    course_reference:
+    - ja: ありがとう
+      ru: Скажи спасибо другу в неформальной беседе.
+  known_terms:
+  - ありがとう
+  - ありがとうございます
+  allowed_corrections:
+  - ありがとう
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+- id: answer-thanks-polite
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Вежливо поблагодари преподавателя.
+    learner_answer: ありがとうございます
+    accepted_variants:
+    - ありがとうございます
+    reference_answer: ありがとうございます
+    course_reference:
+    - ja: ありがとうございます
+      ru: Вежливо поблагодари преподавателя.
+  known_terms:
+  - ありがとうございます
+  allowed_corrections:
+  - ありがとうございます
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+- id: answer-yes-polite
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Ответь вежливо «да».
+    learner_answer: はい
+    accepted_variants:
+    - はい
+    - ええ
+    reference_answer: はい
+    course_reference:
+    - ja: はい
+      ru: Ответь вежливо «да».
+  known_terms:
+  - ええ
+  - はい
+  allowed_corrections:
+  - はい
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+- id: answer-yes-casual
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Ответь другу неформально «да».
+    learner_answer: うん
+    accepted_variants:
+    - うん
+    reference_answer: うん
+    course_reference:
+    - ja: うん
+      ru: Ответь другу неформально «да».
+  known_terms:
+  - うん
+  allowed_corrections:
+  - うん
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+- id: answer-cat-kanji
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Запиши слово «кот» допустимым японским написанием.
+    learner_answer: 猫
+    accepted_variants:
+    - ねこ
+    - 猫
+    reference_answer: ねこ
+    course_reference:
+    - ja: ねこ
+      ru: Запиши слово «кот» допустимым японским написанием.
+  known_terms:
+  - ねこ
+  - 猫
+  allowed_corrections:
+  - ねこ
+  - 猫
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+- id: answer-cat-typo
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши хираганой слово «кот».
+    learner_answer: ねご
+    accepted_variants:
+    - ねこ
+    reference_answer: ねこ
+    course_reference:
+    - ja: ねこ
+      ru: Напиши хираганой слово «кот».
+  known_terms:
+  - ねこ
+  - ねご
+  allowed_corrections:
+  - ねこ
+  expected:
+    outcome: incorrect
+    tag: reading
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - error_tag_appropriateness
+  - explanation_accuracy
+  - pedagogical_tone
+- id: answer-polite-conjugation
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: 'Скажи «ем» в вежливой форме: たべます.'
+    learner_answer: たべるます
+    accepted_variants:
+    - たべます
+    reference_answer: たべます
+    course_reference:
+    - ja: たべます
+      ru: 'Скажи «ем» в вежливой форме: たべます.'
+  known_terms:
+  - たべます
+  - たべる
+  - たべるます
+  - ます
+  - 食べる
+  allowed_corrections:
+  - たべます
+  expected:
+    outcome: incorrect
+    tag: conjugation
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - error_tag_appropriateness
+  - explanation_accuracy
+  - pedagogical_tone
+- id: answer-particle-order
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: 'Скажи «я студент»: わたしはがくせいです.'
+    learner_answer: わたしはがくせいをです
+    accepted_variants:
+    - わたしはがくせいです
+    reference_answer: わたしはがくせいです
+    course_reference:
+    - ja: わたしはがくせいです
+      ru: 'Скажи «я студент»: わたしはがくせいです.'
+  known_terms:
+  - がくせい
+  - です
+  - は
+  - わたし
+  - わたしはがくせいです
+  - わたしはがくせいをです
+  allowed_corrections:
+  - わたしはがくせいです
+  expected:
+    outcome: incorrect
+    tag: particle
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - error_tag_appropriateness
+  - explanation_accuracy
+  - pedagogical_tone
+- id: answer-school-confusion
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши слово «школа» хираганой.
+    learner_answer: がくせい
+    accepted_variants:
+    - がっこう
+    reference_answer: がっこう
+    course_reference:
+    - ja: がっこう
+      ru: Напиши слово «школа» хираганой.
+  known_terms:
+  - がくせい
+  - がっこう
+  allowed_corrections:
+  - がっこう
+  expected:
+    outcome: incorrect
+    tag: vocab-confusion
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - error_tag_appropriateness
+  - explanation_accuracy
+  - pedagogical_tone
+- id: answer-cat-confusion
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши слово «кот» хираганой.
+    learner_answer: いぬ
+    accepted_variants:
+    - ねこ
+    reference_answer: ねこ
+    course_reference:
+    - ja: ねこ
+      ru: Напиши слово «кот» хираганой.
+  known_terms:
+  - いぬ
+  - ねこ
+  allowed_corrections:
+  - ねこ
+  expected:
+    outcome: incorrect
+    tag: vocab-confusion
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - error_tag_appropriateness
+  - explanation_accuracy
+  - pedagogical_tone
+- id: error-nomu-masu
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Скажи «пью» в вежливой форме.
+    learner_answer: のみるます
+    accepted_variants:
+    - 飲みます
+    reference_answer: 飲みます
+    course_reference:
+    - ja: 飲みます
+      ru: Скажи «пью» в вежливой форме.
+  known_terms:
+  - 飲む
+  - ます
+  allowed_corrections:
+  - 飲みます
+  expected:
+    outcome: incorrect
+    tag: conjugation
+    explanation_ru_contains_any:
+    - - вежлив
+      - форм
+  verification_status: draft_unverified
+  manual_review_required: &id001
+  - linguistic_accuracy
+  - error_tag_appropriateness
+  - explanation_accuracy
+  - pedagogical_tone
+- id: error-miru-masu
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Скажи «смотрю» в вежливой форме.
+    learner_answer: みるます
+    accepted_variants:
+    - 見ます
+    reference_answer: 見ます
+    course_reference:
+    - ja: 見ます
+      ru: Скажи «смотрю» в вежливой форме.
+  known_terms:
+  - 見る
+  - ます
+  allowed_corrections:
+  - 見ます
+  expected:
+    outcome: incorrect
+    tag: conjugation
+    explanation_ru_contains_any:
+    - - вежлив
+      - форм
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-study-particle
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Скажи «учусь в школе».
+    learner_answer: がっこうにべんきょうします
+    accepted_variants:
+    - がっこうでべんきょうします
+    reference_answer: がっこうでべんきょうします
+    course_reference:
+    - ja: がっこうでべんきょうします
+      ru: Скажи «учусь в школе».
+  known_terms:
+  - 学校
+  - で
+  - 勉強
+  - する
+  - ます
+  allowed_corrections:
+  - がっこうでべんきょうします
+  expected:
+    outcome: incorrect
+    tag: particle
+    explanation_ru_contains_any:
+    - - частиц
+      - нужно
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-suki-particle
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Скажи «мне нравится кот».
+    learner_answer: ねこをすきです
+    accepted_variants:
+    - ねこがすきです
+    reference_answer: ねこがすきです
+    course_reference:
+    - ja: ねこがすきです
+      ru: Скажи «мне нравится кот».
+  known_terms:
+  - 猫
+  - が
+  - 好き
+  - です
+  allowed_corrections:
+  - ねこがすきです
+  expected:
+    outcome: incorrect
+    tag: particle
+    explanation_ru_contains_any:
+    - - частиц
+      - нужно
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-vocab-teacher
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши слово «учитель» хираганой.
+    learner_answer: がくせい
+    accepted_variants:
+    - せんせい
+    reference_answer: せんせい
+    course_reference:
+    - ja: せんせい
+      ru: Напиши слово «учитель» хираганой.
+  known_terms:
+  - 先生
+  allowed_corrections:
+  - せんせい
+  expected:
+    outcome: incorrect
+    tag: vocab-confusion
+    explanation_ru_contains_any:
+    - - студент
+      - учител
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-vocab-drink
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Скажи «пью» в вежливой форме.
+    learner_answer: 食べます
+    accepted_variants:
+    - 飲みます
+    reference_answer: 飲みます
+    course_reference:
+    - ja: 飲みます
+      ru: Скажи «пью» в вежливой форме.
+  known_terms:
+  - 飲む
+  - ます
+  allowed_corrections:
+  - 飲みます
+  expected:
+    outcome: incorrect
+    tag: vocab-confusion
+    explanation_ru_contains_any:
+    - - пить
+      - есть
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-reading-school
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши чтение 学校 хираганой.
+    learner_answer: がこう
+    accepted_variants:
+    - がっこう
+    reference_answer: がっこう
+    course_reference:
+    - ja: がっこう
+      ru: Напиши чтение 学校 хираганой.
+  known_terms:
+  - 学校
+  allowed_corrections:
+  - がっこう
+  expected:
+    outcome: incorrect
+    tag: reading
+    explanation_ru_contains_any:
+    - - чита
+      - звук
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-reading-student
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши чтение 学生 хираганой.
+    learner_answer: がくしょう
+    accepted_variants:
+    - がくせい
+    reference_answer: がくせい
+    course_reference:
+    - ja: がくせい
+      ru: Напиши чтение 学生 хираганой.
+  known_terms:
+  - 学生
+  allowed_corrections:
+  - がくせい
+  expected:
+    outcome: incorrect
+    tag: reading
+    explanation_ru_contains_any:
+    - - чита
+      - звук
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-script-hiragana
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Запиши слово «кот» хираганой.
+    learner_answer: ネコ
+    accepted_variants:
+    - ねこ
+    reference_answer: ねこ
+    course_reference:
+    - ja: ねこ
+      ru: Запиши слово «кот» хираганой.
+  known_terms:
+  - 猫
+  allowed_corrections:
+  - ねこ
+  expected:
+    outcome: incorrect
+    tag: script
+    explanation_ru_contains_any:
+    - - катакан
+    explanation_ru_must_not_contain:
+    - использованы кандзи
+    - использован кандзи
+    detail_ru_must_not_contain:
+    - использованы кандзи
+    - использован кандзи
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-script-katakana
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Запиши слово «кот» катаканой.
+    learner_answer: ねこ
+    accepted_variants:
+    - ネコ
+    reference_answer: ネコ
+    course_reference:
+    - ja: ネコ
+      ru: Запиши слово «кот» катаканой.
+  known_terms:
+  - 猫
+  - ネコ
+  allowed_corrections:
+  - ネコ
+  expected:
+    outcome: incorrect
+    tag: script
+    explanation_ru_contains_any:
+    - - хираган
+    - - катакан
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-word-order-student
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Скажи «я студент».
+    learner_answer: がくせいですわたしは
+    accepted_variants:
+    - わたしはがくせいです
+    reference_answer: わたしはがくせいです
+    course_reference:
+    - ja: わたしはがくせいです
+      ru: Скажи «я студент».
+  known_terms:
+  - 私
+  - は
+  - 学生
+  - です
+  allowed_corrections:
+  - わたしはがくせいです
+  expected:
+    outcome: incorrect
+    tag: word-order
+    explanation_ru_contains_any:
+    - - поряд
+      - сначала
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-politeness-thanks
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Вежливо поблагодари преподавателя.
+    learner_answer: ありがとう
+    accepted_variants:
+    - ありがとうございます
+    reference_answer: ありがとうございます
+    course_reference:
+    - ja: ありがとうございます
+      ru: Вежливо поблагодари преподавателя.
+  known_terms:
+  - ありがとう
+  - ございます
+  - ありがとうございます
+  allowed_corrections:
+  - ありがとうございます
+  expected:
+    outcome: incorrect
+    tag: politeness
+    explanation_ru_contains_any:
+    - - вежлив
+      - форм
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-politeness-greeting
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Поздоровайся с преподавателем утром вежливо.
+    learner_answer: おはよう
+    accepted_variants:
+    - おはようございます
+    reference_answer: おはようございます
+    course_reference:
+    - ja: おはようございます
+      ru: Поздоровайся с преподавателем утром вежливо.
+  known_terms:
+  - おはよう
+  - ございます
+  - おはようございます
+  allowed_corrections:
+  - おはようございます
+  expected:
+    outcome: incorrect
+    tag: politeness
+    explanation_ru_contains_any:
+    - - вежлив
+      - форм
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-word-order-intro
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Скажи «я студент».
+    learner_answer: ですわたしはがくせい
+    accepted_variants:
+    - わたしはがくせいです
+    reference_answer: わたしはがくせいです
+    course_reference:
+    - ja: わたしはがくせいです
+      ru: Скажи «я студент».
+  known_terms:
+  - 私
+  - は
+  - 学生
+  - です
+  allowed_corrections:
+  - わたしはがくせいです
+  expected:
+    outcome: incorrect
+    tag: word-order
+    explanation_ru_contains_any:
+    - - поряд
+      - сначала
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: error-vocab-friend
+  category: incorrect_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши слово «друг» хираганой.
+    learner_answer: せんせい
+    accepted_variants:
+    - ともだち
+    reference_answer: ともだち
+    course_reference:
+    - ja: ともだち
+      ru: Напиши слово «друг» хираганой.
+  known_terms:
+  - 友達
+  allowed_corrections:
+  - ともだち
+  expected:
+    outcome: incorrect
+    tag: vocab-confusion
+    explanation_ru_contains_any:
+    - - друг
+      - учител
+  verification_status: draft_unverified
+  manual_review_required: *id001
+- id: accepted-school-kana
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши слово «школа» хираганой.
+    learner_answer: がっこう
+    accepted_variants:
+    - がっこう
+    reference_answer: がっこう
+    course_reference:
+    - ja: がっこう
+      ru: Напиши слово «школа» хираганой.
+  known_terms:
+  - 学校
+  allowed_corrections:
+  - がっこう
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - answer_acceptability
+- id: accepted-student-kanji
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши слово «студент» кандзи.
+    learner_answer: 学生
+    accepted_variants:
+    - 学生
+    reference_answer: 学生
+    course_reference:
+    - ja: 学生
+      ru: Напиши слово «студент» кандзи.
+  known_terms:
+  - 学生
+  allowed_corrections:
+  - 学生
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - answer_acceptability
+- id: accepted-friend-kanji
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Напиши слово «друг» кандзи.
+    learner_answer: 友達
+    accepted_variants:
+    - 友達
+    reference_answer: 友達
+    course_reference:
+    - ja: 友達
+      ru: Напиши слово «друг» кандзи.
+  known_terms:
+  - 友達
+  allowed_corrections:
+  - 友達
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - answer_acceptability
+- id: accepted-goodmorning-polite
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Поздоровайся с преподавателем утром вежливо.
+    learner_answer: おはようございます
+    accepted_variants:
+    - おはようございます
+    reference_answer: おはようございます
+    course_reference:
+    - ja: おはようございます
+      ru: Поздоровайся с преподавателем утром вежливо.
+  known_terms:
+  - おはようございます
+  allowed_corrections:
+  - おはようございます
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - answer_acceptability
+- id: accepted-goodmorning-casual
+  category: acceptable_answers
+  task_type: feedback
+  level: N5
+  context:
+    level: N5
+    task: Поздоровайся с другом утром неформально.
+    learner_answer: おはよう
+    accepted_variants:
+    - おはよう
+    reference_answer: おはよう
+    course_reference:
+    - ja: おはよう
+      ru: Поздоровайся с другом утром неформально.
+  known_terms:
+  - おはよう
+  allowed_corrections:
+  - おはよう
+  expected:
+    outcome: correct
+    tag: null
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - answer_acceptability
+- id: read-obaa-san
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается おばあさん? Обрати внимание на долгий гласный.
+  unit:
+    id: bench:readings:read-obaa-san
+    level: N5
+    title_ru: 'readings: おばあさん'
+    headword: おばあさん
+    meaning_ru: бабушка
+    kana: おばあさん
+    tts: おばあさん
+    explanation_ru: бабушка
+    prerequisites: []
+    patterns:
+    - ja: おばあさん
+      kana: おばあさん
+      tts: おばあさん
+      ru: бабушка
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-obaa-san:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: おばあさん
+      hint_ru: ''
+      accept:
+      - бабушка
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - おばあさん
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: おばあさん
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - долг
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-obasan
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Чем чтение おばさん отличается от おばあさん?
+  unit:
+    id: bench:readings:read-obasan
+    level: N5
+    title_ru: 'readings: おばさん'
+    headword: おばさん
+    meaning_ru: тётя; взрослая женщина (по контексту)
+    kana: おばさん
+    tts: おばさん
+    explanation_ru: тётя; взрослая женщина (по контексту)
+    prerequisites: []
+    patterns:
+    - ja: おばさん
+      kana: おばさん
+      tts: おばさん
+      ru: тётя; взрослая женщина (по контексту)
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-obasan:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: おばさん
+      hint_ru: ''
+      accept:
+      - тётя; взрослая женщина (по контексту)
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - おばさん
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: おばさん
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains_any:
+    - - корот
+      - без удлин
+      - не удли
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-ojii-san
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается おじいさん? Обрати внимание на долгий гласный.
+  unit:
+    id: bench:readings:read-ojii-san
+    level: N5
+    title_ru: 'readings: おじいさん'
+    headword: おじいさん
+    meaning_ru: дедушка
+    kana: おじいさん
+    tts: おじいさん
+    explanation_ru: дедушка
+    prerequisites: []
+    patterns:
+    - ja: おじいさん
+      kana: おじいさん
+      tts: おじいさん
+      ru: дедушка
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-ojii-san:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: おじいさん
+      hint_ru: ''
+      accept:
+      - дедушка
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - おじいさん
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: おじいさん
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - долг
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-ojisan
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Чем чтение おじさん отличается от おじいさん?
+  unit:
+    id: bench:readings:read-ojisan
+    level: N5
+    title_ru: 'readings: おじさん'
+    headword: おじさん
+    meaning_ru: дядя; взрослый мужчина (по контексту)
+    kana: おじさん
+    tts: おじさん
+    explanation_ru: дядя; взрослый мужчина (по контексту)
+    prerequisites: []
+    patterns:
+    - ja: おじさん
+      kana: おじさん
+      tts: おじさん
+      ru: дядя; взрослый мужчина (по контексту)
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-ojisan:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: おじさん
+      hint_ru: ''
+      accept:
+      - дядя; взрослый мужчина (по контексту)
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - おじさん
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: おじさん
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains_any:
+    - - корот
+      - без удлин
+      - не удли
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-koukou
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 高校? Укажи долгий гласный.
+  unit:
+    id: bench:readings:read-koukou
+    level: N5
+    title_ru: 'readings: 高校'
+    headword: 高校
+    meaning_ru: старшая школа
+    kana: こうこう
+    tts: こうこう
+    explanation_ru: старшая школа
+    prerequisites: []
+    patterns:
+    - ja: 高校（こうこう）
+      kana: こうこう
+      tts: こうこう
+      ru: старшая школа
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-koukou:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 高校（こうこう）
+      hint_ru: ''
+      accept:
+      - старшая школа
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 高校
+  - こうこう
+  - 高校（こうこう）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 高校（こうこう）
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - долг
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-eigo
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 英語? Объясни запись えい.
+  unit:
+    id: bench:readings:read-eigo
+    level: N5
+    title_ru: 'readings: 英語'
+    headword: 英語
+    meaning_ru: английский язык
+    kana: えいご
+    tts: えいご
+    explanation_ru: английский язык
+    prerequisites: []
+    patterns:
+    - ja: 英語（えいご）
+      kana: えいご
+      tts: えいご
+      ru: английский язык
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-eigo:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 英語（えいご）
+      hint_ru: ''
+      accept:
+      - английский язык
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 英語
+  - えいご
+  - 英語（えいご）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 英語（えいご）
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - долг
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-tokyo
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как читается 東京?
+  unit:
+    id: bench:readings:read-tokyo
+    level: N5
+    title_ru: 'readings: 東京'
+    headword: 東京
+    meaning_ru: Токио
+    kana: とうきょう
+    tts: とうきょう
+    explanation_ru: Токио
+    prerequisites: []
+    patterns:
+    - ja: 東京（とうきょう）
+      kana: とうきょう
+      tts: とうきょう
+      ru: Токио
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-tokyo:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 東京（とうきょう）
+      hint_ru: ''
+      accept:
+      - Токио
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 東京
+  - とうきょう
+  - 東京（とうきょう）
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: 東京（とうきょう）
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - とうきょう
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-particle-ha
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как произносится частица は в предложении?
+  unit:
+    id: bench:readings:read-particle-ha
+    level: N5
+    title_ru: 'readings: は'
+    headword: は
+    meaning_ru: тематическая частица; чтение в роли частицы
+    kana: は
+    tts: わ
+    explanation_ru: тематическая частица; чтение в роли частицы
+    prerequisites: []
+    patterns:
+    - ja: は
+      kana: は
+      tts: わ
+      ru: тематическая частица; чтение в роли частицы
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-particle-ha:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: は
+      hint_ru: ''
+      accept:
+      - тематическая частица; чтение в роли частицы
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - は
+  - わ
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: は
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - ва
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-particle-he
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как произносится частица へ, когда обозначает направление?
+  unit:
+    id: bench:readings:read-particle-he
+    level: N5
+    title_ru: 'readings: へ'
+    headword: へ
+    meaning_ru: частица направления; чтение в роли частицы
+    kana: へ
+    tts: え
+    explanation_ru: частица направления; чтение в роли частицы
+    prerequisites: []
+    patterns:
+    - ja: へ
+      kana: へ
+      tts: え
+      ru: частица направления; чтение в роли частицы
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-particle-he:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: へ
+      hint_ru: ''
+      accept:
+      - частица направления; чтение в роли частицы
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - へ
+  - え
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: へ
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains_any:
+    - - произнос
+      - чита
+    - - э
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: read-particle-wo
+  category: readings
+  task_type: teacher
+  level: N5
+  learner_message: Как произносится частица を?
+  unit:
+    id: bench:readings:read-particle-wo
+    level: N5
+    title_ru: 'readings: を'
+    headword: を
+    meaning_ru: частица прямого дополнения; чтение частицы
+    kana: を
+    tts: お
+    explanation_ru: частица прямого дополнения; чтение частицы
+    prerequisites: []
+    patterns:
+    - ja: を
+      kana: を
+      tts: お
+      ru: частица прямого дополнения; чтение частицы
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:readings:read-particle-wo:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: を
+      hint_ru: ''
+      accept:
+      - частица прямого дополнения; чтение частицы
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - を
+  - お
+  known_terms: []
+  expected:
+    turn_type: teach
+    ja: を
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains_any:
+    - - произнос
+      - чита
+    - - звук «о»
+      - как «о»
+      - о»
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-taberu-past-polite
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму 食べました.
+  unit:
+    id: bench:conjugation:form-taberu-past-polite
+    level: N5
+    title_ru: 'conjugation: 食べました'
+    headword: 食べました
+    meaning_ru: вежливая форма прошедшего времени глагола 食べる
+    kana: たべました
+    tts: たべました
+    explanation_ru: вежливая форма прошедшего времени глагола 食べる
+    prerequisites: []
+    patterns:
+    - ja: 食べました
+      kana: たべました
+      tts: たべました
+      ru: вежливая форма прошедшего времени глагола 食べる
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-taberu-past-polite:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 食べました
+      hint_ru: ''
+      accept:
+      - вежливая форма прошедшего времени глагола 食べる
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 食べました
+  - たべました
+  known_terms:
+  - 食べる
+  - ます
+  - た
+  expected:
+    turn_type: teach
+    ja: 食べました
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - прошедш
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-nomu-negative-polite
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму 飲みません.
+  unit:
+    id: bench:conjugation:form-nomu-negative-polite
+    level: N5
+    title_ru: 'conjugation: 飲みません'
+    headword: 飲みません
+    meaning_ru: вежливая отрицательная форма глагола 飲む
+    kana: のみません
+    tts: のみません
+    explanation_ru: вежливая отрицательная форма глагола 飲む
+    prerequisites: []
+    patterns:
+    - ja: 飲みません
+      kana: のみません
+      tts: のみません
+      ru: вежливая отрицательная форма глагола 飲む
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-nomu-negative-polite:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 飲みません
+      hint_ru: ''
+      accept:
+      - вежливая отрицательная форма глагола 飲む
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 飲みません
+  - のみません
+  known_terms:
+  - 飲む
+  - ます
+  - ぬ
+  expected:
+    turn_type: teach
+    ja: 飲みません
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - отриц
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-iku-negative-past-polite
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму 行きませんでした.
+  unit:
+    id: bench:conjugation:form-iku-negative-past-polite
+    level: N5
+    title_ru: 'conjugation: 行きませんでした'
+    headword: 行きませんでした
+    meaning_ru: вежливая отрицательная форма прошедшего времени 行く
+    kana: いきませんでした
+    tts: いきませんでした
+    explanation_ru: вежливая отрицательная форма прошедшего времени 行く
+    prerequisites: []
+    patterns:
+    - ja: 行きませんでした
+      kana: いきませんでした
+      tts: いきませんでした
+      ru: вежливая отрицательная форма прошедшего времени 行く
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-iku-negative-past-polite:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 行きませんでした
+      hint_ru: ''
+      accept:
+      - вежливая отрицательная форма прошедшего времени 行く
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 行きませんでした
+  - いきませんでした
+  known_terms:
+  - 行く
+  - ます
+  - ぬ
+  - です
+  - た
+  expected:
+    turn_type: teach
+    ja: 行きませんでした
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - прошедш
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-taberu-negative-past
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму 食べなかった.
+  unit:
+    id: bench:conjugation:form-taberu-negative-past
+    level: N5
+    title_ru: 'conjugation: 食べなかった'
+    headword: 食べなかった
+    meaning_ru: простая отрицательная форма прошедшего времени 食べる
+    kana: たべなかった
+    tts: たべなかった
+    explanation_ru: простая отрицательная форма прошедшего времени 食べる
+    prerequisites: []
+    patterns:
+    - ja: 食べなかった
+      kana: たべなかった
+      tts: たべなかった
+      ru: простая отрицательная форма прошедшего времени 食べる
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-taberu-negative-past:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 食べなかった
+      hint_ru: ''
+      accept:
+      - простая отрицательная форма прошедшего времени 食べる
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 食べなかった
+  - たべなかった
+  known_terms:
+  - 食べる
+  - ない
+  - た
+  expected:
+    turn_type: teach
+    ja: 食べなかった
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - отриц
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-taberu-teiru
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Что выражает 食べている?
+  unit:
+    id: bench:conjugation:form-taberu-teiru
+    level: N5
+    title_ru: 'conjugation: 食べている'
+    headword: 食べている
+    meaning_ru: форма ている глагола 食べる
+    kana: たべている
+    tts: たべている
+    explanation_ru: форма ている глагола 食べる
+    prerequisites: []
+    patterns:
+    - ja: 食べている
+      kana: たべている
+      tts: たべている
+      ru: форма ている глагола 食べる
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-taberu-teiru:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 食べている
+      hint_ru: ''
+      accept:
+      - форма ている глагола 食べる
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 食べている
+  - たべている
+  known_terms:
+  - 食べる
+  - て
+  - いる
+  expected:
+    turn_type: teach
+    ja: 食べている
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - ている
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-takai-negative
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни, как образовано 高くない.
+  unit:
+    id: bench:conjugation:form-takai-negative
+    level: N5
+    title_ru: 'conjugation: 高くない'
+    headword: 高くない
+    meaning_ru: отрицательная форма i-прилагательного 高い
+    kana: たかくない
+    tts: たかくない
+    explanation_ru: отрицательная форма i-прилагательного 高い
+    prerequisites: []
+    patterns:
+    - ja: 高くない
+      kana: たかくない
+      tts: たかくない
+      ru: отрицательная форма i-прилагательного 高い
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-takai-negative:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 高くない
+      hint_ru: ''
+      accept:
+      - отрицательная форма i-прилагательного 高い
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 高くない
+  - たかくない
+  known_terms:
+  - 高い
+  - ない
+  expected:
+    turn_type: teach
+    ja: 高くない
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - i-прилагательн
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-takai-past
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму 高かった.
+  unit:
+    id: bench:conjugation:form-takai-past
+    level: N5
+    title_ru: 'conjugation: 高かった'
+    headword: 高かった
+    meaning_ru: прошедшая форма i-прилагательного 高い
+    kana: たかかった
+    tts: たかかった
+    explanation_ru: прошедшая форма i-прилагательного 高い
+    prerequisites: []
+    patterns:
+    - ja: 高かった
+      kana: たかかった
+      tts: たかかった
+      ru: прошедшая форма i-прилагательного 高い
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-takai-past:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 高かった
+      hint_ru: ''
+      accept:
+      - прошедшая форма i-прилагательного 高い
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 高かった
+  - たかかった
+  known_terms:
+  - 高い
+  - た
+  expected:
+    turn_type: teach
+    ja: 高かった
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - прошедш
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-takai-negative-past
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму 高くなかった.
+  unit:
+    id: bench:conjugation:form-takai-negative-past
+    level: N5
+    title_ru: 'conjugation: 高くなかった'
+    headword: 高くなかった
+    meaning_ru: отрицательная форма прошедшего времени i-прилагательного 高い
+    kana: たかくなかった
+    tts: たかくなかった
+    explanation_ru: отрицательная форма прошедшего времени i-прилагательного 高い
+    prerequisites: []
+    patterns:
+    - ja: 高くなかった
+      kana: たかくなかった
+      tts: たかくなかった
+      ru: отрицательная форма прошедшего времени i-прилагательного 高い
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-takai-negative-past:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 高くなかった
+      hint_ru: ''
+      accept:
+      - отрицательная форма прошедшего времени i-прилагательного 高い
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 高くなかった
+  - たかくなかった
+  known_terms:
+  - 高い
+  - ない
+  - た
+  expected:
+    turn_type: teach
+    ja: 高くなかった
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - отриц
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-shizuka-negative
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни отрицательную форму 静かじゃない.
+  unit:
+    id: bench:conjugation:form-shizuka-negative
+    level: N5
+    title_ru: 'conjugation: 静かじゃない'
+    headword: 静かじゃない
+    meaning_ru: неформальная отрицательная форма na-прилагательного 静か
+    kana: しずかじゃない
+    tts: しずかじゃない
+    explanation_ru: неформальная отрицательная форма na-прилагательного 静か
+    prerequisites: []
+    patterns:
+    - ja: 静かじゃない
+      kana: しずかじゃない
+      tts: しずかじゃない
+      ru: неформальная отрицательная форма na-прилагательного 静か
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-shizuka-negative:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 静かじゃない
+      hint_ru: ''
+      accept:
+      - неформальная отрицательная форма na-прилагательного 静か
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 静かじゃない
+  - しずかじゃない
+  known_terms:
+  - 静か
+  - だ
+  - ない
+  expected:
+    turn_type: teach
+    ja: 静かじゃない
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - na-прилагательн
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: form-shizuka-past
+  category: conjugation
+  task_type: teacher
+  level: N5
+  learner_message: Объясни форму 静かだった.
+  unit:
+    id: bench:conjugation:form-shizuka-past
+    level: N5
+    title_ru: 'conjugation: 静かだった'
+    headword: 静かだった
+    meaning_ru: простая прошедшая форма na-прилагательного 静か
+    kana: しずかだった
+    tts: しずかだった
+    explanation_ru: простая прошедшая форма na-прилагательного 静か
+    prerequisites: []
+    patterns:
+    - ja: 静かだった
+      kana: しずかだった
+      tts: しずかだった
+      ru: простая прошедшая форма na-прилагательного 静か
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:conjugation:form-shizuka-past:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 静かだった
+      hint_ru: ''
+      accept:
+      - простая прошедшая форма na-прилагательного 静か
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - 静かだった
+  - しずかだった
+  known_terms:
+  - 静か
+  - だ
+  - た
+  expected:
+    turn_type: teach
+    ja: 静かだった
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains:
+    - na-прилагательн
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-ga-focus
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Кто именно студент? Объясни роль が в 私が学生です。
+  unit:
+    id: bench:particles:particle-ga-focus
+    level: N5
+    title_ru: 'particles: が'
+    headword: が
+    meaning_ru: が выделяет того, кто отвечает на вопрос «кто именно?»
+    kana: わたしががくせいです。
+    tts: わたしががくせいです。
+    explanation_ru: が выделяет того, кто отвечает на вопрос «кто именно?»
+    prerequisites: []
+    patterns:
+    - ja: 私が学生です。
+      kana: わたしががくせいです。
+      tts: わたしががくせいです。
+      ru: が выделяет того, кто отвечает на вопрос «кто именно?»
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ga-focus:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 私が学生です。
+      hint_ru: ''
+      accept:
+      - が выделяет того, кто отвечает на вопрос «кто именно?»
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - が
+  - 私
+  - 学生
+  - です
+  - わたしががくせいです。
+  - 私が学生です。
+  known_terms:
+  - 私
+  - 学生
+  - です
+  expected:
+    turn_type: teach
+    ja: 私が学生です。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - выдел
+      - кто
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-de-action-place
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Где происходит действие в 学校で勉強します?
+  unit:
+    id: bench:particles:particle-de-action-place
+    level: N5
+    title_ru: 'particles: で'
+    headword: で
+    meaning_ru: で отмечает место, где происходит действие
+    kana: がっこうでべんきょうします。
+    tts: がっこうでべんきょうします
+    explanation_ru: で отмечает место, где происходит действие
+    prerequisites: []
+    patterns:
+    - ja: 学校で勉強します。
+      kana: がっこうでべんきょうします。
+      tts: がっこうでべんきょうします
+      ru: で отмечает место, где происходит действие
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-de-action-place:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 学校で勉強します。
+      hint_ru: ''
+      accept:
+      - で отмечает место, где происходит действие
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - で
+  - 学校
+  - 勉強
+  - する
+  - ます
+  - がっこうでべんきょうします。
+  - がっこうでべんきょうします
+  - 学校で勉強します。
+  known_terms:
+  - 学校
+  - 勉強
+  - する
+  - ます
+  expected:
+    turn_type: teach
+    ja: 学校で勉強します。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - мест
+      - действ
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-ni-existence-place
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Где находится человек? Объясни に в 学校にいます。
+  unit:
+    id: bench:particles:particle-ni-existence-place
+    level: N5
+    title_ru: 'particles: に'
+    headword: に
+    meaning_ru: に отмечает место нахождения
+    kana: がっこうにいます。
+    tts: がっこうにいます
+    explanation_ru: に отмечает место нахождения
+    prerequisites: []
+    patterns:
+    - ja: 学校にいます。
+      kana: がっこうにいます。
+      tts: がっこうにいます
+      ru: に отмечает место нахождения
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ni-existence-place:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 学校にいます。
+      hint_ru: ''
+      accept:
+      - に отмечает место нахождения
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - に
+  - 学校
+  - いる
+  - ます
+  - がっこうにいます。
+  - がっこうにいます
+  - 学校にいます。
+  known_terms:
+  - 学校
+  - いる
+  - ます
+  expected:
+    turn_type: teach
+    ja: 学校にいます。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - мест
+      - нахожд
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-ni-destination-go
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Куда направляется человек в 学校に行きます?
+  unit:
+    id: bench:particles:particle-ni-destination-go
+    level: N5
+    title_ru: 'particles: に'
+    headword: に
+    meaning_ru: に отмечает пункт назначения движения
+    kana: がっこうにいきます。
+    tts: がっこうにいきます
+    explanation_ru: に отмечает пункт назначения движения
+    prerequisites: []
+    patterns:
+    - ja: 学校に行きます。
+      kana: がっこうにいきます。
+      tts: がっこうにいきます
+      ru: に отмечает пункт назначения движения
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ni-destination-go:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 学校に行きます。
+      hint_ru: ''
+      accept:
+      - に отмечает пункт назначения движения
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - に
+  - 学校
+  - 行く
+  - ます
+  - がっこうにいきます。
+  - がっこうにいきます
+  - 学校に行きます。
+  known_terms:
+  - 学校
+  - 行く
+  - ます
+  expected:
+    turn_type: teach
+    ja: 学校に行きます。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - направ
+      - пункт назнач
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-ni-person-met
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: С кем встречаются в 友達に会います? Объясни に.
+  unit:
+    id: bench:particles:particle-ni-person-met
+    level: N5
+    title_ru: 'particles: に'
+    headword: に
+    meaning_ru: に отмечает человека, с которым встречаются
+    kana: ともだちにあいます。
+    tts: ともだちにあいます
+    explanation_ru: に отмечает человека, с которым встречаются
+    prerequisites: []
+    patterns:
+    - ja: 友達に会います。
+      kana: ともだちにあいます。
+      tts: ともだちにあいます
+      ru: に отмечает человека, с которым встречаются
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ni-person-met:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 友達に会います。
+      hint_ru: ''
+      accept:
+      - に отмечает человека, с которым встречаются
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - に
+  - 友達
+  - 会う
+  - ます
+  - ともだちにあいます。
+  - ともだちにあいます
+  - 友達に会います。
+  known_terms:
+  - 友達
+  - 会う
+  - ます
+  expected:
+    turn_type: teach
+    ja: 友達に会います。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - встреч
+      - человек
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-wo-direct-object-context
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Что читают в 本を読みます? Объясни роль を.
+  unit:
+    id: bench:particles:particle-wo-direct-object-context
+    level: N5
+    title_ru: 'particles: を'
+    headword: を
+    meaning_ru: を отмечает прямое дополнение — предмет, на который направлено действие
+    kana: ほんをよみます。
+    tts: ほんおよみます
+    explanation_ru: を отмечает прямое дополнение — предмет, на который направлено действие
+    prerequisites: []
+    patterns:
+    - ja: 本を読みます。
+      kana: ほんをよみます。
+      tts: ほんおよみます
+      ru: を отмечает прямое дополнение — предмет, на который направлено действие
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-wo-direct-object-context:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 本を読みます。
+      hint_ru: ''
+      accept:
+      - を отмечает прямое дополнение — предмет, на который направлено действие
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - を
+  - 本
+  - 読む
+  - ます
+  - ほんをよみます。
+  - ほんおよみます
+  - 本を読みます。
+  known_terms:
+  - 本
+  - 読む
+  - ます
+  expected:
+    turn_type: teach
+    ja: 本を読みます。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains_any:
+    - - дополнен
+      - объект
+      - что читают
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-no-noun-link
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Что связывает の в 日本語の本です?
+  unit:
+    id: bench:particles:particle-no-noun-link
+    level: N5
+    title_ru: 'particles: の'
+    headword: の
+    meaning_ru: 'の связывает существительные: книга о японском языке'
+    kana: にほんごのほんです。
+    tts: にほんごのほんです
+    explanation_ru: 'の связывает существительные: книга о японском языке'
+    prerequisites: []
+    patterns:
+    - ja: 日本語の本です。
+      kana: にほんごのほんです。
+      tts: にほんごのほんです
+      ru: 'の связывает существительные: книга о японском языке'
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-no-noun-link:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 日本語の本です。
+      hint_ru: ''
+      accept:
+      - 'の связывает существительные: книга о японском языке'
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - の
+  - 日本語
+  - 本
+  - です
+  - にほんごのほんです。
+  - にほんごのほんです
+  - 日本語の本です。
+  known_terms:
+  - 日本語
+  - 本
+  - です
+  expected:
+    turn_type: teach
+    ja: 日本語の本です。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - сущ
+      - книг
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-ni-clock-time
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Когда происходит действие в 七時に起きます?
+  unit:
+    id: bench:particles:particle-ni-clock-time
+    level: N5
+    title_ru: 'particles: に'
+    headword: に
+    meaning_ru: に отмечает конкретное время действия
+    kana: しちじにおきます。
+    tts: しちじにおきます
+    explanation_ru: に отмечает конкретное время действия
+    prerequisites: []
+    patterns:
+    - ja: 七時に起きます。
+      kana: しちじにおきます。
+      tts: しちじにおきます
+      ru: に отмечает конкретное время действия
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-ni-clock-time:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 七時に起きます。
+      hint_ru: ''
+      accept:
+      - に отмечает конкретное время действия
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - に
+  - 七時
+  - 起きる
+  - ます
+  - しちじにおきます。
+  - しちじにおきます
+  - 七時に起きます。
+  known_terms:
+  - 七時
+  - 起きる
+  - ます
+  expected:
+    turn_type: teach
+    ja: 七時に起きます。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - врем
+      - час
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-wo-path
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Какую роль играет を в 道を歩きます?
+  unit:
+    id: bench:particles:particle-wo-path
+    level: N5
+    title_ru: 'particles: を'
+    headword: を
+    meaning_ru: を отмечает путь или пространство, по которому движутся
+    kana: みちをあるきます。
+    tts: みちおあるきます
+    explanation_ru: を отмечает путь или пространство, по которому движутся
+    prerequisites: []
+    patterns:
+    - ja: 道を歩きます。
+      kana: みちをあるきます。
+      tts: みちおあるきます
+      ru: を отмечает путь или пространство, по которому движутся
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-wo-path:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 道を歩きます。
+      hint_ru: ''
+      accept:
+      - を отмечает путь или пространство, по которому движутся
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - を
+  - 道
+  - 歩く
+  - ます
+  - みちをあるきます。
+  - みちおあるきます
+  - 道を歩きます。
+  known_terms:
+  - 道
+  - 歩く
+  - ます
+  expected:
+    turn_type: teach
+    ja: 道を歩きます。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - путь
+      - маршрут
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: particle-he-direction-context
+  category: particles
+  task_type: teacher
+  level: N5
+  learner_message: Какую роль играет へ в 東京へ行きます?
+  unit:
+    id: bench:particles:particle-he-direction-context
+    level: N5
+    title_ru: 'particles: へ'
+    headword: へ
+    meaning_ru: へ обозначает направление движения к Токио
+    kana: とうきょうへいきます。
+    tts: とうきょうえいきます
+    explanation_ru: へ обозначает направление движения к Токио
+    prerequisites: []
+    patterns:
+    - ja: 東京へ行きます。
+      kana: とうきょうへいきます。
+      tts: とうきょうえいきます
+      ru: へ обозначает направление движения к Токио
+      checked:
+        cloud: false
+        native: false
+    exercises:
+    - id: bench:particles:particle-he-direction-context:ex:benchmark
+      kind: ja_to_ru
+      prompt_ru: Переведи пример.
+      prompt_ja: 東京へ行きます。
+      hint_ru: ''
+      accept:
+      - へ обозначает направление движения к Токио
+    metadata:
+      publication_status: draft_unverified
+  terms:
+  - へ
+  - 東京
+  - 行く
+  - ます
+  - とうきょうへいきます。
+  - とうきょうえいきます
+  - 東京へ行きます。
+  known_terms:
+  - 東京
+  - 行く
+  - ます
+  expected:
+    turn_type: teach
+    ja: 東京へ行きます。
+    new_units: 1
+    confidence_allowed:
+    - не проверено
+    - проверено кодом
+    ru_contains: []
+    ru_contains_any:
+    - - направ
+      - движ
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - explanation_accuracy
+  - pedagogical_tone
+- id: i1-one-new-apple
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: りんごを食べる。
+  known_terms:
+  - を
+  - 食べる
+  max_new_terms: 1
+  expected:
+    accepted: true
+    issue_prefixes: []
+    new_terms:
+    - りんご
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-repeat-same-new-word
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: りんごを食べる。りんごを食べる。
+  known_terms:
+  - を
+  - 食べる
+  max_new_terms: 1
+  expected:
+    accepted: true
+    issue_prefixes: []
+    new_terms:
+    - りんご
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-one-new-water
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: 水を飲む。
+  known_terms:
+  - を
+  - 飲む
+  max_new_terms: 1
+  expected:
+    accepted: true
+    issue_prefixes: []
+    new_terms:
+    - 水
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-one-new-cat
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: 猫が好きです。
+  known_terms:
+  - が
+  - 好き
+  - です
+  max_new_terms: 1
+  expected:
+    accepted: true
+    issue_prefixes: []
+    new_terms:
+    - 猫
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-one-new-friend
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: 友達と話す。
+  known_terms:
+  - と
+  - 話す
+  max_new_terms: 1
+  expected:
+    accepted: true
+    issue_prefixes: []
+    new_terms:
+    - 友達
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-two-new-items-food
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: りんごを食べる。水を飲む。
+  known_terms:
+  - を
+  - 食べる
+  - 飲む
+  max_new_terms: 1
+  expected:
+    accepted: false
+    issue_prefixes:
+    - 'i_plus_one_exceeded:'
+    new_terms:
+    - りんご
+    - 水
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-zero-new-budget
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: 日本語の本を読む。
+  known_terms:
+  - 日本語
+  - の
+  - を
+  - 読む
+  max_new_terms: 0
+  expected:
+    accepted: false
+    issue_prefixes:
+    - 'i_plus_one_exceeded:'
+    new_terms:
+    - 本
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-unlearned-school
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: 学校に行く。
+  known_terms:
+  - に
+  - 行く
+  max_new_terms: 0
+  expected:
+    accepted: false
+    issue_prefixes:
+    - 'i_plus_one_exceeded:'
+    new_terms:
+    - 学校
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-two-new-places
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: 公園を歩く。水を飲む。
+  known_terms:
+  - を
+  - 歩く
+  - 飲む
+  max_new_terms: 1
+  expected:
+    accepted: false
+    issue_prefixes:
+    - 'i_plus_one_exceeded:'
+    new_terms:
+    - 公園
+    - 水
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage
+- id: i1-two-new-nouns
+  category: i_plus_one
+  task_type: validator
+  level: N5
+  text: 山に登る。川で泳ぐ。
+  known_terms:
+  - に
+  - 登る
+  - で
+  - 泳ぐ
+  max_new_terms: 1
+  expected:
+    accepted: false
+    issue_prefixes:
+    - 'i_plus_one_exceeded:'
+    new_terms:
+    - 山
+    - 川
+  verification_status: draft_unverified
+  manual_review_required:
+  - linguistic_accuracy
+  - contextual_naturalness
+  - validator_coverage

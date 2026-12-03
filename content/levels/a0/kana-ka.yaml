@@ -1,0 +1,64 @@
+id: kana:ka
+type: kana
+level: A0
+title_ru: Хирагана か
+explanation_ru: 'Знак か передаёт сочетание согласного и гласного, приблизительно «ка». Не добавляй после него отдельный гласный звук: это один слоговой знак.'
+headword: か
+meaning_ru: Звук «ка» (приблизительно)
+kana: か
+tts: か
+module:
+  id: a0-hiragana-k-row
+  title_ru: 'Хирагана: ряд K'
+  level_rank: 0
+  sequence: 20
+  position: 10
+  description_ru: 'Пять знаков ряда K: か, き, く, け, こ. Каждый знак соответствует одной море — базовой ритмической единице японского языка.'
+prerequisites:
+- kana:a
+- kana:i
+- kana:u
+- kana:e
+- kana:o
+common_mistakes:
+- wrong: ка
+  why_ru: Это русская запись чтения, а упражнение проверяет именно знак хираганы.
+  tag: script
+patterns:
+- ja: か
+  kana: か
+  tts: か
+  ru: Знак хираганы для приблизительного звука «ка».
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: kana:ka:ex:write
+  kind: sound_ru_to_kana
+  prompt_ru: Запиши знак хираганы для звука «ка».
+  accept:
+  - か
+- id: kana:ka:ex:sound
+  kind: kana_to_sound_ru
+  prompt_ja: か
+  prompt_ru: Какой звук передаёт этот знак?
+  accept:
+  - ка
+- id: kana:ka:ex:identify
+  kind: identify_kana
+  prompt_ru: Назови знак хираганы для звука «ка».
+  accept:
+  - か
+- id: kana:ka:ex:copy
+  kind: copy_kana
+  prompt_ru: Перепиши знак, который обозначает звук «ка».
+  accept:
+  - か
+source:
+  name: Авторский учебный материал; таблица хираганы
+  ref: Проектная спецификация Sensei, раздел «Язык урока»
+  license: project-authored
+metadata:
+  publication_status: draft_unverified
+  script: hiragana
+  sound_ru_approximation: ка

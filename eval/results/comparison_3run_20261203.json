@@ -1,0 +1,110 @@
+{
+  "comparison_version": "three-run-2026-12-03",
+  "benchmark_status": "draft_unverified",
+  "benchmark_sha256": "79218a5927c67c4e26dd4f0daca067fec4bef6cd71e82b2964fc086e95ea3e31",
+  "notes": [
+    "Both models were rescored against the same rubric v1.2 and the same 40-case draft benchmark.",
+    "Gemma 4 12B has higher final pass rate and no fallback use; Qwen 3.5 9B has lower median first-content latency and higher generation speed.",
+    "The benchmark and its answer key still require human/native-speaker review. This is not a final model selection."
+  ],
+  "models": {
+    "gemma4:12b": {
+      "source_report": "gemma4_12b_20261203T063450Z_rescored.json",
+      "benchmark_version": "1.1-draft",
+      "benchmark_sha256": "79218a5927c67c4e26dd4f0daca067fec4bef6cd71e82b2964fc086e95ea3e31",
+      "case_count": 40,
+      "runs_per_case": 3,
+      "total_runs": 120,
+      "summary": {
+        "passed": 117,
+        "failed": 3,
+        "pass_rate": 0.975,
+        "fallback_count": 0,
+        "first_attempt_passed": 94,
+        "first_attempt_pass_rate": 0.7833,
+        "average_attempts": 1.19,
+        "average_latency_seconds": 8.939,
+        "average_tokens_per_second": 24.9,
+        "median_first_content_ms": 328.68,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 27,
+            "failed": 3,
+            "pass_rate": 0.9
+          },
+          "conjugation": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          },
+          "particles": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          },
+          "readings": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          }
+        }
+      },
+      "failed_case_runs": {
+        "answer-cat-typo": 3
+      }
+    },
+    "qwen3.5:9b": {
+      "source_report": "qwen3.5_9b_20261203T065310Z_v1_2_rescored.json",
+      "benchmark_version": "1.1-draft",
+      "benchmark_sha256": "79218a5927c67c4e26dd4f0daca067fec4bef6cd71e82b2964fc086e95ea3e31",
+      "case_count": 40,
+      "runs_per_case": 3,
+      "total_runs": 120,
+      "summary": {
+        "passed": 97,
+        "failed": 23,
+        "pass_rate": 0.8083,
+        "fallback_count": 17,
+        "first_attempt_passed": 92,
+        "first_attempt_pass_rate": 0.7667,
+        "average_attempts": 1.32,
+        "average_latency_seconds": 9.205,
+        "average_tokens_per_second": 29.32,
+        "median_first_content_ms": 182.38,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 24,
+            "failed": 6,
+            "pass_rate": 0.8
+          },
+          "conjugation": {
+            "passed": 20,
+            "failed": 10,
+            "pass_rate": 0.6667
+          },
+          "particles": {
+            "passed": 23,
+            "failed": 7,
+            "pass_rate": 0.7667
+          },
+          "readings": {
+            "passed": 30,
+            "failed": 0,
+            "pass_rate": 1.0
+          }
+        }
+      },
+      "failed_case_runs": {
+        "form-taberu-masu": 1,
+        "form-iku-masu": 3,
+        "form-kuru-masu": 3,
+        "form-taberu-nai": 3,
+        "particle-wo-object": 3,
+        "particle-ni-time": 2,
+        "particle-wa-topic-2": 2,
+        "answer-school-confusion": 3,
+        "answer-cat-confusion": 3
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+id: kana:o
+type: kana
+level: A0
+title_ru: Хирагана お
+explanation_ru: 'Знак お передаёт звук, близкий к русскому «о». Это пятый гласный знак ряда хираганы. Русская запись только приблизительная: ориентируйся на японское звучание из аудио, когда оно будет подключено.'
+headword: お
+meaning_ru: Звук «о» (приблизительно)
+kana: お
+tts: お
+module:
+  id: a0-hiragana-vowels
+  title_ru: 'Хирагана: гласные'
+  level_rank: 0
+  sequence: 10
+  position: 14
+  description_ru: Пять базовых гласных знаков хираганы. Порядок изучения — あ, い, う, え, お.
+prerequisites: []
+common_mistakes:
+- wrong: о
+  why_ru: Русская буква передаёт только приблизительный звук; ответ должен быть записан хираганой.
+  tag: script
+patterns:
+- ja: お
+  kana: お
+  tts: お
+  ru: Знак хираганы для приблизительного звука «о».
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: kana:o:ex:write
+  kind: sound_ru_to_kana
+  prompt_ru: Запиши знак хираганы для звука «о».
+  accept:
+  - お
+- id: kana:o:ex:sound
+  kind: kana_to_sound_ru
+  prompt_ja: お
+  prompt_ru: Какой звук передаёт этот знак?
+  accept:
+  - о
+- id: kana:o:ex:identify
+  kind: identify_kana
+  prompt_ru: Назови знак хираганы для звука «о».
+  accept:
+  - お
+- id: kana:o:ex:copy
+  kind: copy_kana
+  prompt_ru: Перепиши знак, который обозначает звук «о».
+  accept:
+  - お
+source:
+  name: Авторский учебный материал; таблица хираганы
+  ref: Проектная спецификация Sensei, раздел «Язык урока»
+  license: project-authored
+metadata:
+  publication_status: draft_unverified
+  script: hiragana
+  sound_ru_approximation: о

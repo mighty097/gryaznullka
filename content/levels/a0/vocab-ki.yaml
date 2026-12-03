@@ -1,0 +1,65 @@
+id: vocab:ki
+type: vocabulary
+level: A0
+title_ru: き — дерево; древесина
+explanation_ru: き — き может обозначать дерево как растение и древесину как материал. На этом этапе слово записано только хираганой.
+headword: き
+meaning_ru: дерево; древесина
+kana: き
+tts: き
+module:
+  id: a0-first-words
+  title_ru: Первые слова из изученных знаков
+  level_rank: 0
+  sequence: 30
+  position: 17
+  description_ru: Десять коротких слов, составленных только из первых десяти изучаемых знаков хираганы.
+prerequisites:
+- kana:ki
+common_mistakes:
+- wrong: лист
+  why_ru: き означает дерево или древесину; лист — другая часть растения.
+  tag: vocab-confusion
+patterns:
+- ja: き
+  kana: き
+  tts: き
+  ru: дерево; древесина
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: vocab:ki:ex:meaning
+  kind: ja_to_ru
+  prompt_ja: き
+  hint_ru: Вспомни значение слова; пока оно записано только хираганой.
+  accept:
+  - дерево
+  - древесина
+- id: vocab:ki:ex:reverse
+  kind: ru_to_ja
+  prompt_ru: 'Запиши по-японски: дерево.'
+  accept:
+  - き
+- id: vocab:ki:ex:recognize
+  kind: kana_to_ru
+  prompt_ja: き
+  prompt_ru: Назови значение этого слова.
+  accept:
+  - дерево
+  - древесина
+- id: vocab:ki:ex:spell
+  kind: meaning_to_kana
+  prompt_ru: Запиши хираганой слово со значением «дерево».
+  accept:
+  - き
+source:
+  name: EDRDG JMdict, entry 1534520; русская формулировка авторская
+  ref: https://www.edrdg.org/jmdict/j_jmdict.html
+  license: JMdict/EDRDG licence
+metadata:
+  publication_status: draft_unverified
+  i_plus_one: true
+  script: hiragana
+  jmdict_entry_id: '1534520'
+  jmdict_glosses: [tree, wood]

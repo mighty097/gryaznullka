@@ -1,0 +1,148 @@
+{
+  "benchmark_version": "1.0-draft",
+  "benchmark_status": "draft_unverified",
+  "model": "qwen3.5:9b",
+  "started_at": "2026-12-03T05:31:13.830053+00:00",
+  "finished_at": "2026-12-03T05:33:39.542931+00:00",
+  "runs_per_case": 1,
+  "case_count": 2,
+  "total_runs": 2,
+  "summary": {
+    "passed": 1,
+    "failed": 1,
+    "pass_rate": 0.5,
+    "fallback_count": 1,
+    "first_attempt_passed": 0,
+    "first_attempt_pass_rate": 0.0,
+    "average_attempts": 2.5,
+    "average_latency_seconds": 72.773,
+    "average_tokens_per_second": 28.36,
+    "median_first_content_ms": 21186.6,
+    "by_category": {
+      "conjugation": {
+        "passed": 1,
+        "failed": 1,
+        "pass_rate": 0.5
+      }
+    }
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "ollama_version": "ollama version is 0.40.19",
+    "ollama_ps_before": "NAME          ID              SIZE     PROCESSOR    CONTEXT    RUNNER    UNTIL              \ngemma4:12b    c7597fc90b86    10 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_ps_after": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:9b    d63f830f28d5    7.8 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_show": "Model\n    architecture        qwen3_5            \n    parameters          9.7B               \n    context length      262144             \n    embedding length    4096               \n    quantization        nvfp4              \n    requires            0.22.0             \n    renderer            qwen3.5            \n    parser              qwen3.5            \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    tools          \n    thinking       \n        levels     false, true    \n        default    true           \n\n  Parameters\n    draft_num_predict    3       \n    min_p                0       \n    presence_penalty     1.5     \n    repeat_penalty       1       \n    temperature          1       \n    top_k                20      \n    top_p                0.95    \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...",
+    "memory_bytes": "17179869184",
+    "memory_pressure_before": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 39524 \nPages purgeable: 12559 \nPages purged: 1059757 \n\nSwap I/O:\nSwapins: 1014467 \nSwapouts: 2833024 \n\nPage Q counts:\nPages active: 172119 \nPages inactive: 166937 \nPages speculative: 4629 \nPages throttled: 0 \nPages wired down: 603600 \n\nCompressor Stats:\nPages used by compressor: 20350 \nPages decompressed: 22306209 \nPages compressed: 32029243 \n\nFile I/O:\nPageins: 11235214 \nPageouts: 73680 \n\nSystem-wide memory free percentage: 37%",
+    "memory_pressure_after": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 39452 \nPages purgeable: 12559 \nPages purged: 1059757 \n\nSwap I/O:\nSwapins: 1014467 \nSwapouts: 2833024 \n\nPage Q counts:\nPages active: 172143 \nPages inactive: 166945 \nPages speculative: 4626 \nPages throttled: 0 \nPages wired down: 603600 \n\nCompressor Stats:\nPages used by compressor: 20350 \nPages decompressed: 22306211 \nPages compressed: 32029243 \n\nFile I/O:\nPageins: 11235215 \nPageouts: 73680 \n\nSystem-wide memory free percentage: 37%"
+  },
+  "runs": [
+    {
+      "id": "form-taberu-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "json_and_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "たべない",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-taberu-nai"
+            ]
+          }
+        ],
+        "ru": "отрицательная форма глагола «есть»",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-taberu-nai:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 3,
+      "fallback_used": true,
+      "elapsed_seconds": 95.616,
+      "metrics": {
+        "total_duration": 34537646375,
+        "load_duration": 21668557416,
+        "prompt_eval_count": 1542,
+        "prompt_eval_duration": 6691044792,
+        "eval_count": 198,
+        "eval_duration": 6173039208,
+        "done_reason": "stop",
+        "first_content_ms": 28612.55245799839,
+        "wall_time_ms": 34538.823499999125,
+        "validation_errors": [
+          "validation: model Japanese failed validator: unknown_word:Это; unknown_word:отрицательная; unknown_word:форма; unknown_word:глагола; unknown_word:есть",
+          "validation: model Japanese failed validator: i_plus_one_exceeded:5:1",
+          "validation: model Japanese failed validator: i_plus_one_exceeded:5:1"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 32.07
+    },
+    {
+      "id": "form-nomu-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "json_and_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "飲まない",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-nomu-nai"
+            ]
+          }
+        ],
+        "ru": "Форма «飲まない» — это отрицание глагола пить. Она используется, когда действие не происходит.",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-nomu-nai:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "attempts": 2,
+      "fallback_used": false,
+      "elapsed_seconds": 49.929,
+      "metrics": {
+        "total_duration": 19253628000,
+        "load_duration": 8397064917,
+        "prompt_eval_count": 1106,
+        "prompt_eval_duration": 5089673666,
+        "eval_count": 142,
+        "eval_duration": 5760344583,
+        "done_reason": "stop",
+        "first_content_ms": 13760.637874998793,
+        "wall_time_ms": 19254.533499995887,
+        "validation_errors": [
+          "validation: source=content text does not exactly match the content database"
+        ]
+      },
+      "run": 1,
+      "tokens_per_second": 24.65
+    }
+  ]
+}

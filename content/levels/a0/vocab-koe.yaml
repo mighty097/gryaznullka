@@ -1,0 +1,64 @@
+id: vocab:koe
+type: vocabulary
+level: A0
+title_ru: こえ — голос
+explanation_ru: こえ — голос. На этом этапе слово записано только хираганой; значение дано в базовом словарном смысле.
+headword: こえ
+meaning_ru: голос
+kana: こえ
+tts: こえ
+module:
+  id: a0-first-words
+  title_ru: Первые слова из изученных знаков
+  level_rank: 0
+  sequence: 30
+  position: 19
+  description_ru: Десять коротких слов, составленных только из первых десяти изучаемых знаков хираганы.
+prerequisites:
+- kana:ko
+- kana:e
+common_mistakes:
+- wrong: слово
+  why_ru: こえ означает голос или звучание голоса, а не слово или текст.
+  tag: vocab-confusion
+patterns:
+- ja: こえ
+  kana: こえ
+  tts: こえ
+  ru: голос
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: vocab:koe:ex:meaning
+  kind: ja_to_ru
+  prompt_ja: こえ
+  hint_ru: Вспомни значение слова; пока оно записано только хираганой.
+  accept:
+  - голос
+- id: vocab:koe:ex:reverse
+  kind: ru_to_ja
+  prompt_ru: 'Запиши по-японски: голос.'
+  accept:
+  - こえ
+- id: vocab:koe:ex:recognize
+  kind: kana_to_ru
+  prompt_ja: こえ
+  prompt_ru: Назови значение этого слова.
+  accept:
+  - голос
+- id: vocab:koe:ex:spell
+  kind: meaning_to_kana
+  prompt_ru: Запиши хираганой слово со значением «голос».
+  accept:
+  - こえ
+source:
+  name: EDRDG JMdict, entry 1380440; русская формулировка авторская
+  ref: https://www.edrdg.org/jmdict/j_jmdict.html
+  license: JMdict/EDRDG licence
+metadata:
+  publication_status: draft_unverified
+  i_plus_one: true
+  script: hiragana
+  jmdict_entry_id: '1380440'
+  jmdict_glosses: [voice, sound]

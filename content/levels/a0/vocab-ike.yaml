@@ -1,0 +1,64 @@
+id: vocab:ike
+type: vocabulary
+level: A0
+title_ru: いけ — пруд
+explanation_ru: いけ — пруд. На этом этапе слово записано только хираганой; значение дано в базовом словарном смысле.
+headword: いけ
+meaning_ru: пруд
+kana: いけ
+tts: いけ
+module:
+  id: a0-first-words
+  title_ru: Первые слова из изученных знаков
+  level_rank: 0
+  sequence: 30
+  position: 13
+  description_ru: Десять коротких слов, составленных только из первых десяти изучаемых знаков хираганы.
+prerequisites:
+- kana:i
+- kana:ke
+common_mistakes:
+- wrong: вода
+  why_ru: いけ — это пруд как водоём, а не вода как вещество.
+  tag: vocab-confusion
+patterns:
+- ja: いけ
+  kana: いけ
+  tts: いけ
+  ru: пруд
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: vocab:ike:ex:meaning
+  kind: ja_to_ru
+  prompt_ja: いけ
+  hint_ru: Вспомни значение слова; пока оно записано только хираганой.
+  accept:
+  - пруд
+- id: vocab:ike:ex:reverse
+  kind: ru_to_ja
+  prompt_ru: 'Запиши по-японски: пруд.'
+  accept:
+  - いけ
+- id: vocab:ike:ex:recognize
+  kind: kana_to_ru
+  prompt_ja: いけ
+  prompt_ru: Назови значение этого слова.
+  accept:
+  - пруд
+- id: vocab:ike:ex:spell
+  kind: meaning_to_kana
+  prompt_ru: Запиши хираганой слово со значением «пруд».
+  accept:
+  - いけ
+source:
+  name: EDRDG JMdict, entry 1421700; русская формулировка авторская
+  ref: https://www.edrdg.org/jmdict/j_jmdict.html
+  license: JMdict/EDRDG licence
+metadata:
+  publication_status: draft_unverified
+  i_plus_one: true
+  script: hiragana
+  jmdict_entry_id: '1421700'
+  jmdict_glosses: [pond]

@@ -1,0 +1,68 @@
+id: vocab:kiku
+type: vocabulary
+level: A0
+title_ru: きく — слушать; слышать; спрашивать
+explanation_ru: 'きく — глагол с несколькими частотными значениями: слушать/слышать и спрашивать. Здесь запоминаем эти базовые значения без изучения спряжения. На этом этапе слово записано только хираганой.'
+headword: きく
+meaning_ru: слушать; слышать; спрашивать
+kana: きく
+tts: きく
+module:
+  id: a0-first-words
+  title_ru: Первые слова из изученных знаков
+  level_rank: 0
+  sequence: 30
+  position: 18
+  description_ru: Десять коротких слов, составленных только из первых десяти изучаемых знаков хираганы.
+prerequisites:
+- kana:ki
+- kana:ku
+common_mistakes:
+- wrong: дерево
+  why_ru: Не путай きく «слушать; слышать; спрашивать» с отдельным словом き «дерево; древесина».
+  tag: vocab-confusion
+patterns:
+- ja: きく
+  kana: きく
+  tts: きく
+  ru: слушать; слышать; спрашивать
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: vocab:kiku:ex:meaning
+  kind: ja_to_ru
+  prompt_ja: きく
+  hint_ru: Вспомни значение слова; пока оно записано только хираганой.
+  accept:
+  - слушать
+  - слышать
+  - спрашивать
+- id: vocab:kiku:ex:reverse
+  kind: ru_to_ja
+  prompt_ru: 'Запиши по-японски: слушать.'
+  accept:
+  - きく
+- id: vocab:kiku:ex:recognize
+  kind: kana_to_ru
+  prompt_ja: きく
+  prompt_ru: Назови значение этого слова.
+  accept:
+  - слушать
+  - слышать
+  - спрашивать
+- id: vocab:kiku:ex:spell
+  kind: meaning_to_kana
+  prompt_ru: Запиши хираганой слово со значением «слушать».
+  accept:
+  - きく
+source:
+  name: EDRDG JMdict, entry 1591110; русская формулировка авторская
+  ref: https://www.edrdg.org/jmdict/j_jmdict.html
+  license: JMdict/EDRDG licence
+metadata:
+  publication_status: draft_unverified
+  i_plus_one: true
+  script: hiragana
+  jmdict_entry_id: '1591110'
+  jmdict_glosses: [listen, hear, ask]

@@ -1,0 +1,66 @@
+id: vocab:ai
+type: vocabulary
+level: A0
+title_ru: あい — любовь; привязанность
+explanation_ru: あい обозначает любовь или привязанность. На этом этапе слово записано только хираганой.
+headword: あい
+meaning_ru: любовь; привязанность
+kana: あい
+tts: あい
+module:
+  id: a0-first-words
+  title_ru: Первые слова из изученных знаков
+  level_rank: 0
+  sequence: 30
+  position: 10
+  description_ru: Десять коротких слов, составленных только из первых десяти изучаемых знаков хираганы.
+prerequisites:
+- kana:a
+- kana:i
+common_mistakes:
+- wrong: любить
+  why_ru: Здесь проверяется существительное «любовь; привязанность», а не глагол «любить».
+  tag: vocab-confusion
+patterns:
+- ja: あい
+  kana: あい
+  tts: あい
+  ru: любовь; привязанность
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: vocab:ai:ex:meaning
+  kind: ja_to_ru
+  prompt_ja: あい
+  hint_ru: Вспомни значение слова; пока оно записано только хираганой.
+  accept:
+  - любовь
+  - привязанность
+- id: vocab:ai:ex:reverse
+  kind: ru_to_ja
+  prompt_ru: 'Запиши по-японски: любовь.'
+  accept:
+  - あい
+- id: vocab:ai:ex:recognize
+  kind: kana_to_ru
+  prompt_ja: あい
+  prompt_ru: Назови значение этого слова.
+  accept:
+  - любовь
+  - привязанность
+- id: vocab:ai:ex:spell
+  kind: meaning_to_kana
+  prompt_ru: Запиши хираганой слово со значением «любовь».
+  accept:
+  - あい
+source:
+  name: EDRDG JMdict, entry 1150410; русская формулировка авторская
+  ref: https://www.edrdg.org/jmdict/j_jmdict.html
+  license: JMdict/EDRDG licence
+metadata:
+  publication_status: draft_unverified
+  i_plus_one: true
+  script: hiragana
+  jmdict_entry_id: '1150410'
+  jmdict_glosses: [love, affection, attachment]

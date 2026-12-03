@@ -1,0 +1,66 @@
+id: vocab:ie
+type: vocabulary
+level: A0
+title_ru: いえ — дом; жилище
+explanation_ru: いえ обозначает дом или жилище. На этом этапе слово записано только хираганой.
+headword: いえ
+meaning_ru: дом; жилище
+kana: いえ
+tts: いえ
+module:
+  id: a0-first-words
+  title_ru: Первые слова из изученных знаков
+  level_rank: 0
+  sequence: 30
+  position: 12
+  description_ru: Десять коротких слов, составленных только из первых десяти изучаемых знаков хираганы.
+prerequisites:
+- kana:i
+- kana:e
+common_mistakes:
+- wrong: комната
+  why_ru: いえ означает дом или жилище целиком, а не отдельную комнату.
+  tag: vocab-confusion
+patterns:
+- ja: いえ
+  kana: いえ
+  tts: いえ
+  ru: дом; жилище
+  checked:
+    cloud: false
+    native: false
+exercises:
+- id: vocab:ie:ex:meaning
+  kind: ja_to_ru
+  prompt_ja: いえ
+  hint_ru: Вспомни значение слова; пока оно записано только хираганой.
+  accept:
+  - дом
+  - жилище
+- id: vocab:ie:ex:reverse
+  kind: ru_to_ja
+  prompt_ru: 'Запиши по-японски: дом.'
+  accept:
+  - いえ
+- id: vocab:ie:ex:recognize
+  kind: kana_to_ru
+  prompt_ja: いえ
+  prompt_ru: Назови значение этого слова.
+  accept:
+  - дом
+  - жилище
+- id: vocab:ie:ex:spell
+  kind: meaning_to_kana
+  prompt_ru: Запиши хираганой слово со значением «дом».
+  accept:
+  - いえ
+source:
+  name: EDRDG JMdict, entry 1191730; русская формулировка авторская
+  ref: https://www.edrdg.org/jmdict/j_jmdict.html
+  license: JMdict/EDRDG licence
+metadata:
+  publication_status: draft_unverified
+  i_plus_one: true
+  script: hiragana
+  jmdict_entry_id: '1191730'
+  jmdict_glosses: [house, home, dwelling]
