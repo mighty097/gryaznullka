@@ -1,0 +1,104 @@
+{
+  "tested_ready": [
+    {
+      "id": "Style-Bert-VITS2 JVNV-F1 JP-Extra",
+      "languages": [
+        "ja"
+      ],
+      "device": "Apple MPS",
+      "controls": [
+        "7 trained styles",
+        "style_weight",
+        "length",
+        "pitch_scale",
+        "intonation_scale",
+        "sdp_ratio",
+        "noise",
+        "noise_w"
+      ],
+      "limitations": [
+        "Japanese-only",
+        "Neutral previously disliked by user; no preferred style selected"
+      ]
+    },
+    {
+      "id": "Qwen3-TTS 1.7B CustomVoice 6-bit (mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit)",
+      "languages": [
+        "ja",
+        "ru",
+        "en",
+        "zh",
+        "de",
+        "it",
+        "pt",
+        "es",
+        "ko",
+        "fr"
+      ],
+      "device": "Apple MLX",
+      "speakers": [
+        "serena",
+        "vivian",
+        "ono_anna",
+        "sohee",
+        "aiden",
+        "ryan",
+        "uncle_fu",
+        "eric",
+        "dylan"
+      ],
+      "controls": [
+        "speaker",
+        "instruct",
+        "temperature",
+        "max_tokens",
+        "top_k",
+        "top_p",
+        "repetition_penalty",
+        "seed"
+      ],
+      "chunk_api": true,
+      "browser_live_streaming": false
+    },
+    {
+      "id": "Irodori-TTS-500M-v3 (Aratako/Irodori-TTS-500M-v3)",
+      "languages": [
+        "ja"
+      ],
+      "device": "Apple MPS",
+      "controls": [
+        "reference audio",
+        "num_steps",
+        "duration_scale",
+        "cfg_scale_text",
+        "t_schedule_mode",
+        "sway_coeff",
+        "seed"
+      ],
+      "supports_caption": false,
+      "supports_reference_audio": true
+    }
+  ],
+  "not_ready_or_not_tts": [
+    {
+      "id": "AivisSpeech Engine 1.3.1 + morioki AIVMX",
+      "state": "archives present; installation/inference not verified"
+    },
+    {
+      "id": "Irodori-TTS-v4.1-Small MLX variants",
+      "state": "Hugging Face cache contains partial/incomplete downloads; no successful local inference"
+    },
+    {
+      "id": "Qwen3-TTS 0.6B CustomVoice 4-bit",
+      "state": "cache incomplete; no successful inference in this session"
+    },
+    {
+      "id": "Haas-ja-v1.0",
+      "state": "ASR, not TTS"
+    },
+    {
+      "id": "Nemotron/Sarashina Japanese checkpoints",
+      "state": "LLMs, not speech generators"
+    }
+  ]
+}

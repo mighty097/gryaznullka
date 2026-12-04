@@ -1,0 +1,111 @@
+{
+  "asr_model": "kotoba-tech/kotoba-whisper-v2.0-q5_0",
+  "count": 8,
+  "total_wall_seconds": 11.715,
+  "rows": [
+    {
+      "model": "Qwen3-TTS-1.7B-OnoAnna",
+      "phrase": "01_ikebukuro",
+      "expected": "次は、池袋です。",
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-qwen/01_01_ikebukuro.wav",
+      "transcript": "次は池袋です",
+      "expected_norm": "つぎはいけぶくろです",
+      "observed_norm": "つぎはいけぶくろです",
+      "char_edits": 0,
+      "cer": 0.0,
+      "asr_wall_seconds": 1.556,
+      "exit_code": 0
+    },
+    {
+      "model": "Qwen3-TTS-1.7B-OnoAnna",
+      "phrase": "02_doors_closing",
+      "expected": "ドアが閉まります。ご注意ください。",
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-qwen/02_02_doors_closing.wav",
+      "transcript": "ドアが閉まりますご注意ください",
+      "expected_norm": "どあがしまりますごちゅういください",
+      "observed_norm": "どあがしまりますごちゅういください",
+      "char_edits": 0,
+      "cer": 0.0,
+      "asr_wall_seconds": 1.452,
+      "exit_code": 0
+    },
+    {
+      "model": "Qwen3-TTS-1.7B-OnoAnna",
+      "phrase": "03_transfer_shinjuku",
+      "expected": "新宿でお乗り換えです。",
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-qwen/03_03_transfer_shinjuku.wav",
+      "transcript": "新宿でお乗り換えです",
+      "expected_norm": "しんじゅくでおのりかえです",
+      "observed_norm": "しんじゅくでおのりかえです",
+      "char_edits": 0,
+      "cer": 0.0,
+      "asr_wall_seconds": 1.452,
+      "exit_code": 0
+    },
+    {
+      "model": "Qwen3-TTS-1.7B-OnoAnna",
+      "phrase": "04_train_arriving",
+      "expected": "まもなく、電車がまいります。",
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-qwen/04_04_train_arriving.wav",
+      "transcript": "まもなく電車が参ります",
+      "expected_norm": "まもなくでんしゃがまいります",
+      "observed_norm": "まもなくでんしゃがまいります",
+      "char_edits": 0,
+      "cer": 0.0,
+      "asr_wall_seconds": 1.442,
+      "exit_code": 0
+    },
+    {
+      "model": "Irodori-TTS-500M-v3",
+      "phrase": "01_ikebukuro",
+      "expected": "次は、池袋です。",
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-irodori/01_01_ikebukuro.wav",
+      "transcript": "次は池袋です",
+      "expected_norm": "つぎはいけぶくろです",
+      "observed_norm": "つぎはいけぶくろです",
+      "char_edits": 0,
+      "cer": 0.0,
+      "asr_wall_seconds": 1.452,
+      "exit_code": 0
+    },
+    {
+      "model": "Irodori-TTS-500M-v3",
+      "phrase": "02_doors_closing",
+      "expected": "ドアが閉まります。ご注意ください。",
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-irodori/02_02_doors_closing.wav",
+      "transcript": "ドアが閉まります。ご注意ください。",
+      "expected_norm": "どあがしまりますごちゅういください",
+      "observed_norm": "どあがしまりますごちゅういください",
+      "char_edits": 0,
+      "cer": 0.0,
+      "asr_wall_seconds": 1.456,
+      "exit_code": 0
+    },
+    {
+      "model": "Irodori-TTS-500M-v3",
+      "phrase": "03_transfer_shinjuku",
+      "expected": "新宿でお乗り換えです。",
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-irodori/03_03_transfer_shinjuku.wav",
+      "transcript": "新宿でお乗り換えです",
+      "expected_norm": "しんじゅくでおのりかえです",
+      "observed_norm": "しんじゅくでおのりかえです",
+      "char_edits": 0,
+      "cer": 0.0,
+      "asr_wall_seconds": 1.46,
+      "exit_code": 0
+    },
+    {
+      "model": "Irodori-TTS-500M-v3",
+      "phrase": "04_train_arriving",
+      "expected": "まもなく、電車がまいります。",
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-irodori/04_04_train_arriving.wav",
+      "transcript": "まもなく電車が参ります",
+      "expected_norm": "まもなくでんしゃがまいります",
+      "observed_norm": "まもなくでんしゃがまいります",
+      "char_edits": 0,
+      "cer": 0.0,
+      "asr_wall_seconds": 1.44,
+      "exit_code": 0
+    }
+  ]
+}

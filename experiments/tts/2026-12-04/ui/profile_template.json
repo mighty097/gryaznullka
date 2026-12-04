@@ -1,0 +1,20 @@
+{
+  "schema": "japanese-sensei.voice-profile.v1",
+  "engine": "Style-Bert-VITS2",
+  "variant": "JP-Extra",
+  "model": "jvnv-F1-jp",
+  "language": "ja",
+  "settings": {
+    "style": "Neutral",
+    "style_weight": 0.65,
+    "sdp_ratio": 0.15,
+    "noise": 0.35,
+    "noise_w": 0.55,
+    "length": 0.92,
+    "pitch_scale": 1.0,
+    "intonation_scale": 0.85,
+    "line_split": false,
+    "split_interval": 0.25
+  },
+  "notes": "Initial tuning starting point only. Replace settings with values you prefer after listening. JP-Extra supports Japanese only."
+}

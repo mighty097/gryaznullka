@@ -1,0 +1,76 @@
+{
+  "test_set": "Four identical Japanese railway announcements",
+  "rtf_definition": "generation wall seconds / final audio seconds; <1 faster than real time",
+  "models": [
+    {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "runtime": "mlx-audio",
+      "voice_conditioning": "Ono_Anna",
+      "model_load_seconds": 18.3144,
+      "mean_generation_seconds": 1.9572,
+      "mean_audio_seconds": 2.8,
+      "mean_rtf": 0.7233,
+      "per_phrase": [
+        {
+          "text": "次は、池袋です。",
+          "generation_seconds": 1.6428,
+          "audio_seconds": 1.84,
+          "rtf": 0.8928
+        },
+        {
+          "text": "ドアが閉まります。ご注意ください。",
+          "generation_seconds": 2.7622,
+          "audio_seconds": 4.0,
+          "rtf": 0.6906
+        },
+        {
+          "text": "新宿でお乗り換えです。",
+          "generation_seconds": 1.511,
+          "audio_seconds": 2.08,
+          "rtf": 0.7264
+        },
+        {
+          "text": "まもなく、電車がまいります。",
+          "generation_seconds": 1.9129,
+          "audio_seconds": 3.28,
+          "rtf": 0.5832
+        }
+      ]
+    },
+    {
+      "model": "Aratako/Irodori-TTS-500M-v3",
+      "runtime": "PyTorch MPS",
+      "voice_conditioning": "none",
+      "model_load_seconds": 16.2612,
+      "mean_generation_seconds": 4.0725,
+      "mean_audio_seconds": 3.56,
+      "mean_rtf": 1.17,
+      "per_phrase": [
+        {
+          "text": "次は、池袋です。",
+          "generation_seconds": 4.341,
+          "audio_seconds": 2.8,
+          "rtf": 1.5504
+        },
+        {
+          "text": "ドアが閉まります。ご注意ください。",
+          "generation_seconds": 3.7614,
+          "audio_seconds": 3.6,
+          "rtf": 1.0448
+        },
+        {
+          "text": "新宿でお乗り換えです。",
+          "generation_seconds": 3.6315,
+          "audio_seconds": 3.56,
+          "rtf": 1.0201
+        },
+        {
+          "text": "まもなく、電車がまいります。",
+          "generation_seconds": 4.5561,
+          "audio_seconds": 4.28,
+          "rtf": 1.0645
+        }
+      ]
+    }
+  ]
+}

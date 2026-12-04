@@ -1,0 +1,205 @@
+{
+  "count": 40,
+  "files": [
+    {
+      "path": "audio/irodori-ja/01_01_ikebukuro.wav",
+      "bytes": 268844,
+      "sha256": "44ac56f2ca358966aefc235536ebdd1335588aab648460c05522eaad86e0ff93"
+    },
+    {
+      "path": "audio/irodori-ja/02_02_doors_closing.wav",
+      "bytes": 345644,
+      "sha256": "18b041ae27e65322e9925a231bab246d973b07adef7202a93d9a0fb429ea843d"
+    },
+    {
+      "path": "audio/irodori-ja/03_03_transfer_shinjuku.wav",
+      "bytes": 341804,
+      "sha256": "51248b369a4b48ab7fee60db86716b63bbd73120c97277ad2f58049a4f39a6e4"
+    },
+    {
+      "path": "audio/irodori-ja/04_04_train_arriving.wav",
+      "bytes": 410924,
+      "sha256": "1524053cbd62a1a05e3f3c06eec0779b3b7a94fe9093155864d6e6ad4ccb70fd"
+    },
+    {
+      "path": "audio/irodori-ja/irodori-reference-conditioning-smoke.wav",
+      "bytes": 353324,
+      "sha256": "0ed91ed44f668ff0166c9622857d273051b2ad8257785c6ca2b8ad971c996bc6"
+    },
+    {
+      "path": "audio/irodori-step-sweep/10_linear.wav",
+      "bytes": 334124,
+      "sha256": "549d4e07ac34c419187e99746abd3aae55f3ae439c3ed5d6cdfb2a732e758123"
+    },
+    {
+      "path": "audio/irodori-step-sweep/20_linear.wav",
+      "bytes": 334124,
+      "sha256": "bb7f5f12bf297ff3e57870e43649d3f19320871e08300f603ae564e4debb2003"
+    },
+    {
+      "path": "audio/irodori-step-sweep/40_linear.wav",
+      "bytes": 334124,
+      "sha256": "4e9e2bdb63ba320903b9f35971849a46383cd2603a0c22ab8991751506c499dc"
+    },
+    {
+      "path": "audio/irodori-step-sweep/6_linear.wav",
+      "bytes": 334124,
+      "sha256": "39154605c9872eba3f1b092639c8db8d76c9b5278877f24db28347a41d539f57"
+    },
+    {
+      "path": "audio/irodori-step-sweep/6_sway.wav",
+      "bytes": 334124,
+      "sha256": "f77a552e8637aea558abc16b891b62333b5bc2c114039b10d7f53b82bb409dae"
+    },
+    {
+      "path": "audio/qwen-ja/01_01_ikebukuro.wav",
+      "bytes": 268844,
+      "sha256": "44ac56f2ca358966aefc235536ebdd1335588aab648460c05522eaad86e0ff93"
+    },
+    {
+      "path": "audio/qwen-ja/02_02_doors_closing.wav",
+      "bytes": 345644,
+      "sha256": "18b041ae27e65322e9925a231bab246d973b07adef7202a93d9a0fb429ea843d"
+    },
+    {
+      "path": "audio/qwen-ja/03_03_transfer_shinjuku.wav",
+      "bytes": 341804,
+      "sha256": "51248b369a4b48ab7fee60db86716b63bbd73120c97277ad2f58049a4f39a6e4"
+    },
+    {
+      "path": "audio/qwen-ja/04_04_train_arriving.wav",
+      "bytes": 410924,
+      "sha256": "1524053cbd62a1a05e3f3c06eec0779b3b7a94fe9093155864d6e6ad4ccb70fd"
+    },
+    {
+      "path": "audio/qwen-ru-en/01_greeting.wav",
+      "bytes": 222764,
+      "sha256": "1f5de212e1b9d965e665079722ad4cb691ba3daf1d5b1615d7cc02e21d4f3264"
+    },
+    {
+      "path": "audio/qwen-ru-en/02_station.wav",
+      "bytes": 245804,
+      "sha256": "255374c6409de5f219ecbab934ff6ddf7043f7eccd0485ff4b40930bdfbb9ccc"
+    },
+    {
+      "path": "audio/qwen-ru-en/03_instruction.wav",
+      "bytes": 249644,
+      "sha256": "ecefef582f2544749a38d113bf99cecd95375c0056aa543f5d1470ef42c8d507"
+    },
+    {
+      "path": "audio/qwen-ru-en/04_greeting.wav",
+      "bytes": 138284,
+      "sha256": "4ef00068ac23da1cb174a7173740ebf714236add1a0dfedd37c06ac9531a9e1e"
+    },
+    {
+      "path": "audio/qwen-ru-en/05_station.wav",
+      "bytes": 188204,
+      "sha256": "4c2ac0be98a490bd7e925a8fed262eefdd88d405bcc248006ba7f48970d24e83"
+    },
+    {
+      "path": "audio/qwen-ru-en/06_instruction.wav",
+      "bytes": 192044,
+      "sha256": "a0454e2aa882c270c19021de65f820793a37c015521a83818463d23f20f1fabc"
+    },
+    {
+      "path": "audio/qwen-ru-en/qwen-universal-router-smoke.wav",
+      "bytes": 218924,
+      "sha256": "23edb37ab488f10a1ef2a99cdaccc1dcdb4d8600a08dae68e237d4f0d235d28c"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/01_serena.wav",
+      "bytes": 145964,
+      "sha256": "ace3a4a1ec3a2e7b8d10b836e9b0007504e2bf1f578e2b2b8ec939e8c5d08596"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/02_vivian.wav",
+      "bytes": 172844,
+      "sha256": "700dc09dc8ad006766d4cf84564a33c578764634796ea0865fcea9824d250958"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/03_ono_anna.wav",
+      "bytes": 230444,
+      "sha256": "1312840f005d055a55dcdb52054dd3270d7062aa36f7e48e443a4f9fe2fad53a"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/04_sohee.wav",
+      "bytes": 215084,
+      "sha256": "0550f8438cfb3040660aa3b57f5bafdd9e5e77aa589d92cb397ed72151b9d58d"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/05_aiden.wav",
+      "bytes": 134444,
+      "sha256": "1bc26891417d5d19468d90c09490bc9e9571eeaa73848c3f4ca809122eec4bfb"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/06_ryan.wav",
+      "bytes": 222764,
+      "sha256": "3800e669f6a44f8f576224a5d841adc0dbe1786eb7a279b8b0ad99840b1e0c0c"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/07_uncle_fu.wav",
+      "bytes": 265004,
+      "sha256": "7e6733cf4ce9409f1449d954a75a5e6ce9179002ecccc1b4753c3cd9441b98fe"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/08_eric.wav",
+      "bytes": 234284,
+      "sha256": "557bc6414602c0be049abde0d154d1d44d5c4947805dd89ac9a1381570ac90e0"
+    },
+    {
+      "path": "audio/qwen-speaker-sweep/09_dylan.wav",
+      "bytes": 153644,
+      "sha256": "83bfe36f722fb76c467d1af484aca9fd50706a55218c5038af024d83e6817bdd"
+    },
+    {
+      "path": "audio/qwen-streaming/qwen-russian-stream-probe.wav",
+      "bytes": 215084,
+      "sha256": "e617863693037e36943800ca226701da925befc68cb4543d26151e074af61fc2"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/01_Neutral.wav",
+      "bytes": 284930,
+      "sha256": "86dcfedafbc5a07552efe5b2347891999b1587d0cdf2fc2662cd734662fc1814"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/02_Happy.wav",
+      "bytes": 288016,
+      "sha256": "2d1a10ee19d4f1e2d411cca23f847b326523b726f2f7a95d29aaa648aa353599"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/03_Angry.wav",
+      "bytes": 279638,
+      "sha256": "f58573bd07612f0f97f9b0d1dc4d045069a5f934059f2bb421b03370e840b12c"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/04_Disgust.wav",
+      "bytes": 282724,
+      "sha256": "2e67e4652292e0fd0cf1619fb447d5e66f4ae3d21e13305e927cddee9eb8d4df"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/05_Fear.wav",
+      "bytes": 278756,
+      "sha256": "0593ec855487a7c7212e69c9e055b6fa73541fbe38b33622d9abf04c1de89103"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/06_Sad.wav",
+      "bytes": 282724,
+      "sha256": "40cf8406e22380d9f6f478a67cbb65d831c0e844cf547a71c5076bf5442f24c7"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/07_Surprise.wav",
+      "bytes": 277874,
+      "sha256": "f1ff67f6947b7ba54c95941d7baa5e59a91c8ad0f9701946da7a0be877d7788f"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/08_Neutral-weight-0_25.wav",
+      "bytes": 279638,
+      "sha256": "f937c1003ff573182c10abfb78fee58cef17192072062e4b210d496d39280467"
+    },
+    {
+      "path": "audio/sbv2-style-sweep/09_Neutral-weight-0_50.wav",
+      "bytes": 278756,
+      "sha256": "3ebf216d37be58771f34bfdc7e26da1b5b846212b4b1ea7b241a8eadc6e94f5d"
+    }
+  ]
+}
