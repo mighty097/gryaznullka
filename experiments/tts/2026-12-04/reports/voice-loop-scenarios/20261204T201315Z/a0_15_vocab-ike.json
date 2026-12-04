@@ -1,7 +1,7 @@
 {
   "id": "a0_15_vocab-ike",
   "input_kind": "synthetic_irodori_tts_not_user_recording",
-  "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/15_vocab-ike.wav",
+  "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/15_vocab-ike.wav",
   "reference_text": "いけ",
   "transcript": "行け",
   "asr_seconds": 0.9014,

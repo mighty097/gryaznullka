@@ -8,11 +8,11 @@ Required local backends:
   2) Universal router on 8767 (universal_server.py, Python 3.12 qwen-mlx env)
 
 Start SBV2JE only if it is not already running:
-  cd /Users/mighty093/Downloads/SBV2JE-Voice-Lab
+  cd <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab
   SBV2_PORT=8766 /tmp/japanese-sensei-audio-lab/sbv2-env/bin/python server.py
 
 Start the universal router:
-  cd /Users/mighty093/Downloads/SBV2JE-Voice-Lab
+  cd <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab
   VOICE_LAB_PORT=8767 /tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python universal_server.py
 
 Open http://127.0.0.1:8767. Stop the universal router with Ctrl+C. The router stops its active model worker on shutdown.
@@ -34,7 +34,7 @@ All models and model weights stay in their existing local caches. This lab is se
 Real-time candidate (separate server on port 8770):
 
 ```bash
-cd /Users/mighty093/Projects/gryaznullka
+cd <LOCAL_HOME>/Projects/gryaznullka
 SENSEI_QWEN_TTS_MODEL_ID='mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit' \
 VOICE_LAB_PRELOAD_ENGINE=qwen VOICE_LAB_PORT=8770 \
   /tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python \
@@ -42,3 +42,5 @@ VOICE_LAB_PRELOAD_ENGINE=qwen VOICE_LAB_PORT=8770 \
 ```
 
 The preload keeps cold model loading out of the first user turn. Current full-stack repeat drill: `http://127.0.0.1:8774/`. The 0.6B checkpoint is selected provisionally for latency, not for final voice quality; see `reports/qwen-streaming-model-selection-2026-12-05.json`.
+
+Low-level PCM player update (2026-12-05): `/stream-player` tracks scheduled AudioBufferSourceNodes and stops them when the request is cancelled or fails; it cancels the stream reader, validates PCM dimensions, caps queued audio at 30 seconds, and requires a terminal `done` event. These checks are covered by source-level regression tests. Interactive Firefox playback and physical audible onset still require a human browser/speaker check.

@@ -1,7 +1,7 @@
 {
   "id": "a0_12_vocab-ao",
   "input_kind": "synthetic_irodori_tts_not_user_recording",
-  "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/12_vocab-ao.wav",
+  "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/12_vocab-ao.wav",
   "reference_text": "あお",
   "transcript": "あお",
   "asr_seconds": 0.896,

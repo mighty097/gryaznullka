@@ -1,6 +1,6 @@
 {
   "model": "Aratako/Irodori-TTS-500M-v3",
-  "checkpoint": "/Users/mighty093/.cache/huggingface/hub/models--Aratako--Irodori-TTS-500M-v3/snapshots/236c1e56591279fc24e3c1bf6609fc06e48dde28/model.safetensors",
+  "checkpoint": "<LOCAL_HOME>/.cache/huggingface/hub/models--Aratako--Irodori-TTS-500M-v3/snapshots/236c1e56591279fc24e3c1bf6609fc06e48dde28/model.safetensors",
   "checkpoint_bytes": 2048269748,
   "runtime": "PyTorch MPS",
   "torch": "2.10.0",

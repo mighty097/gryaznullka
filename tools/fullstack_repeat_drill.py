@@ -17,8 +17,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-MAIN_SRC = Path("/Users/mighty093/Projects/japanese-sensei/src")
-DICTIONARY = Path("/Users/mighty093/Projects/japanese-sensei/data/dictionaries/jmdict.sqlite")
+SENSEI_ROOT = Path.home() / "Projects" / "japanese-sensei"
+MAIN_SRC = SENSEI_ROOT / "src"
+DICTIONARY = SENSEI_ROOT / "data" / "dictionaries" / "jmdict.sqlite"
 if str(MAIN_SRC) not in sys.path:
     sys.path.insert(0, str(MAIN_SRC))
 from japanese_sensei.dictionary import DictionaryRepository  # noqa: E402

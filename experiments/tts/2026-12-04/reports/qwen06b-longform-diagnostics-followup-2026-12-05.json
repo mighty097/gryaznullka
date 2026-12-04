@@ -1,0 +1,64 @@
+{
+  "created_at": "2026-12-05",
+  "source_report": "qwen06b-longform-serena-ryan-2026-12-05.json",
+  "method": "Read-only inspection of existing JSON/CSV and WAV headers/PCM amplitude windows; no synthesis rerun and no subjective listening.",
+  "rejected_asr_rows": [
+    {
+      "phrase_id": "daily_routine",
+      "speaker": "serena",
+      "reference": "毎朝七時に起きます。それから、朝ご飯を食べます。",
+      "asr": "毎朝1時に起きます\nそれから朝ごはんを食べます",
+      "audio_seconds": 7.04,
+      "near_clip_samples": 0,
+      "classification": "ASR numeric-kanji confusion is plausible; no evidence of file truncation."
+    },
+    {
+      "phrase_id": "understanding",
+      "speaker": "ryan",
+      "reference": "日本語は少し分かります。でも、漢字はまだ難しいです。",
+      "asr": "日本語は少し分かります\nでも漢字はまた難しいで",
+      "audio_seconds": 16.96,
+      "serena_same_phrase_seconds": 5.6,
+      "last_50ms_rms": 0.0,
+      "active_pcm_until_approx_seconds": 16.0,
+      "near_clip_samples": 0,
+      "classification": "Major duration anomaly and incomplete ASR. WAV has valid PCM length and non-silent signal until near its end, so simple file truncation is not supported. Could be unusually prolonged/repeated TTS speech or ASR decoding failure; cannot distinguish without listening."
+    },
+    {
+      "phrase_id": "invitation",
+      "speaker": "ryan",
+      "reference": "週末、一緒に図書館へ行きませんか。午後は空いていますか。",
+      "asr": "週末一緒に図書館へ行きませんか\n午後はいていますか",
+      "audio_seconds": 6.24,
+      "near_clip_samples": 0,
+      "classification": "Localized ASR confusion around 空いて/いて; no evidence of clipping or file truncation."
+    },
+    {
+      "phrase_id": "closing",
+      "speaker": "serena",
+      "reference": "今日はありがとうございました。また来週、ここで会いましょう。",
+      "asr": "今日ありがとうございました\nまた来週ここで会いましょう",
+      "audio_seconds": 5.52,
+      "near_clip_samples": 0,
+      "classification": "ASR omitted は; Ryan counterpart was accepted. Acoustic reduction cannot be ruled out without listening."
+    }
+  ],
+  "signal_checks": {
+    "format": "mono PCM16, 24 kHz",
+    "near_clip_samples_all_38": 0,
+    "repeated_seed_examples_identical": true,
+    "note": "Identical repeat WAV hashes demonstrate deterministic output for the fixed seed, not natural run-to-run variance."
+  },
+  "limitations": [
+    "Kotoba ASR is not a pronunciation or prosody judge.",
+    "No independent human listening of these four rejected clips was performed in this pass.",
+    "No native-speaker review.",
+    "No physical-speaker audible-onset measurement."
+  ],
+  "case_notes": {
+    "daily_routine_serena_r1.wav": "Обычная длительность (7.04 s), WAV валиден, near-clip=0; ASR заменил 七時 на 1時. Вероятнее лексическая ошибка ASR/распознавания числительного; это не подтверждает ошибку произношения.",
+    "understanding_ryan_r1.wav": "WAV валиден, 16.96 s против 5.60 s у Serena для той же фразы; активная энергия присутствует почти до 16.0 s, затем около 0.46 s тишины. ASR остановился на «…難しいで» вместо «…難しいです». Файл не выглядит просто обрезанным по размеру/последнему фрейму; аномально длинная генерация и ASR-недочёт остаются подозрением на деградацию/растягивание речи, акустически классифицировать без прослушивания нельзя.",
+    "invitation_ryan_r1.wav": "Обычная длительность (6.24 s), без clipping; ASR пропустил/исказил начальный звук 空いていますか как いていますか. Вероятная ASR-фонетическая неоднозначность; нужна оценка слухом.",
+    "closing_serena_r1.wav": "Обычная длительность (5.52 s), без clipping; ASR записал 今日 вместо 今日は, тогда как Ryan распознан полностью. Вероятная потеря частицы ASR, но акустическую редукцию は исключить без прослушивания нельзя."
+  }
+}

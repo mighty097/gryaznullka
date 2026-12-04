@@ -1,7 +1,7 @@
 {
   "id": "a0_11_vocab-ai",
   "input_kind": "synthetic_irodori_tts_not_user_recording",
-  "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/11_vocab-ai.wav",
+  "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/11_vocab-ai.wav",
   "reference_text": "あい",
   "transcript": "愛",
   "asr_seconds": 0.9121,

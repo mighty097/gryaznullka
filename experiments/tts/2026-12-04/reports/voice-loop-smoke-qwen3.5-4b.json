@@ -89,7 +89,7 @@
           {
             "pid": 87863,
             "rss_mb": 126.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1093.5
@@ -117,7 +117,7 @@
           {
             "pid": 87863,
             "rss_mb": 126.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1093.7
@@ -145,7 +145,7 @@
           {
             "pid": 87863,
             "rss_mb": 102.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1100.3
@@ -173,7 +173,7 @@
           {
             "pid": 87863,
             "rss_mb": 86.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1079.8
@@ -201,7 +201,7 @@
           {
             "pid": 87863,
             "rss_mb": 42.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1035.4
@@ -229,7 +229,7 @@
           {
             "pid": 87863,
             "rss_mb": 42.7,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1000.7
@@ -257,7 +257,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 996.9
@@ -285,7 +285,7 @@
           {
             "pid": 87863,
             "rss_mb": 44.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 996.0
@@ -313,7 +313,7 @@
           {
             "pid": 87863,
             "rss_mb": 44.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 994.2
@@ -341,7 +341,7 @@
           {
             "pid": 87863,
             "rss_mb": 44.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 996.1
@@ -369,7 +369,7 @@
           {
             "pid": 87863,
             "rss_mb": 127.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1094.2
@@ -397,7 +397,7 @@
           {
             "pid": 87863,
             "rss_mb": 127.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1094.2
@@ -425,7 +425,7 @@
           {
             "pid": 87863,
             "rss_mb": 110.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1107.5
@@ -453,7 +453,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1029.6
@@ -481,7 +481,7 @@
           {
             "pid": 87863,
             "rss_mb": 44.9,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1013.6
@@ -509,7 +509,7 @@
           {
             "pid": 87863,
             "rss_mb": 45.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1000.1
@@ -537,7 +537,7 @@
           {
             "pid": 87863,
             "rss_mb": 45.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1001.5
@@ -565,7 +565,7 @@
           {
             "pid": 87863,
             "rss_mb": 127.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1097.5
@@ -593,7 +593,7 @@
           {
             "pid": 87863,
             "rss_mb": 125.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1091.1
@@ -621,7 +621,7 @@
           {
             "pid": 87863,
             "rss_mb": 39.9,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1028.6
@@ -649,7 +649,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1016.9
@@ -677,7 +677,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1010.4
@@ -705,7 +705,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1007.9
@@ -733,7 +733,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 997.4
@@ -761,7 +761,7 @@
           {
             "pid": 87863,
             "rss_mb": 126.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1093.0
@@ -789,7 +789,7 @@
           {
             "pid": 87863,
             "rss_mb": 127.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1093.4
@@ -817,7 +817,7 @@
           {
             "pid": 87863,
             "rss_mb": 126.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1125.2
@@ -845,7 +845,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1031.2
@@ -873,7 +873,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1004.5
@@ -901,7 +901,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 999.2
@@ -929,7 +929,7 @@
           {
             "pid": 87863,
             "rss_mb": 43.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 999.7
@@ -957,7 +957,7 @@
           {
             "pid": 87863,
             "rss_mb": 81.3,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 1037.4
@@ -969,7 +969,7 @@
     {
       "id": "a0_01_kana-a",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/01_kana-a.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/01_kana-a.wav",
       "reference_text": "あ",
       "transcript": "あ",
       "asr_seconds": 1.034,

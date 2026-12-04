@@ -2,7 +2,7 @@
   {
     "id": "a0_01_kana-a",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/01_kana-a.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/01_kana-a.wav",
     "reference_text": "あ",
     "allowed_japanese": [
       "あ"
@@ -11,7 +11,7 @@
   {
     "id": "a0_04_kana-ka",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/04_kana-ka.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/04_kana-ka.wav",
     "reference_text": "か",
     "allowed_japanese": [
       "か"
@@ -20,7 +20,7 @@
   {
     "id": "a0_06_kana-ki",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/06_kana-ki.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/06_kana-ki.wav",
     "reference_text": "き",
     "allowed_japanese": [
       "き"
@@ -29,7 +29,7 @@
   {
     "id": "a0_10_kana-u",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/10_kana-u.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/10_kana-u.wav",
     "reference_text": "う",
     "allowed_japanese": [
       "う"
@@ -38,7 +38,7 @@
   {
     "id": "a0_11_vocab-ai",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/11_vocab-ai.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/11_vocab-ai.wav",
     "reference_text": "あい",
     "allowed_japanese": [
       "あい"
@@ -47,7 +47,7 @@
   {
     "id": "a0_12_vocab-ao",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/12_vocab-ao.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/12_vocab-ao.wav",
     "reference_text": "あお",
     "allowed_japanese": [
       "あお"
@@ -56,7 +56,7 @@
   {
     "id": "a0_14_vocab-ie",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/14_vocab-ie.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/14_vocab-ie.wav",
     "reference_text": "いえ",
     "allowed_japanese": [
       "いえ"
@@ -65,7 +65,7 @@
   {
     "id": "a0_15_vocab-ike",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/15_vocab-ike.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/15_vocab-ike.wav",
     "reference_text": "いけ",
     "allowed_japanese": [
       "いけ"
@@ -74,7 +74,7 @@
   {
     "id": "a0_16_vocab-kao",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/16_vocab-kao.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/16_vocab-kao.wav",
     "reference_text": "かお",
     "allowed_japanese": [
       "かお"
@@ -83,7 +83,7 @@
   {
     "id": "a0_20_vocab-ue",
     "input_kind": "synthetic_irodori_tts_not_user_recording",
-    "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/20_vocab-ue.wav",
+    "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/20_vocab-ue.wav",
     "reference_text": "うえ",
     "allowed_japanese": [
       "うえ"

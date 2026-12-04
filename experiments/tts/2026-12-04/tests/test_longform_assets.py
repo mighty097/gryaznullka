@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+import json
+import wave
+from pathlib import Path
+
+EXPERIMENT = Path(__file__).resolve().parents[1]
+
+
+def test_longform_blind_page_has_complete_blind_pairs_and_valid_audio() -> None:
+    report = json.loads(
+        (EXPERIMENT / "reports/qwen06b-longform-serena-ryan-2026-12-05.json").read_text()
+    )
+    key = json.loads((EXPERIMENT / "reports/qwen06b-longform-audition-key.json").read_text())
+    page = (EXPERIMENT / "ui/qwen06b-longform-audition.html").read_text()
+    assert len(report["phrases"]) == 16
+    assert len(report["rows"]) == 38
+    assert len(key["items"]) == 16
+    assert page.count("data-rating='") == 32
+    assert "localStorage.setItem" in page
+    assert "qwen06b-longform-ratings.csv" in page
+    assert "Сравнивайте A и B" in page
+    assert "Вариант A" in page and "Вариант B" in page
+
+    audio_root = EXPERIMENT / "audio/qwen06b-longform-serena-ryan"
+    for item in key["items"]:
+        assert {clip["label"] for clip in item["clips"]} == {"A", "B"}
+        assert {Path(clip["audio"]).name.split("_")[-2] for clip in item["clips"]} == {
+            "serena",
+            "ryan",
+        }
+        for clip in item["clips"]:
+            audio_path = audio_root / Path(clip["audio"]).name
+            with wave.open(str(audio_path), "rb") as wav:
+                assert wav.getnchannels() == 1
+                assert wav.getsampwidth() == 2
+                assert wav.getframerate() == 24000
+                assert wav.getnframes() > 0
+
+
+def test_low_level_player_cancels_queued_pcm_and_validates_stream() -> None:
+    page = (EXPERIMENT / "ui/qwen_stream_player.html").read_text()
+    assert "function stopPlayback()" in page
+    assert "source.stop()" in page
+    assert "streamReader.cancel()" in page
+    assert "Очередь PCM очищена" in page
+    assert "event.frames * event.channels * 2" in page
+    assert "MAX_QUEUED_SECONDS" in page
+    assert "Поток закрыт без события done" in page

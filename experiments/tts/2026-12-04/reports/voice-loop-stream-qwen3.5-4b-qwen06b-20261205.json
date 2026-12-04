@@ -95,7 +95,7 @@
           {
             "pid": 96873,
             "rss_mb": 43.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 86.7
@@ -118,7 +118,7 @@
           {
             "pid": 96873,
             "rss_mb": 43.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           }
         ],
         "tracked_rss_mb": 91.8
@@ -141,7 +141,7 @@
           {
             "pid": 96873,
             "rss_mb": 43.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -169,7 +169,7 @@
           {
             "pid": 96873,
             "rss_mb": 15.7,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -197,7 +197,7 @@
           {
             "pid": 96873,
             "rss_mb": 14.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -225,7 +225,7 @@
           {
             "pid": 96873,
             "rss_mb": 14.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -253,7 +253,7 @@
           {
             "pid": 96873,
             "rss_mb": 14.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -281,7 +281,7 @@
           {
             "pid": 96873,
             "rss_mb": 14.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -309,7 +309,7 @@
           {
             "pid": 96873,
             "rss_mb": 14.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -337,7 +337,7 @@
           {
             "pid": 96873,
             "rss_mb": 62.3,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -365,7 +365,7 @@
           {
             "pid": 96873,
             "rss_mb": 72.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -393,7 +393,7 @@
           {
             "pid": 96873,
             "rss_mb": 136.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -421,7 +421,7 @@
           {
             "pid": 96873,
             "rss_mb": 133.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -449,7 +449,7 @@
           {
             "pid": 96873,
             "rss_mb": 31.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -477,7 +477,7 @@
           {
             "pid": 96873,
             "rss_mb": 53.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -505,7 +505,7 @@
           {
             "pid": 96873,
             "rss_mb": 57.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -533,7 +533,7 @@
           {
             "pid": 96873,
             "rss_mb": 58.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -561,7 +561,7 @@
           {
             "pid": 96873,
             "rss_mb": 134.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -589,7 +589,7 @@
           {
             "pid": 96873,
             "rss_mb": 133.7,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -617,7 +617,7 @@
           {
             "pid": 96873,
             "rss_mb": 119.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -645,7 +645,7 @@
           {
             "pid": 96873,
             "rss_mb": 53.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -673,7 +673,7 @@
           {
             "pid": 96873,
             "rss_mb": 133.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -701,7 +701,7 @@
           {
             "pid": 96873,
             "rss_mb": 114.9,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -729,7 +729,7 @@
           {
             "pid": 96873,
             "rss_mb": 116.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -757,7 +757,7 @@
           {
             "pid": 96873,
             "rss_mb": 55.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -785,7 +785,7 @@
           {
             "pid": 96873,
             "rss_mb": 57.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -813,7 +813,7 @@
           {
             "pid": 96873,
             "rss_mb": 54.7,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -841,7 +841,7 @@
           {
             "pid": 96873,
             "rss_mb": 56.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -869,7 +869,7 @@
           {
             "pid": 96873,
             "rss_mb": 56.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -897,7 +897,7 @@
           {
             "pid": 96873,
             "rss_mb": 134.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -925,7 +925,7 @@
           {
             "pid": 96873,
             "rss_mb": 126.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -953,7 +953,7 @@
           {
             "pid": 96873,
             "rss_mb": 132.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -981,7 +981,7 @@
           {
             "pid": 96873,
             "rss_mb": 58.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1009,7 +1009,7 @@
           {
             "pid": 96873,
             "rss_mb": 58.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1037,7 +1037,7 @@
           {
             "pid": 96873,
             "rss_mb": 58.7,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1065,7 +1065,7 @@
           {
             "pid": 96873,
             "rss_mb": 134.7,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1093,7 +1093,7 @@
           {
             "pid": 96873,
             "rss_mb": 134.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1121,7 +1121,7 @@
           {
             "pid": 96873,
             "rss_mb": 134.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1149,7 +1149,7 @@
           {
             "pid": 96873,
             "rss_mb": 131.3,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1177,7 +1177,7 @@
           {
             "pid": 96873,
             "rss_mb": 125.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1205,7 +1205,7 @@
           {
             "pid": 96873,
             "rss_mb": 29.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1233,7 +1233,7 @@
           {
             "pid": 96873,
             "rss_mb": 51.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1261,7 +1261,7 @@
           {
             "pid": 96873,
             "rss_mb": 55.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1289,7 +1289,7 @@
           {
             "pid": 96873,
             "rss_mb": 50.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1317,7 +1317,7 @@
           {
             "pid": 96873,
             "rss_mb": 131.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1345,7 +1345,7 @@
           {
             "pid": 96873,
             "rss_mb": 131.5,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1373,7 +1373,7 @@
           {
             "pid": 96873,
             "rss_mb": 129.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1401,7 +1401,7 @@
           {
             "pid": 96873,
             "rss_mb": 49.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1429,7 +1429,7 @@
           {
             "pid": 96873,
             "rss_mb": 52.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1457,7 +1457,7 @@
           {
             "pid": 96873,
             "rss_mb": 131.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1485,7 +1485,7 @@
           {
             "pid": 96873,
             "rss_mb": 131.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1513,7 +1513,7 @@
           {
             "pid": 96873,
             "rss_mb": 125.9,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1541,7 +1541,7 @@
           {
             "pid": 96873,
             "rss_mb": 42.4,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1569,7 +1569,7 @@
           {
             "pid": 96873,
             "rss_mb": 54.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1597,7 +1597,7 @@
           {
             "pid": 96873,
             "rss_mb": 54.9,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1625,7 +1625,7 @@
           {
             "pid": 96873,
             "rss_mb": 53.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1653,7 +1653,7 @@
           {
             "pid": 96873,
             "rss_mb": 51.8,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1681,7 +1681,7 @@
           {
             "pid": 96873,
             "rss_mb": 132.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1709,7 +1709,7 @@
           {
             "pid": 96873,
             "rss_mb": 128.9,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1737,7 +1737,7 @@
           {
             "pid": 96873,
             "rss_mb": 51.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1765,7 +1765,7 @@
           {
             "pid": 96873,
             "rss_mb": 54.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1793,7 +1793,7 @@
           {
             "pid": 96873,
             "rss_mb": 56.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1821,7 +1821,7 @@
           {
             "pid": 96873,
             "rss_mb": 51.2,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1849,7 +1849,7 @@
           {
             "pid": 96873,
             "rss_mb": 51.6,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1877,7 +1877,7 @@
           {
             "pid": 96873,
             "rss_mb": 53.0,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1905,7 +1905,7 @@
           {
             "pid": 96873,
             "rss_mb": 118.3,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1933,7 +1933,7 @@
           {
             "pid": 96873,
             "rss_mb": 116.7,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1961,7 +1961,7 @@
           {
             "pid": 96873,
             "rss_mb": 52.9,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -1989,7 +1989,7 @@
           {
             "pid": 96873,
             "rss_mb": 52.3,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -2017,7 +2017,7 @@
           {
             "pid": 96873,
             "rss_mb": 51.1,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -2045,7 +2045,7 @@
           {
             "pid": 96873,
             "rss_mb": 87.3,
-            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python <LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/ui/qwen_worker.py"
           },
           {
             "pid": 96924,
@@ -2062,7 +2062,7 @@
     {
       "id": "a0_01_kana-a",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/01_kana-a.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/01_kana-a.wav",
       "reference_text": "あ",
       "transcript": "あ",
       "asr_seconds": 0.901,
@@ -2100,7 +2100,7 @@
     {
       "id": "a0_04_kana-ka",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/04_kana-ka.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/04_kana-ka.wav",
       "reference_text": "か",
       "transcript": "か",
       "asr_seconds": 0.8895,
@@ -2138,7 +2138,7 @@
     {
       "id": "a0_06_kana-ki",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/06_kana-ki.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/06_kana-ki.wav",
       "reference_text": "き",
       "transcript": "き",
       "asr_seconds": 0.91,
@@ -2176,7 +2176,7 @@
     {
       "id": "a0_10_kana-u",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/10_kana-u.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/10_kana-u.wav",
       "reference_text": "う",
       "transcript": "うっ",
       "asr_seconds": 0.8986,
@@ -2214,7 +2214,7 @@
     {
       "id": "a0_11_vocab-ai",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/11_vocab-ai.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/11_vocab-ai.wav",
       "reference_text": "あい",
       "transcript": "愛",
       "asr_seconds": 0.8846,
@@ -2252,7 +2252,7 @@
     {
       "id": "a0_12_vocab-ao",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/12_vocab-ao.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/12_vocab-ao.wav",
       "reference_text": "あお",
       "transcript": "あお",
       "asr_seconds": 0.896,
@@ -2290,7 +2290,7 @@
     {
       "id": "a0_14_vocab-ie",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/14_vocab-ie.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/14_vocab-ie.wav",
       "reference_text": "いえ",
       "transcript": "いえ",
       "asr_seconds": 0.8934,
@@ -2328,7 +2328,7 @@
     {
       "id": "a0_15_vocab-ike",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/15_vocab-ike.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/15_vocab-ike.wav",
       "reference_text": "いけ",
       "transcript": "行け",
       "asr_seconds": 0.9093,
@@ -2366,7 +2366,7 @@
     {
       "id": "a0_16_vocab-kao",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/16_vocab-kao.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/16_vocab-kao.wav",
       "reference_text": "かお",
       "transcript": "顔",
       "asr_seconds": 0.8978,
@@ -2404,7 +2404,7 @@
     {
       "id": "a0_20_vocab-ue",
       "input_kind": "synthetic_irodori_tts_not_user_recording",
-      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/20_vocab-ue.wav",
+      "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/20_vocab-ue.wav",
       "reference_text": "うえ",
       "transcript": "うえ",
       "asr_seconds": 0.8962,

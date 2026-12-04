@@ -35,13 +35,41 @@
 <script>
 const $ = id => document.getElementById(id);
 let controller = null;
+let streamReader = null;
 let audioContext = null;
 let nextStartTime = 0;
+let activeSources = new Set();
+let streamDone = false;
+const MAX_QUEUED_SECONDS = 30;
 
 function log(message) { $('status').textContent += `\n${message}`; }
 
+function stopPlayback() {
+  for (const source of activeSources) {
+    try { source.stop(); } catch (_) { /* already stopped */ }
+    try { source.disconnect(); } catch (_) { /* already disconnected */ }
+  }
+  activeSources.clear();
+  if (audioContext) nextStartTime = audioContext.currentTime;
+}
+
+function stopStream(reason = 'Запрос остановлен.') {
+  controller?.abort();
+  if (streamReader) streamReader.cancel().catch(() => {});
+  stopPlayback();
+  if (reason) log(`${reason} Очередь PCM очищена.`);
+}
+
 function schedulePcm16(event) {
+  if (!Number.isInteger(event.frames) || event.frames <= 0 ||
+      !Number.isInteger(event.channels) || event.channels < 1 || event.channels > 2 ||
+      !Number.isInteger(event.sample_rate) || event.sample_rate < 8000 || event.sample_rate > 96000) {
+    throw new Error('Некорректные параметры PCM-чанка');
+  }
   const binary = atob(event.audio_b64);
+  if (binary.length !== event.frames * event.channels * 2) {
+    throw new Error(`Размер PCM не совпадает с frames (${binary.length} bytes)`);
+  }
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   const view = new DataView(bytes.buffer);
@@ -58,6 +86,17 @@ function schedulePcm16(event) {
   const source = audioContext.createBufferSource();
   source.buffer = buffer;
   source.connect(audioContext.destination);
+  activeSources.add(source);
+  source.addEventListener('ended', () => {
+    activeSources.delete(source);
+    try { source.disconnect(); } catch (_) { /* already disconnected */ }
+  }, {once: true});
+  const queuedSeconds = Math.max(0, nextStartTime - audioContext.currentTime);
+  if (queuedSeconds + buffer.duration > MAX_QUEUED_SECONDS) {
+    activeSources.delete(source);
+    source.disconnect();
+    throw new Error(`Очередь аудио превысила ${MAX_QUEUED_SECONDS} секунд`);
+  }
   const when = Math.max(audioContext.currentTime + 0.025, nextStartTime);
   source.start(when);
   nextStartTime = when + buffer.duration;
@@ -65,7 +104,8 @@ function schedulePcm16(event) {
 }
 
 async function startStream() {
-  if (!$('text').value.trim()) return;
+  if (!$('text').value.trim() || controller) return;
+  stopPlayback();
   controller = new AbortController();
   audioContext = audioContext || new AudioContext();
   await audioContext.resume();
@@ -78,6 +118,7 @@ async function startStream() {
   let firstScheduledMs = null;
   let chunkCount = 0;
   let pending = '';
+  streamDone = false;
   const decoder = new TextDecoder();
   try {
     const response = await fetch('/synthesize-stream', {
@@ -99,6 +140,7 @@ async function startStream() {
     });
     if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
     const reader = response.body.getReader();
+    streamReader = reader;
     while (true) {
       const {value, done} = await reader.read();
       if (done) break;
@@ -121,17 +163,28 @@ async function startStream() {
           }
           chunkCount++;
         } else if (event.type === 'done') {
+          streamDone = true;
           log(`Генерация завершена; чанков: ${chunkCount}; worker first chunk: ${event.meta.first_chunk_seconds}s; audio: ${event.meta.audio_seconds}s`);
         } else if (event.type === 'error') {
           throw new Error(event.error || 'TTS stream error');
         }
       }
     }
+    pending += decoder.decode();
+    if (pending.trim()) {
+      const event = JSON.parse(pending.trim());
+      if (event.type === 'done') streamDone = true;
+      else if (event.type === 'error') throw new Error(event.error || 'TTS stream error');
+      else throw new Error('Поток завершился с неполным последним событием');
+    }
+    if (!streamDone) throw new Error('Поток закрыт без события done — возможен обрыв генерации');
     log(`HTTP stream закрыт через ${(performance.now() - started).toFixed(1)} ms`);
   } catch (error) {
-    if (error.name === 'AbortError') log('Запрос остановлен. Уже поставленные в очередь аудиофрагменты могут доиграть.');
-    else log(`Ошибка: ${error.message}`);
+    stopPlayback();
+    if (error.name === 'AbortError') log('Запрос остановлен; очередь PCM очищена.');
+    else log(`Ошибка: ${error.message}; очередь PCM очищена.`);
   } finally {
+    streamReader = null;
     controller = null;
     $('start').disabled = false;
     $('stop').disabled = true;
@@ -139,7 +192,7 @@ async function startStream() {
 }
 
 $('start').addEventListener('click', startStream);
-$('stop').addEventListener('click', () => controller?.abort());
+$('stop').addEventListener('click', () => stopStream());
 </script>
 </body>
 </html>

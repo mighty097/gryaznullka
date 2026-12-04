@@ -1,7 +1,7 @@
 {
   "id": "a0_10_kana-u",
   "input_kind": "synthetic_irodori_tts_not_user_recording",
-  "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/10_kana-u.wav",
+  "audio_path": "<LOCAL_HOME>/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/10_kana-u.wav",
   "reference_text": "う",
   "transcript": "うっ",
   "asr_seconds": 0.9052,

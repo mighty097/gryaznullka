@@ -23,7 +23,7 @@
       "speed_factor": 1.368,
       "sample_rate": 24000,
       "model_load_seconds": 3.2937,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/01_serena.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/01_serena.wav",
       "wav_bytes": 145964
     },
     {
@@ -38,7 +38,7 @@
       "speed_factor": 1.8073,
       "sample_rate": 24000,
       "model_load_seconds": 0.0,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/02_vivian.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/02_vivian.wav",
       "wav_bytes": 172844
     },
     {
@@ -53,7 +53,7 @@
       "speed_factor": 1.9369,
       "sample_rate": 24000,
       "model_load_seconds": 0.0,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/03_ono_anna.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/03_ono_anna.wav",
       "wav_bytes": 230444
     },
     {
@@ -68,7 +68,7 @@
       "speed_factor": 1.9344,
       "sample_rate": 24000,
       "model_load_seconds": 0.0,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/04_sohee.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/04_sohee.wav",
       "wav_bytes": 215084
     },
     {
@@ -83,7 +83,7 @@
       "speed_factor": 1.5444,
       "sample_rate": 24000,
       "model_load_seconds": 3.421,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/05_aiden.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/05_aiden.wav",
       "wav_bytes": 134444
     },
     {
@@ -98,7 +98,7 @@
       "speed_factor": 1.7922,
       "sample_rate": 24000,
       "model_load_seconds": 3.0542,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/06_ryan.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/06_ryan.wav",
       "wav_bytes": 222764
     },
     {
@@ -113,7 +113,7 @@
       "speed_factor": 1.9193,
       "sample_rate": 24000,
       "model_load_seconds": 0.0,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/07_uncle_fu.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/07_uncle_fu.wav",
       "wav_bytes": 265004
     },
     {
@@ -128,7 +128,7 @@
       "speed_factor": 1.9625,
       "sample_rate": 24000,
       "model_load_seconds": 0.0,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/08_eric.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/08_eric.wav",
       "wav_bytes": 234284
     },
     {
@@ -143,7 +143,7 @@
       "speed_factor": 2.0776,
       "sample_rate": 24000,
       "model_load_seconds": 0.0,
-      "wav": "/Users/mighty093/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/09_dylan.wav",
+      "wav": "<LOCAL_HOME>/Downloads/SBV2JE-Voice-Lab/research/audio/qwen-speaker-sweep/09_dylan.wav",
       "wav_bytes": 153644
     }
   ],

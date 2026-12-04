@@ -221,3 +221,20 @@ This package is being maintained on the separate branch `tts-research-2026-12-04
 - Irodori 6/10/20-step outputs need listening before choosing a faster default.
 - AivisSpeech and Irodori v4.1 remain unverified locally.
 - No model checkpoints, virtual environments, caches, uploaded reference audio, secrets, or learner databases are included.
+
+## Long-form Serena/Ryan regression update (2026-12-05)
+
+The 16-phrase corpus contains 38 WAVs (19 per speaker, including fixed-seed repeats); the blind page presents 32 primary clips. Current accepted Kotoba matches remain 17/19 for each voice. Median first *network PCM chunk* is 138.7 ms for Serena and 138.6 ms for Ryan (about 139 ms); median generation is 2.8916 s / 2.7349 s; median RTF is 0.4331 / 0.4347. These describe throughput and ASR agreement only, not timbre, naturalness, native pronunciation or physical audible onset.
+
+A read-only follow-up classified the four rejected ASR rows:
+
+- Serena `毎朝七時…`: Kotoba wrote `1時` rather than `七時`; Ryan's counterpart was accepted as `7時`. Normal 7.04 s duration and no clipping evidence; likely ASR number/kanji confusion, not proven pronunciation failure.
+- Ryan `日本語は少し…`: the 16.96 s WAV is about 3.0× Serena's 5.60 s counterpart. PCM is structurally valid and signal remains active almost to 16.0 s, followed by a short tail of silence; no near-clipping. Kotoba stopped at `…難しいで` before the expected `です`. This is a genuine duration anomaly, but not a simple truncated WAV based on container length; prolonged/repeated TTS speech versus ASR failure cannot be distinguished without listening.
+- Ryan invitation: Kotoba rendered `空いていますか` as `いていますか`; ordinary 6.24 s duration and no clipping. Likely ASR phonetic ambiguity, still requires listening.
+- Serena closing: Kotoba omitted `は` (`今日` vs `今日は`); Ryan counterpart was accepted. Likely ASR deletion, but acoustic reduction cannot be ruled out without listening.
+
+Fixed-seed repeat examples have identical WAV hashes. This confirms deterministic reproducibility for those settings, not natural run-to-run variance. The detailed row-level classification is in `reports/qwen06b-longform-diagnostics-followup-2026-12-05.json`.
+
+The low-level PCM page had a real stop-control defect: aborting the HTTP request did not stop already scheduled Web Audio `AudioBufferSourceNode`s. The page now tracks active sources, cancels the reader, clears queued audio on stop/error, validates PCM frame/channel/rate/byte consistency, bounds the browser queue to 30 seconds, and rejects streams that close without a `done` event. Static regression tests cover these contracts. This code-level fix has not yet been exercised interactively in Firefox or confirmed through physical speakers; the full-stack trainer's prior user acceptance remains a workflow acceptance, not expert pronunciation validation.
+
+The current machine reports roughly 7.8 GB swap in use. No new synthesis or heavy model benchmark was started during this pass. Serena remains the user-selected default, Ryan the backup. Prepared A0 remains a separate Irodori-TTS 500M v3 / 10-step profile. Gemma 4 12B remains unbenchmarked. Real 30-clip learner ASR, VAD, continuous ASR, barge-in, microphone-to-audible latency and native-speaker review remain outstanding. The old `error: not found` remains undiagnosed; `/api/health` is unsupported while `/health` is the valid health endpoint, but no causal link to the old error has been established.
