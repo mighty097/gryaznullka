@@ -89,11 +89,12 @@ Reducing Irodori v3 from 40 to 6 linear steps moved this one phrase from slower-
 
 ## SBV2JE style sweep
 
-Test phrase: `次は、池袋。池袋です。`. Seven trained styles at style_weight 0.65, plus four additional Neutral weights (0.25, 0.50, 0.85, 1.20). Eleven WAVs are included.
+Test phrase: `次は、池袋。池袋です。`. Seven trained styles at style_weight 0.65, plus four additional Neutral weights (0.25, 0.50, 0.85, 1.20) are recorded in the JSON metadata. **Only nine WAVs are present in the published audio directory:** seven styles plus Neutral weights 0.25 and 0.50. WAVs for Neutral weights 0.85 and 1.20 are missing from the package and cannot be auditioned from this artifact set.
 
-- RTF mean: 0.417
-- RTF median: 0.462
-- RTF range: 0.303–0.635
+- RTF mean for the 9 WAVs actually present: approximately 0.424
+- RTF median for the 9 WAVs actually present: 0.462
+- RTF range for the 9 WAVs actually present: 0.311–0.635
+- The 11-row JSON metadata includes two additional runs (Neutral weights 0.85 and 1.20) whose WAV files are absent from the published audio directory.
 
 The user previously disliked the JVNV-F1 Neutral voice; the label `Neutral` is not a quality guarantee. No style is selected as the winner.
 
@@ -107,7 +108,7 @@ Previously supplied user feedback: Qwen3-TTS and Irodori-TTS sounded more pleasa
 
 ## Universal tuning UI
 
-The folder `../ui/` contains the universal local web panel and model-specific workers. The panel exposes only real controls per checkpoint. It can compare SBV2JE styles and Qwen built-in speakers, accept reference WAV/FLAC for Irodori v3, play/download WAVs, and export/import JSON profiles. It does not modify Japanese Sensei source or learner data.
+The folder `../ui/` contains the universal local web panel and model-specific workers. A detailed expert handoff, limitations register, provenance notes and recommended validation plan are in [`EXPERT_HANDOFF_AUDIT_2026-12-04.md`](EXPERT_HANDOFF_AUDIT_2026-12-04.md). The panel exposes only real controls per checkpoint. It can compare SBV2JE styles and Qwen built-in speakers, accept reference WAV/FLAC for Irodori v3, play/download WAVs, and export/import JSON profiles. It does not modify Japanese Sensei source or learner data.
 
 Run instructions: see `../../README-UNIVERSAL.txt` in the lab root. The current lab server endpoints are local-only: SBV2JE backend `127.0.0.1:8766`, universal panel `127.0.0.1:8767`.
 
