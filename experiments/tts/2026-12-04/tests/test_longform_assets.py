@@ -71,3 +71,21 @@ def test_low_level_player_cancels_queued_pcm_and_validates_stream() -> None:
     assert "event.frames * event.channels * 2" in page
     assert "MAX_QUEUED_SECONDS" in page
     assert "Поток закрыт без события done" in page
+
+
+def test_ryan_longform_tail_diagnostic_tracks_incremental_generator_evidence() -> None:
+    benchmark = json.loads(
+        (EXPERIMENT / "reports/qwen06b-longform-serena-ryan-2026-12-05.json").read_text()
+    )
+    followup = json.loads(
+        (EXPERIMENT / "reports/qwen06b-longform-diagnostics-followup-2026-12-05.json").read_text()
+    )
+    rows = {row["speaker"]: row for row in benchmark["rows"] if row["phrase_id"] == "understanding"}
+    assert rows["serena"]["chunk_count"] == 24
+    assert rows["ryan"]["chunk_count"] == 71
+    assert rows["serena"]["audio_seconds"] == 5.6
+    assert rows["ryan"]["audio_seconds"] == 16.96
+    generator = followup["streaming_generator_followup"]
+    assert generator["inspected_runtime"]["version"] == "0.6.9"
+    assert any("only NEW codes" in item for item in generator["source_semantics"])
+    assert "without listening" in generator["human_assessment"]

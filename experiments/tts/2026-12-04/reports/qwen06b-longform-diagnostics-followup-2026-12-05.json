@@ -88,5 +88,42 @@
     "interpretation": "The expected first and second clauses are independently recoverable from the first two segments. A further ~5.3-second active-audio tail remains after the sentence and is recognized only as 「え」. This makes a simple ASR truncation explanation insufficient and supports an extra generated speech/phonetic tail or severe prolongation as a likely audio-generation anomaly. Segment-level ASR is still not a human listening judgment; it cannot tell whether the tail is a repeated syllable, a vocalization, or another acoustic artifact.",
     "truncation_assessment": "The WAV container and PCM frame count are internally consistent; expected text is recoverable in the first two segments. The issue is an overlong active tail, not missing end-of-file frames.",
     "pronunciation_assessment": "Not determined. A Japanese listener must hear the original clip before classifying the audible tail or judging phoneme quality."
+  },
+  "streaming_generator_followup": {
+    "inspected_runtime": {
+      "package": "mlx-audio",
+      "version": "0.6.9"
+    },
+    "source_files": {
+      "generator": "mlx_audio/tts/models/qwen3_tts/qwen3_tts.py::_generate_with_instruct",
+      "decoder": "mlx_audio/tts/models/qwen3_tts/speech_tokenizer.py::streaming_step",
+      "local_worker": "experiments/tts/2026-12-04/ui/qwen_worker.py",
+      "benchmark": "tools/benchmark_qwen06b_longform.py::synthesize"
+    },
+    "observed_rows": {
+      "serena": {
+        "chunk_count": 24,
+        "audio_seconds": 5.6,
+        "generation_seconds": 2.4335,
+        "first_network_chunk_seconds": 0.1387,
+        "seed": 20261213
+      },
+      "ryan": {
+        "chunk_count": 71,
+        "audio_seconds": 16.96,
+        "generation_seconds": 7.2317,
+        "first_network_chunk_seconds": 0.1381,
+        "seed": 20261213
+      }
+    },
+    "source_semantics": [
+      "The installed generator appends one newly sampled codec token per decoding step and exits when the codec EOS token is emitted.",
+      "At streaming_interval=0.25, the generator emits a chunk after each three new tokens (int(0.25 * 12.5)); the final chunk may contain fewer tokens.",
+      "The speech tokenizer streaming_step contract explicitly accepts only NEW codes and returns only new audio samples while maintaining decoder state.",
+      "The local worker forwards each yielded audio part once and concatenates those parts to create the final WAV; the benchmark independently counts received chunk events."
+    ],
+    "interpretation": "The 71 versus 24 received chunk events, matching approximately 3x audio duration and generation time, strongly support a longer model token-generation sequence for Ryan. The inspected decoder API is incremental rather than cumulative, and the worker forwards each yielded part once, so duplicate cumulative-prefix concatenation is not supported by the code path. This does not identify the audible content of the tail or prove a pronunciation defect; human listening is still required.",
+    "token_count_limit": "Exact codec-token counts were not persisted in the benchmark rows. Chunk counts are exact; any token-count estimate from the three-token chunk threshold would be approximate and is intentionally omitted.",
+    "human_assessment": "Not performed. Do not classify the tail as a repeated syllable, vocalization, or pronunciation error without listening."
   }
 }
