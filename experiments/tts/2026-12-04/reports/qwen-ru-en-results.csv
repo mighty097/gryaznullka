@@ -1,0 +1,7 @@
+id,language,text,speaker,seed,wall_seconds,model_processing_seconds,audio_seconds,rtf_wall,model_speedup_x,sample_rate,channels,peak_memory_gb,wav,wav_bytes
+01_greeting,Russian,Здравствуйте. Добро пожаловать на урок японского языка.,serena,20261205,2.71,2.6868,4.64,0.5841,1.727,24000,1,5.756,/tmp/japanese-sensei-audio-lab/results/qwen3-tts-1.7b-6bit-ru-en/01_greeting.wav,222764
+02_station,Russian,Следующая станция — Икэбукуро. Икэбукуро.,serena,20261206,2.7578,2.733,5.12,0.5386,1.8734,24000,1,5.852,/tmp/japanese-sensei-audio-lab/results/qwen3-tts-1.7b-6bit-ru-en/02_station.wav,245804
+03_instruction,Russian,"Пожалуйста, внимательно послушайте фразу и повторите её вслух.",serena,20261207,2.6726,2.6538,5.2,0.514,1.9595,24000,1,5.897,/tmp/japanese-sensei-audio-lab/results/qwen3-tts-1.7b-6bit-ru-en/03_instruction.wav,249644
+04_greeting,English,Hello. Welcome to your Japanese lesson.,serena,20261208,1.5893,1.5812,2.88,0.5518,1.8214,24000,1,5.897,/tmp/japanese-sensei-audio-lab/results/qwen3-tts-1.7b-6bit-ru-en/04_greeting.wav,138284
+05_station,English,The next station is Ikebukuro. Ikebukuro.,serena,20261209,1.825,1.814,3.92,0.4656,2.161,24000,1,5.897,/tmp/japanese-sensei-audio-lab/results/qwen3-tts-1.7b-6bit-ru-en/05_station.wav,188204
+06_instruction,English,Please listen carefully to the phrase and repeat it aloud.,serena,20261210,1.8728,1.8618,4.0,0.4682,2.1485,24000,1,5.897,/tmp/japanese-sensei-audio-lab/results/qwen3-tts-1.7b-6bit-ru-en/06_instruction.wav,192044

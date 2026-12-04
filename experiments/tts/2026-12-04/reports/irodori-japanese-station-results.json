@@ -1,0 +1,111 @@
+{
+  "model": "Aratako/Irodori-TTS-500M-v3",
+  "checkpoint": "/Users/mighty093/.cache/huggingface/hub/models--Aratako--Irodori-TTS-500M-v3/snapshots/236c1e56591279fc24e3c1bf6609fc06e48dde28/model.safetensors",
+  "checkpoint_bytes": 2048269748,
+  "runtime": "PyTorch MPS",
+  "torch": "2.10.0",
+  "model_precision": "fp32",
+  "codec_precision": "fp32",
+  "model_device": "mps",
+  "codec_device": "mps",
+  "speaker_conditioning": "none",
+  "load_seconds": 16.2612,
+  "peak_rss_bytes": 4327866368,
+  "rows": [
+    {
+      "index": 1,
+      "source": "01_ikebukuro",
+      "text": "次は、池袋です。",
+      "seed": 20261205,
+      "wall_seconds": 4.341,
+      "model_total_to_decode_seconds": 4.3401,
+      "stage_timings": {
+        "tokenize_text": 0.004,
+        "prepare_reference": 0.0092,
+        "predict_duration": 0.657,
+        "sample_rf": 2.5811,
+        "unpatchify_latent": 0.0,
+        "decode_latent": 0.8038,
+        "silentcipher_watermark": 0.2815
+      },
+      "audio_seconds": 2.8,
+      "rtf_wall": 1.5504,
+      "sample_rate": 48000,
+      "channels": 1,
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-irodori/01_01_ikebukuro.wav",
+      "wav_bytes": 268844
+    },
+    {
+      "index": 2,
+      "source": "02_doors_closing",
+      "text": "ドアが閉まります。ご注意ください。",
+      "seed": 20261206,
+      "wall_seconds": 3.7614,
+      "model_total_to_decode_seconds": 3.7611,
+      "stage_timings": {
+        "tokenize_text": 0.0013,
+        "prepare_reference": 0.0008,
+        "predict_duration": 0.1066,
+        "sample_rf": 2.5587,
+        "unpatchify_latent": 0.0,
+        "decode_latent": 0.9108,
+        "silentcipher_watermark": 0.181
+      },
+      "audio_seconds": 3.6,
+      "rtf_wall": 1.0448,
+      "sample_rate": 48000,
+      "channels": 1,
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-irodori/02_02_doors_closing.wav",
+      "wav_bytes": 345644
+    },
+    {
+      "index": 3,
+      "source": "03_transfer_shinjuku",
+      "text": "新宿でお乗り換えです。",
+      "seed": 20261207,
+      "wall_seconds": 3.6315,
+      "model_total_to_decode_seconds": 3.6312,
+      "stage_timings": {
+        "tokenize_text": 0.001,
+        "prepare_reference": 0.0007,
+        "predict_duration": 0.0378,
+        "sample_rf": 2.5438,
+        "unpatchify_latent": 0.0,
+        "decode_latent": 0.9331,
+        "silentcipher_watermark": 0.113
+      },
+      "audio_seconds": 3.56,
+      "rtf_wall": 1.0201,
+      "sample_rate": 48000,
+      "channels": 1,
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-irodori/03_03_transfer_shinjuku.wav",
+      "wav_bytes": 341804
+    },
+    {
+      "index": 4,
+      "source": "04_train_arriving",
+      "text": "まもなく、電車がまいります。",
+      "seed": 20261208,
+      "wall_seconds": 4.5561,
+      "model_total_to_decode_seconds": 4.556,
+      "stage_timings": {
+        "tokenize_text": 0.0007,
+        "prepare_reference": 0.0005,
+        "predict_duration": 0.0595,
+        "sample_rf": 3.0468,
+        "unpatchify_latent": 0.0,
+        "decode_latent": 1.2106,
+        "silentcipher_watermark": 0.2363
+      },
+      "audio_seconds": 4.28,
+      "rtf_wall": 1.0645,
+      "sample_rate": 48000,
+      "channels": 1,
+      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-irodori/04_04_train_arriving.wav",
+      "wav_bytes": 410924
+    }
+  ],
+  "avg_wall_seconds": 4.0725,
+  "avg_audio_seconds": 3.56,
+  "avg_rtf_wall": 1.17
+}

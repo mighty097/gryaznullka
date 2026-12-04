@@ -1,0 +1,247 @@
+{
+  "text": "次は、池袋。池袋です。",
+  "results": [
+    {
+      "label": "Neutral",
+      "settings": {
+        "style_weight": 0.65,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Neutral"
+      },
+      "file": "01_Neutral.wav",
+      "style": "Neutral",
+      "sample_rate": 44100,
+      "audio_seconds": 3.23,
+      "generation_seconds": 2.052,
+      "rtf": 0.635,
+      "bytes": 284930,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Happy",
+      "settings": {
+        "style_weight": 0.65,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Happy"
+      },
+      "file": "02_Happy.wav",
+      "style": "Happy",
+      "sample_rate": 44100,
+      "audio_seconds": 3.265,
+      "generation_seconds": 1.545,
+      "rtf": 0.473,
+      "bytes": 288016,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Angry",
+      "settings": {
+        "style_weight": 0.65,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Angry"
+      },
+      "file": "03_Angry.wav",
+      "style": "Angry",
+      "sample_rate": 44100,
+      "audio_seconds": 3.17,
+      "generation_seconds": 1.465,
+      "rtf": 0.462,
+      "bytes": 279638,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Disgust",
+      "settings": {
+        "style_weight": 0.65,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Disgust"
+      },
+      "file": "04_Disgust.wav",
+      "style": "Disgust",
+      "sample_rate": 44100,
+      "audio_seconds": 3.205,
+      "generation_seconds": 0.999,
+      "rtf": 0.312,
+      "bytes": 282724,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Fear",
+      "settings": {
+        "style_weight": 0.65,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Fear"
+      },
+      "file": "05_Fear.wav",
+      "style": "Fear",
+      "sample_rate": 44100,
+      "audio_seconds": 3.16,
+      "generation_seconds": 1.648,
+      "rtf": 0.521,
+      "bytes": 278756,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Sad",
+      "settings": {
+        "style_weight": 0.65,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Sad"
+      },
+      "file": "06_Sad.wav",
+      "style": "Sad",
+      "sample_rate": 44100,
+      "audio_seconds": 3.205,
+      "generation_seconds": 1.006,
+      "rtf": 0.314,
+      "bytes": 282724,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Surprise",
+      "settings": {
+        "style_weight": 0.65,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Surprise"
+      },
+      "file": "07_Surprise.wav",
+      "style": "Surprise",
+      "sample_rate": 44100,
+      "audio_seconds": 3.15,
+      "generation_seconds": 1.478,
+      "rtf": 0.469,
+      "bytes": 277874,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Neutral-weight-0.25",
+      "settings": {
+        "style_weight": 0.25,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Neutral"
+      },
+      "file": "08_Neutral-weight-0_25.wav",
+      "style": "Neutral",
+      "sample_rate": 44100,
+      "audio_seconds": 3.17,
+      "generation_seconds": 1.005,
+      "rtf": 0.317,
+      "bytes": 279638,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Neutral-weight-0.50",
+      "settings": {
+        "style_weight": 0.5,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Neutral"
+      },
+      "file": "09_Neutral-weight-0_50.wav",
+      "style": "Neutral",
+      "sample_rate": 44100,
+      "audio_seconds": 3.16,
+      "generation_seconds": 0.983,
+      "rtf": 0.311,
+      "bytes": 278756,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Neutral-weight-0.85",
+      "settings": {
+        "style_weight": 0.85,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Neutral"
+      },
+      "file": "10_Neutral-weight-0_85.wav",
+      "style": "Neutral",
+      "sample_rate": 44100,
+      "audio_seconds": 3.23,
+      "generation_seconds": 0.979,
+      "rtf": 0.303,
+      "bytes": 284930,
+      "device": "Apple MPS"
+    },
+    {
+      "label": "Neutral-weight-1.20",
+      "settings": {
+        "style_weight": 1.2,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false,
+        "style": "Neutral"
+      },
+      "file": "11_Neutral-weight-1_20.wav",
+      "style": "Neutral",
+      "sample_rate": 44100,
+      "audio_seconds": 3.09,
+      "generation_seconds": 1.446,
+      "rtf": 0.468,
+      "bytes": 272582,
+      "device": "Apple MPS"
+    }
+  ]
+}
