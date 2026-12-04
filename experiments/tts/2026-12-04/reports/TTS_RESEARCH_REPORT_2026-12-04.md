@@ -215,7 +215,7 @@ This package is being maintained on the separate branch `tts-research-2026-12-04
 
 ## Known limitations and next work
 
-- Irodori 500M v3 / 10 steps is the provisional prepared-A0 audio choice from the user's blind ratings; Qwen 0.6B / 4-bit with Serena is the provisional live-streaming voice selected from the user's 40-clip blind ratings. Longer multi-sentence and interrogative prosody tests remain pending.
+- Irodori 500M v3 / 10 steps is the provisional prepared-A0 audio choice from the user's blind ratings; Qwen 0.6B / 4-bit with Serena is the provisional live-streaming voice selected from the user's 40-clip blind ratings. The 16-phrase Serena/Ryan multi-sentence and interrogative benchmark is complete; subjective long-form blind ratings remain pending.
 - RU/EN pronunciation and naturalness need independent review; CER was not run for these languages.
 - Qwen 0.6B PCM chunks now play in the browser as they arrive; physical audible onset, microphone/VAD latency and barge-in are not yet measured or implemented.
 - Irodori 6/10/20-step outputs need listening before choosing a faster default.
