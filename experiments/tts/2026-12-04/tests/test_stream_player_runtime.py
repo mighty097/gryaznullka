@@ -47,21 +47,29 @@ const enc = value => new TextEncoder().encode(JSON.stringify(value)+'\n');
 global.fetch = async (_url, options) => {
   fetchCalls++; fetchSignal=options.signal;
   requestPayload=JSON.parse(options.body);
+  if(scenario==='network-error')throw new TypeError('network offline');
+  if(scenario==='http-error')return {ok:false,status:503,headers:{get:()=> 'application/x-ndjson'},body:{getReader:()=>{throw new Error('HTTP error body must not be read');}}};
+  if(scenario==='missing-body')return {ok:true,status:200,headers:{get:()=> 'application/x-ndjson'},body:null};
   let queue;
   if(scenario==='success' || scenario==='stop-after-done') queue=[enc(chunk),enc(done)];
   else if(scenario==='malformed') queue=[enc({...chunk,audio_b64:'AQI='}),enc(done)];
+  else if(scenario==='bad-base64') queue=[enc({...chunk,audio_b64:'%%%not-base64%%%'}),enc(done)];
   else if(scenario==='bad-format') queue=[enc({...chunk,format:'wav'}),enc(done)];
   else if(scenario==='queue-overflow') queue=[enc({...chunk,frames:24000*31,audio_b64:Buffer.alloc(24000*31*2).toString('base64')}),enc(done)];
   else if(scenario==='no-done') queue=[enc(chunk)];
+  else if(scenario==='no-chunks') queue=[enc(done)];
   else if(scenario==='duplicate-done') queue=[enc(done),enc(done)];
+  else if(scenario==='chunk-after-done') queue=[enc(done),enc(chunk)];
   else if(scenario==='unknown-event') queue=[enc({type:'mystery'}),enc(done)];
   else if(scenario==='stop') queue=[enc(chunk)];
+  else if(scenario==='read-error') queue=[enc(chunk)];
   else queue=[enc(done)];
   let pendingResolve=null;
   reader={cancelled:false,reads:0,
     async read(){
       this.reads++;
       if(queue.length)return {value:queue.shift(),done:false};
+      if(scenario==='read-error')throw new TypeError('socket reset');
       if(scenario==='stop')return await new Promise(resolve=>{pendingResolve=resolve;});
       return {done:true};
     },
@@ -99,12 +107,19 @@ if(!start||!stop)throw new Error('page event handlers were not registered');
   }
   if(scenario==='resume-fail' && fetchCalls!==0)throw new Error('fetch should not run when AudioContext resume fails');
   if(scenario==='malformed' && sources.length!==0)throw new Error('malformed PCM was scheduled');
+  if(scenario==='bad-base64' && sources.length!==0)throw new Error('invalid base64 PCM was scheduled');
   if(scenario==='bad-format' && !elements.get('status').textContent.includes('Неподдерживаемый формат'))throw new Error('unsupported PCM format was not rejected');
   if(scenario==='queue-overflow' && !elements.get('status').textContent.includes('превысила 30 секунд'))throw new Error('oversized PCM queue was not rejected');
   if(scenario==='bad-content-type' && !elements.get('status').textContent.includes('неожиданный Content-Type'))throw new Error('unexpected content type was not rejected');
   if(scenario==='no-done' && !elements.get('status').textContent.includes('без события done'))throw new Error('missing done was not rejected');
   if(scenario==='duplicate-done' && !elements.get('status').textContent.includes('повторное событие done'))throw new Error('duplicate done was not rejected');
   if(scenario==='unknown-event' && !elements.get('status').textContent.includes('Неизвестный тип события'))throw new Error('unknown event was not rejected');
+  if(scenario==='http-error' && !elements.get('status').textContent.includes('HTTP 503'))throw new Error('HTTP failure was not reported');
+  if(scenario==='network-error' && !elements.get('status').textContent.includes('network offline'))throw new Error('fetch network failure was not reported');
+  if(scenario==='missing-body' && !elements.get('status').textContent.includes('не содержит потокового тела'))throw new Error('missing response body was not reported');
+  if(scenario==='read-error' && (!sources.length || !sources.every(x=>x.stopped)))throw new Error('reader failure did not stop already queued audio');
+  if(scenario==='no-chunks' && !elements.get('status').textContent.includes('без PCM-чанков'))throw new Error('empty successful stream was accepted');
+  if(scenario==='chunk-after-done' && !elements.get('status').textContent.includes('после события done'))throw new Error('chunk after done was accepted');
   if(!elements.get('start').disabled && (scenario==='success' || scenario==='stop-after-done' || elements.get('stop').disabled))process.stdout.write('PASS '+scenario+'\n');
   else throw new Error('controls were not restored in finally');
 })().catch(error=>{console.error(error.stack||error);process.exitCode=1;});
@@ -119,12 +134,19 @@ if(!start||!stop)throw new Error('page event handlers were not registered');
         "stop-after-done",
         "resume-fail",
         "malformed",
+        "bad-base64",
         "bad-format",
         "queue-overflow",
         "bad-content-type",
         "no-done",
         "duplicate-done",
         "unknown-event",
+        "http-error",
+        "network-error",
+        "missing-body",
+        "read-error",
+        "no-chunks",
+        "chunk-after-done",
     ],
 )
 def test_stream_player_executes_protocol_and_cancellation_paths(scenario: str) -> None:

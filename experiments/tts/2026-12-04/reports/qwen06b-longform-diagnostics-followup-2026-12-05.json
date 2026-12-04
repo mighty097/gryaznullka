@@ -53,12 +53,40 @@
     "Kotoba ASR is not a pronunciation or prosody judge.",
     "No independent human listening of these four rejected clips was performed in this pass.",
     "No native-speaker review.",
-    "No physical-speaker audible-onset measurement."
+    "No physical-speaker audible-onset measurement.",
+    "Segment-level Kotoba follow-up is still an ASR diagnostic, not a human listening or pronunciation assessment."
   ],
   "case_notes": {
     "daily_routine_serena_r1.wav": "Обычная длительность (7.04 s), WAV валиден, near-clip=0; ASR заменил 七時 на 1時. Вероятнее лексическая ошибка ASR/распознавания числительного; это не подтверждает ошибку произношения.",
-    "understanding_ryan_r1.wav": "WAV валиден, 16.96 s против 5.60 s у Serena для той же фразы; активная энергия присутствует почти до 16.0 s, затем около 0.46 s тишины. ASR остановился на «…難しいで» вместо «…難しいです». Файл не выглядит просто обрезанным по размеру/последнему фрейму; аномально длинная генерация и ASR-недочёт остаются подозрением на деградацию/растягивание речи, акустически классифицировать без прослушивания нельзя.",
+    "understanding_ryan_r1.wav": "Дополнительная сегментная проверка: 0–5.6 s распознано как «日本語は少し分かります»; 5.6–11.2 s — «漢字はまた難しいです»; 11.2–16.5 s — только «え». Ожидаемые две части фразы восстанавливаются, но остаётся примерно 5.3 s активного хвоста. Это больше похоже на лишний/растянутый синтезированный речевой фрагмент, чем на простую обрезку WAV или только раннюю остановку ASR. По тексту ASR нельзя определить, является ли хвост повтором слога, вокализацией или артефактом; нужно прослушивание.",
     "invitation_ryan_r1.wav": "Обычная длительность (6.24 s), без clipping; ASR пропустил/исказил начальный звук 空いていますか как いていますか. Вероятная ASR-фонетическая неоднозначность; нужна оценка слухом.",
     "closing_serena_r1.wav": "Обычная длительность (5.52 s), без clipping; ASR записал 今日 вместо 今日は, тогда как Ryan распознан полностью. Вероятная потеря частицы ASR, но акустическую редукцию は исключить без прослушивания нельзя."
+  },
+  "segmented_asr_followup": {
+    "method": "Read-only segmentation of the existing Ryan WAV into three temporary excerpts (0–5.6 s, 5.6–11.2 s, 11.2–16.5 s); each excerpt was submitted separately to the already-running Kotoba endpoint. Temporary WAVs were removed after inference; source corpus unchanged.",
+    "source": "audio/qwen06b-longform-serena-ryan/understanding_ryan_r1.wav",
+    "segments": [
+      {
+        "start_seconds": 0.0,
+        "end_seconds": 5.6,
+        "transcript": "日本語は少し分かります",
+        "asr_seconds": 0.9195
+      },
+      {
+        "start_seconds": 5.6,
+        "end_seconds": 11.2,
+        "transcript": "漢字はまた難しいです",
+        "asr_seconds": 0.8789
+      },
+      {
+        "start_seconds": 11.2,
+        "end_seconds": 16.5,
+        "transcript": "え",
+        "asr_seconds": 0.8771
+      }
+    ],
+    "interpretation": "The expected first and second clauses are independently recoverable from the first two segments. A further ~5.3-second active-audio tail remains after the sentence and is recognized only as 「え」. This makes a simple ASR truncation explanation insufficient and supports an extra generated speech/phonetic tail or severe prolongation as a likely audio-generation anomaly. Segment-level ASR is still not a human listening judgment; it cannot tell whether the tail is a repeated syllable, a vocalization, or another acoustic artifact.",
+    "truncation_assessment": "The WAV container and PCM frame count are internally consistent; expected text is recoverable in the first two segments. The issue is an overlong active tail, not missing end-of-file frames.",
+    "pronunciation_assessment": "Not determined. A Japanese listener must hear the original clip before classifying the audible tail or judging phoneme quality."
   }
 }

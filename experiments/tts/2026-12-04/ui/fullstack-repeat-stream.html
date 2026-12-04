@@ -156,10 +156,11 @@ async function speak() {
       method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({speaker}),
       signal: streamController.signal
     });
-    if (!response.ok || !response.body) {
+    if (!response.ok) {
       const detail = await response.json().catch(() => ({}));
       throw new Error(detail.error || `HTTP ${response.status}`);
     }
+    if (!response.body) throw new Error('HTTP-ответ не содержит потокового тела');
     if (!response.headers.get('Content-Type')?.toLowerCase().includes('application/x-ndjson')) {
       throw new Error('Сервер вернул неожиданный Content-Type для PCM-потока');
     }
@@ -212,6 +213,7 @@ async function speak() {
     if (userStopped) return;
     if (pending.trim()) processEvent(JSON.parse(pending.trim()));
     if (!streamDone) throw new Error('Поток закрыт без события done — возможен обрыв генерации');
+    if (chunks === 0) throw new Error('Поток завершился без PCM-чанков');
   } catch (error) {
     streamController?.abort();
     if (streamReader) streamReader.cancel().catch(() => {});

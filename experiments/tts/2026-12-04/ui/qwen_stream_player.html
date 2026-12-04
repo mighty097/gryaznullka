@@ -144,7 +144,8 @@ async function startStream() {
         }
       })
     });
-    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.body) throw new Error('HTTP-ответ не содержит потокового тела');
     if (!response.headers.get('Content-Type')?.toLowerCase().includes('application/x-ndjson')) {
       throw new Error('Сервер вернул неожиданный Content-Type для PCM-потока');
     }
@@ -196,6 +197,7 @@ async function startStream() {
       processEvent(JSON.parse(pending.trim()));
     }
     if (!streamDone) throw new Error('Поток закрыт без события done — возможен обрыв генерации');
+    if (chunkCount === 0) throw new Error('Поток завершился без PCM-чанков');
     log(`HTTP stream закрыт через ${(performance.now() - started).toFixed(1)} ms`);
   } catch (error) {
     controller?.abort();

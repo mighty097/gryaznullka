@@ -125,3 +125,5 @@ def test_fullstack_browser_stream_cancels_and_stops_queued_audio() -> None:
     assert "activeSources.size === 0" in page
     assert "Поток закрыт без события done" in page
     assert "PCM-чанк получен после события done" in page
+    assert "Поток завершился без PCM-чанков" in page
+    assert "HTTP-ответ не содержит потокового тела" in page

@@ -4,6 +4,8 @@ import json
 import wave
 from pathlib import Path
 
+from tools.audit_qwen06b_longform import audit
+
 EXPERIMENT = Path(__file__).resolve().parents[1]
 
 
@@ -42,6 +44,22 @@ def test_longform_blind_page_has_complete_blind_pairs_and_valid_audio() -> None:
                 assert wav.getsampwidth() == 2
                 assert wav.getframerate() == 24000
                 assert wav.getnframes() > 0
+
+
+def test_longform_integrity_audit_matches_page_key_csv_and_all_wavs() -> None:
+    result = audit()
+    assert result["summary"] == {
+        "phrases": 16,
+        "primary_blind_clips": 32,
+        "benchmark_wavs": 38,
+        "A_serena": 8,
+        "A_ryan": 8,
+        "repeat_pairs": 6,
+        "repeat_pairs_byte_identical": 6,
+        "asr_rejected_rows": 4,
+    }
+    assert len(result["files"]) == 38
+    assert all(len(item["sha256"]) == 64 for item in result["files"])
 
 
 def test_low_level_player_cancels_queued_pcm_and_validates_stream() -> None:
