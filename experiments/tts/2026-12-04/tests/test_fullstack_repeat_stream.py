@@ -115,6 +115,46 @@ def test_stream_synthesize_propagates_upstream_error(
         drill.stream_synthesize("あお", ["あお"], lambda _event: None)
 
 
+def test_stream_synthesize_closes_upstream_response_on_browser_disconnect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class TrackingResponse(FakeResponse):
+        closed = False
+
+        def __exit__(self, *_args):
+            self.closed = True
+            return False
+
+    response = TrackingResponse(
+        [
+            {
+                "type": "chunk",
+                "index": 0,
+                "audio_b64": "AQIDBA==",
+                "sample_rate": 24000,
+                "channels": 1,
+                "frames": 2,
+                "format": "pcm_s16le",
+            }
+        ]
+    )
+    monkeypatch.setattr(drill, "TTS_STREAM_URL", "http://127.0.0.1:8770")
+    monkeypatch.setattr(drill.urllib.request, "urlopen", lambda *_args, **_kwargs: response)
+    monkeypatch.setattr(
+        drill,
+        "transcribe",
+        lambda _audio: pytest.fail("ASR must not run after the browser disconnects"),
+    )
+
+    def disconnect(_event: dict) -> None:
+        raise BrokenPipeError("browser disconnected")
+
+    with pytest.raises(BrokenPipeError, match="browser disconnected"):
+        drill.stream_synthesize("こんにちは", ["こんにちは"], disconnect)
+
+    assert response.closed is True
+
+
 def test_fullstack_browser_stream_cancels_and_stops_queued_audio() -> None:
     page = STREAM_PAGE.read_text(encoding="utf-8")
     assert "let streamController = null, streamReader = null" in page
