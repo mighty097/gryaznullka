@@ -21,6 +21,12 @@ def test_longform_blind_page_has_complete_blind_pairs_and_valid_audio() -> None:
     assert "qwen06b-longform-ratings.csv" in page
     assert "Сравнивайте A и B" in page
     assert "Вариант A" in page and "Вариант B" in page
+    a_speakers = [
+        next(clip["speaker"] for clip in item["clips"] if clip["label"] == "A")
+        for item in key["items"]
+    ]
+    assert a_speakers.count("serena") == 8
+    assert a_speakers.count("ryan") == 8
 
     audio_root = EXPERIMENT / "audio/qwen06b-longform-serena-ryan"
     for item in key["items"]:
