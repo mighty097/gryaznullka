@@ -180,6 +180,8 @@ async function startStream() {
     if (!streamDone) throw new Error('Поток закрыт без события done — возможен обрыв генерации');
     log(`HTTP stream закрыт через ${(performance.now() - started).toFixed(1)} ms`);
   } catch (error) {
+    controller?.abort();
+    if (streamReader) streamReader.cancel().catch(() => {});
     stopPlayback();
     if (error.name === 'AbortError') log('Запрос остановлен; очередь PCM очищена.');
     else log(`Ошибка: ${error.message}; очередь PCM очищена.`);
