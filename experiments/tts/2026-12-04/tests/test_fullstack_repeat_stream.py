@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from tools import fullstack_repeat_drill as drill
+
+STREAM_PAGE = Path(__file__).resolve().parents[1] / "ui" / "fullstack-repeat-stream.html"
 
 
 class FakeResponse:
@@ -110,3 +113,15 @@ def test_stream_synthesize_propagates_upstream_error(
 
     with pytest.raises(RuntimeError, match="synthetic failure"):
         drill.stream_synthesize("あお", ["あお"], lambda _event: None)
+
+
+def test_fullstack_browser_stream_cancels_and_stops_queued_audio() -> None:
+    page = STREAM_PAGE.read_text(encoding="utf-8")
+    assert "let streamController = null, streamReader = null" in page
+    assert "let userStopped = false" in page
+    assert "streamReader.cancel()" in page
+    assert "source.disconnect()" in page
+    assert "MAX_QUEUED_SECONDS = 30" in page
+    assert "activeSources.size === 0" in page
+    assert "Поток закрыт без события done" in page
+    assert "PCM-чанк получен после события done" in page

@@ -54,7 +54,7 @@
   <section class="panel small">
     <strong>Что измеряется</strong>
     <p>Время до первого PCM-фрагмента, время постановки первого фрагмента в очередь браузера, число чанков, длительность аудио, RTF и задержка ASR.</p>
-    <p class="muted">Проверка содержания выполняется после потокового воспроизведения: она не задерживает первый звук. Если ASR не подтверждает фразу, повтор не принимается. Аудио микрофона обрабатывается локально и не сохраняется сервером. Это тест голосового тракта, а не оценка акцента.</p>
+      <p class="muted">Проверка содержания выполняется после потокового воспроизведения: она не задерживает первый звук. Если ASR не подтверждает фразу, повтор не принимается. Аудио микрофона обрабатывается локально и не сохраняется сервером. Это тест голосового тракта, а не оценка акцента.</p>
   </section>
 
 <script>
@@ -70,8 +70,10 @@ try {
 $('speaker').addEventListener('change', () => {
   try { localStorage.setItem(speakerPreferenceKey, $('speaker').value); } catch (_) {}
 });
-let streamController = null, playbackContext = null, nextStartTime = 0;
+let streamController = null, streamReader = null, playbackContext = null, nextStartTime = 0;
 let activeSources = new Set(), promptVerified = false, recording = false;
+let userStopped = false;
+const MAX_QUEUED_SECONDS = 30;
 let micStream = null, micContext = null, micProcessor = null, micSource = null, micMute = null, micChunks = [];
 
 function status(node, value) { $(node).textContent = value; }
@@ -81,13 +83,22 @@ function updateRecordAvailability() {
 function stopPlayback() {
   for (const source of activeSources) {
     try { source.stop(); } catch (_) {}
+    try { source.disconnect(); } catch (_) {}
   }
   activeSources.clear();
   if (playbackContext) nextStartTime = playbackContext.currentTime;
+  if (!streamController) $('stopStream').disabled = true;
   updateRecordAvailability();
 }
 function schedulePcm16(event) {
+  if (event.format !== 'pcm_s16le' || typeof event.audio_b64 !== 'string' ||
+      !Number.isInteger(event.frames) || event.frames <= 0 ||
+      !Number.isInteger(event.channels) || event.channels < 1 || event.channels > 2 ||
+      !Number.isInteger(event.sample_rate) || event.sample_rate < 8000 || event.sample_rate > 96000) {
+    throw new Error('Некорректный формат или параметры PCM-чанка');
+  }
   const binary = atob(event.audio_b64);
+  if (binary.length !== event.frames * event.channels * 2) throw new Error('Размер PCM не совпадает с frames');
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   const view = new DataView(bytes.buffer);
@@ -102,7 +113,17 @@ function schedulePcm16(event) {
   source.buffer = buffer;
   source.connect(playbackContext.destination);
   activeSources.add(source);
-  source.onended = () => { activeSources.delete(source); updateRecordAvailability(); };
+  source.addEventListener('ended', () => {
+    activeSources.delete(source);
+    try { source.disconnect(); } catch (_) {}
+    if (!streamController && activeSources.size === 0) $('stopStream').disabled = true;
+    updateRecordAvailability();
+  }, {once:true});
+  const queuedSeconds = Math.max(0, nextStartTime - playbackContext.currentTime);
+  if (queuedSeconds + buffer.duration > MAX_QUEUED_SECONDS) {
+    activeSources.delete(source); source.disconnect();
+    throw new Error(`Очередь аудио превысила ${MAX_QUEUED_SECONDS} секунд`);
+  }
   const when = Math.max(playbackContext.currentTime + 0.025, nextStartTime);
   source.start(when);
   nextStartTime = when + buffer.duration;
@@ -111,22 +132,25 @@ function schedulePcm16(event) {
 
 async function speak() {
   if (streamController) streamController.abort();
+  if (streamReader) streamReader.cancel().catch(() => {});
   stopPlayback();
   promptVerified = false;
+  userStopped = false;
   $('record').disabled = true;
   $('speak').disabled = true;
   $('stopStream').disabled = false;
   $('result').textContent = 'Ожидает твоего повтора.';
   status('ttsStatus', 'Запрос отправлен. Жду первый аудиофрагмент…');
   streamController = new AbortController();
-  playbackContext = playbackContext || new AudioContext();
-  await playbackContext.resume();
-  nextStartTime = playbackContext.currentTime + 0.05;
   const started = performance.now();
   let firstChunkMs = null, firstScheduledMs = null, chunks = 0;
+  let streamDone = false;
   let pending = '';
   const decoder = new TextDecoder();
   try {
+    playbackContext = playbackContext || new AudioContext();
+    await playbackContext.resume();
+    nextStartTime = playbackContext.currentTime + 0.05;
     const speaker = $('speaker').value;
     const response = await fetch('/api/prompt/hello/stream', {
       method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({speaker}),
@@ -136,7 +160,43 @@ async function speak() {
       const detail = await response.json().catch(() => ({}));
       throw new Error(detail.error || `HTTP ${response.status}`);
     }
+    if (!response.headers.get('Content-Type')?.toLowerCase().includes('application/x-ndjson')) {
+      throw new Error('Сервер вернул неожиданный Content-Type для PCM-потока');
+    }
     const reader = response.body.getReader();
+    streamReader = reader;
+    const processEvent = event => {
+      if (!event || typeof event !== 'object' || typeof event.type !== 'string') throw new Error('Некорректное событие PCM-потока');
+      if (event.type === 'chunk') {
+        if (streamDone) throw new Error('PCM-чанк получен после события done');
+        if (firstChunkMs === null) {
+          firstChunkMs = performance.now() - started;
+          status('ttsStatus', `Первый PCM-фрагмент через ${firstChunkMs.toFixed(0)} мс. Воспроизведение началось…`);
+        }
+        schedulePcm16(event);
+        chunks++;
+        if (firstScheduledMs === null) firstScheduledMs = performance.now() - started;
+      } else if (event.type === 'done') {
+        if (streamDone || !event.meta || typeof event.meta !== 'object' || !event.verification || typeof event.verification !== 'object') {
+          throw new Error('Некорректное или повторное событие done');
+        }
+        streamDone = true;
+        const meta = event.meta, verification = event.verification;
+        promptVerified = verification.passed === true;
+        const details = `Чанков: ${chunks}; первый чанк: ${firstChunkMs?.toFixed(0) ?? '—'} мс; очередь браузера: ${firstScheduledMs?.toFixed(0) ?? '—'} мс; генерация: ${meta.generation_seconds ?? '—'} с; аудио: ${meta.audio_seconds ?? '—'} с; RTF: ${meta.rtf ?? '—'}.`;
+        if (promptVerified) {
+          status('ttsStatus', `Голос ${speaker}; текст подтверждён ASR (${verification.asr_seconds} с). ${details} Дождись окончания воспроизведения и повтори.`);
+        } else {
+          status('ttsStatus', `Внимание: ASR не подтвердил заданную фразу («${verification.asr_transcript || 'пусто'}»). Повтор заблокирован. ${details}`);
+        }
+        $('result').textContent = promptVerified ? 'Модель произнесла ожидаемый текст. Теперь повтори его в микрофон.' : `Синтезатор мог произнести не то, что требовалось. Ожидалось: こんにちは. ASR распознал: ${verification.asr_transcript || '—'}. Повтор не принимается.`;
+        updateRecordAvailability();
+      } else if (event.type === 'error') {
+        throw new Error(event.error || 'Ошибка потокового синтеза');
+      } else {
+        throw new Error(`Неизвестный тип события PCM-потока: ${event.type}`);
+      }
+    };
     while (true) {
       const {value, done} = await reader.read();
       if (done) break;
@@ -146,51 +206,39 @@ async function speak() {
         const line = pending.slice(0, newline).trim();
         pending = pending.slice(newline + 1);
         if (!line) continue;
-        const event = JSON.parse(line);
-        if (event.type === 'chunk') {
-          if (firstChunkMs === null) {
-            firstChunkMs = performance.now() - started;
-            status('ttsStatus', `Первый PCM-фрагмент через ${firstChunkMs.toFixed(0)} мс. Воспроизведение началось…`);
-          }
-          schedulePcm16(event);
-          chunks++;
-          if (firstScheduledMs === null) firstScheduledMs = performance.now() - started;
-        } else if (event.type === 'done') {
-          const meta = event.meta || {}, verification = event.verification || {};
-          promptVerified = verification.passed === true;
-          const details = `Чанков: ${chunks}; первый чанк: ${firstChunkMs?.toFixed(0) ?? '—'} мс; очередь браузера: ${firstScheduledMs?.toFixed(0) ?? '—'} мс; генерация: ${meta.generation_seconds ?? '—'} с; аудио: ${meta.audio_seconds ?? '—'} с; RTF: ${meta.rtf ?? '—'}.`;
-          if (promptVerified) {
-            status('ttsStatus', `Голос ${speaker}; текст подтверждён ASR (${verification.asr_seconds} с). ${details} Дождись окончания воспроизведения и повтори.`);
-          } else {
-            status('ttsStatus', `Внимание: ASR не подтвердил заданную фразу («${verification.asr_transcript || 'пусто'}»). Повтор заблокирован. ${details}`);
-          }
-            $('result').textContent = promptVerified ? 'Модель произнесла ожидаемый текст. Теперь повтори его в микрофон.' : `Синтезатор мог произнести не то, что требовалось. Ожидалось: こんにちは. ASR распознал: ${verification.asr_transcript || '—'}. Повтор не принимается.`;
-          updateRecordAvailability();
-        } else if (event.type === 'error') {
-          throw new Error(event.error || 'Ошибка потокового синтеза');
-        }
+        processEvent(JSON.parse(line));
       }
     }
-    if (pending.trim()) throw new Error('Поток завершился с неполным событием');
-    if (!promptVerified) status('ttsStatus', $('ttsStatus').textContent + ' Проверка не пройдена.');
+    if (userStopped) return;
+    if (pending.trim()) processEvent(JSON.parse(pending.trim()));
+    if (!streamDone) throw new Error('Поток закрыт без события done — возможен обрыв генерации');
   } catch (error) {
+    streamController?.abort();
+    if (streamReader) streamReader.cancel().catch(() => {});
     stopPlayback();
     promptVerified = false;
     updateRecordAvailability();
-    if (error.name === 'AbortError') status('ttsStatus', 'Поток остановлен.');
+    if (error.name === 'AbortError' || userStopped) {
+      if (!userStopped) status('ttsStatus', 'Поток остановлен; очередь PCM очищена.');
+    }
     else status('ttsStatus', `Ошибка: ${error.message}`);
   } finally {
+    streamReader = null;
     streamController = null;
+    userStopped = false;
     $('speak').disabled = false;
-    $('stopStream').disabled = true;
+    $('stopStream').disabled = activeSources.size === 0;
   }
 }
 
 function stopStream() {
+  userStopped = true;
   if (streamController) streamController.abort();
+  if (streamReader) streamReader.cancel().catch(() => {});
   stopPlayback();
   promptVerified = false;
   updateRecordAvailability();
+  status('ttsStatus', 'Поток остановлен; очередь PCM очищена.');
 }
 
 function wav(samples) {

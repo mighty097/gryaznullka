@@ -20,7 +20,7 @@
   <label>Японский текст<input id="text" value="かおです。" maxlength="5000"></label>
   <div class="grid">
     <label>Голос<select id="speaker">
-      <option>ono_anna</option><option>serena</option><option>vivian</option><option>sohee</option>
+      <option selected>serena</option><option>ono_anna</option><option>vivian</option><option>sohee</option>
       <option>aiden</option><option>ryan</option><option>uncle_fu</option><option>eric</option><option>dylan</option>
     </select></label>
     <label>Максимум токенов<input id="maxTokens" type="number" min="32" max="8192" value="128"></label>
@@ -29,7 +29,7 @@
     <label>Температура<input id="temperature" type="number" min="0.05" max="2" step="0.05" value="0.7"></label>
     <label>Интервал чанков, сек<input id="interval" type="number" min="0.25" max="5" step="0.25" value="0.5"></label>
   </div>
-  <label>Instruct<input id="instruct" value="Short, clear Japanese pronunciation. Do not add or repeat words."></label>
+  <p class="note">Активная модель 0.6B не поддерживает style/instruct-подсказки; этот интерфейс не отправляет фиктивный параметр управления голосом. По умолчанию выбран Serena.</p>
   <button id="start">Начать поток</button><button id="stop" disabled>Остановить запрос</button>
   <pre id="status">Готово.</pre>
 <script>
@@ -40,6 +40,7 @@ let audioContext = null;
 let nextStartTime = 0;
 let activeSources = new Set();
 let streamDone = false;
+let userStopped = false;
 const MAX_QUEUED_SECONDS = 30;
 
 function log(message) { $('status').textContent += `\n${message}`; }
@@ -51,6 +52,7 @@ function stopPlayback() {
   }
   activeSources.clear();
   if (audioContext) nextStartTime = audioContext.currentTime;
+  if (!controller) $('stop').disabled = true;
 }
 
 function stopStream(reason = 'Запрос остановлен.') {
@@ -61,6 +63,9 @@ function stopStream(reason = 'Запрос остановлен.') {
 }
 
 function schedulePcm16(event) {
+  if (event.format !== 'pcm_s16le' || typeof event.audio_b64 !== 'string') {
+    throw new Error('Неподдерживаемый формат аудио-чанка');
+  }
   if (!Number.isInteger(event.frames) || event.frames <= 0 ||
       !Number.isInteger(event.channels) || event.channels < 1 || event.channels > 2 ||
       !Number.isInteger(event.sample_rate) || event.sample_rate < 8000 || event.sample_rate > 96000) {
@@ -90,6 +95,7 @@ function schedulePcm16(event) {
   source.addEventListener('ended', () => {
     activeSources.delete(source);
     try { source.disconnect(); } catch (_) { /* already disconnected */ }
+    if (!controller && activeSources.size === 0) $('stop').disabled = true;
   }, {once: true});
   const queuedSeconds = Math.max(0, nextStartTime - audioContext.currentTime);
   if (queuedSeconds + buffer.duration > MAX_QUEUED_SECONDS) {
@@ -107,9 +113,7 @@ async function startStream() {
   if (!$('text').value.trim() || controller) return;
   stopPlayback();
   controller = new AbortController();
-  audioContext = audioContext || new AudioContext();
-  await audioContext.resume();
-  nextStartTime = audioContext.currentTime + 0.04;
+  userStopped = false;
   $('start').disabled = true;
   $('stop').disabled = false;
   $('status').textContent = 'Запрос отправлен…';
@@ -121,6 +125,9 @@ async function startStream() {
   streamDone = false;
   const decoder = new TextDecoder();
   try {
+    audioContext = audioContext || new AudioContext();
+    await audioContext.resume();
+    nextStartTime = audioContext.currentTime + 0.04;
     const response = await fetch('/synthesize-stream', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
@@ -133,14 +140,44 @@ async function startStream() {
           streaming_interval: Number($('interval').value),
           temperature: Number($('temperature').value),
           max_tokens: Number($('maxTokens').value),
-          top_k: 50, top_p: 0.9, repetition_penalty: 1.1,
-          instruct: $('instruct').value.trim()
+          top_k: 50, top_p: 0.9, repetition_penalty: 1.1
         }
       })
     });
     if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+    if (!response.headers.get('Content-Type')?.toLowerCase().includes('application/x-ndjson')) {
+      throw new Error('Сервер вернул неожиданный Content-Type для PCM-потока');
+    }
     const reader = response.body.getReader();
     streamReader = reader;
+    const processEvent = event => {
+      if (!event || typeof event !== 'object' || typeof event.type !== 'string') {
+        throw new Error('Некорректное событие PCM-потока');
+      }
+      if (event.type === 'chunk') {
+        if (streamDone) throw new Error('PCM-чанк получен после события done');
+        if (firstChunkMs === null) {
+          firstChunkMs = performance.now() - started;
+          log(`Первый PCM-чанк получен: ${firstChunkMs.toFixed(1)} ms`);
+        }
+        const when = schedulePcm16(event);
+        if (firstScheduledMs === null) {
+          firstScheduledMs = performance.now() - started;
+          log(`Первый звук поставлен в очередь: ${firstScheduledMs.toFixed(1)} ms`);
+        }
+        chunkCount++;
+      } else if (event.type === 'done') {
+        if (streamDone || !event.meta || typeof event.meta !== 'object') {
+          throw new Error('Некорректное или повторное событие done');
+        }
+        streamDone = true;
+        log(`Генерация завершена; чанков: ${chunkCount}; worker first chunk: ${event.meta.first_chunk_seconds}s; audio: ${event.meta.audio_seconds}s`);
+      } else if (event.type === 'error') {
+        throw new Error(event.error || 'TTS stream error');
+      } else {
+        throw new Error(`Неизвестный тип события PCM-потока: ${event.type}`);
+      }
+    };
     while (true) {
       const {value, done} = await reader.read();
       if (done) break;
@@ -150,32 +187,13 @@ async function startStream() {
         const line = pending.slice(0, newline).trim();
         pending = pending.slice(newline + 1);
         if (!line) continue;
-        const event = JSON.parse(line);
-        if (event.type === 'chunk') {
-          if (firstChunkMs === null) {
-            firstChunkMs = performance.now() - started;
-            log(`Первый PCM-чанк получен: ${firstChunkMs.toFixed(1)} ms`);
-          }
-          const when = schedulePcm16(event);
-          if (firstScheduledMs === null) {
-            firstScheduledMs = performance.now() - started;
-            log(`Первый звук поставлен в очередь: ${firstScheduledMs.toFixed(1)} ms`);
-          }
-          chunkCount++;
-        } else if (event.type === 'done') {
-          streamDone = true;
-          log(`Генерация завершена; чанков: ${chunkCount}; worker first chunk: ${event.meta.first_chunk_seconds}s; audio: ${event.meta.audio_seconds}s`);
-        } else if (event.type === 'error') {
-          throw new Error(event.error || 'TTS stream error');
-        }
+        processEvent(JSON.parse(line));
       }
     }
+    if (userStopped) return;
     pending += decoder.decode();
     if (pending.trim()) {
-      const event = JSON.parse(pending.trim());
-      if (event.type === 'done') streamDone = true;
-      else if (event.type === 'error') throw new Error(event.error || 'TTS stream error');
-      else throw new Error('Поток завершился с неполным последним событием');
+      processEvent(JSON.parse(pending.trim()));
     }
     if (!streamDone) throw new Error('Поток закрыт без события done — возможен обрыв генерации');
     log(`HTTP stream закрыт через ${(performance.now() - started).toFixed(1)} ms`);
@@ -183,18 +201,24 @@ async function startStream() {
     controller?.abort();
     if (streamReader) streamReader.cancel().catch(() => {});
     stopPlayback();
-    if (error.name === 'AbortError') log('Запрос остановлен; очередь PCM очищена.');
+    if (error.name === 'AbortError' || userStopped) {
+      if (!userStopped) log('Запрос остановлен; очередь PCM очищена.');
+    }
     else log(`Ошибка: ${error.message}; очередь PCM очищена.`);
   } finally {
     streamReader = null;
     controller = null;
+    userStopped = false;
     $('start').disabled = false;
-    $('stop').disabled = true;
+    $('stop').disabled = activeSources.size === 0;
   }
 }
 
 $('start').addEventListener('click', startStream);
-$('stop').addEventListener('click', () => stopStream());
+$('stop').addEventListener('click', () => {
+  userStopped = true;
+  stopStream();
+});
 </script>
 </body>
 </html>
