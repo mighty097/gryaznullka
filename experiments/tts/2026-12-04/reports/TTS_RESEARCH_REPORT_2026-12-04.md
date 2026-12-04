@@ -18,7 +18,7 @@ AivisSpeech Engine 1.3.1 and AIVMX `morioki` archives are present, but installat
 
 ## Japanese station benchmark: Qwen vs Irodori
 
-Both models generated the same four phrases:
+Both models generated the same four phrases. The original package mistakenly placed Irodori copies in `audio/qwen-ja`; the original Qwen outputs were recovered from the local experiment result directory and are now stored in `audio/qwen-ja/`. The mislabeled copies are preserved under `audio/qwen-ja-mislabeled-irodori-copies/` and must not be used as Qwen samples. The Qwen JSON now points to the corrected WAVs and records their SHA256 values.
 
 1. 次は、池袋です。
 2. ドアが閉まります。ご注意ください。
@@ -33,6 +33,8 @@ Both models generated the same four phrases:
 | Mean RTF | 0.723 | 1.170 |
 
 For this test set Qwen completed faster than real time on average; Irodori v3 was slower than real time at its 40-step configuration. These are performance results, not a naturalness ranking. The two models use different sample rates (24 kHz vs 48 kHz) and different speaker conditioning.
+
+The four corrected Qwen WAVs have 24 kHz sample rate and byte sizes matching the Qwen benchmark JSON (88,364; 192,044; 99,884; 157,484). The Irodori WAVs remain 48 kHz. The performance figures below remain sourced from the original run logs; listening comparisons should use the corrected Qwen files, not the archived duplicates.
 
 ## Qwen3-TTS Russian and English
 

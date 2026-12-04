@@ -1,5 +1,5 @@
 {
-  "count": 40,
+  "count": 44,
   "files": [
     {
       "path": "audio/irodori-ja/01_01_ikebukuro.wav",
@@ -52,24 +52,48 @@
       "sha256": "f77a552e8637aea558abc16b891b62333b5bc2c114039b10d7f53b82bb409dae"
     },
     {
-      "path": "audio/qwen-ja/01_01_ikebukuro.wav",
+      "path": "audio/qwen-ja-mislabeled-irodori-copies/01_01_ikebukuro.wav",
       "bytes": 268844,
-      "sha256": "44ac56f2ca358966aefc235536ebdd1335588aab648460c05522eaad86e0ff93"
+      "sha256": "44ac56f2ca358966aefc235536ebdd1335588aab648460c05522eaad86e0ff93",
+      "note": "Archived packaging error: byte-identical to corresponding Irodori WAV; not Qwen audio."
+    },
+    {
+      "path": "audio/qwen-ja-mislabeled-irodori-copies/02_02_doors_closing.wav",
+      "bytes": 345644,
+      "sha256": "18b041ae27e65322e9925a231bab246d973b07adef7202a93d9a0fb429ea843d",
+      "note": "Archived packaging error: byte-identical to corresponding Irodori WAV; not Qwen audio."
+    },
+    {
+      "path": "audio/qwen-ja-mislabeled-irodori-copies/03_03_transfer_shinjuku.wav",
+      "bytes": 341804,
+      "sha256": "51248b369a4b48ab7fee60db86716b63bbd73120c97277ad2f58049a4f39a6e4",
+      "note": "Archived packaging error: byte-identical to corresponding Irodori WAV; not Qwen audio."
+    },
+    {
+      "path": "audio/qwen-ja-mislabeled-irodori-copies/04_04_train_arriving.wav",
+      "bytes": 410924,
+      "sha256": "1524053cbd62a1a05e3f3c06eec0779b3b7a94fe9093155864d6e6ad4ccb70fd",
+      "note": "Archived packaging error: byte-identical to corresponding Irodori WAV; not Qwen audio."
+    },
+    {
+      "path": "audio/qwen-ja/01_01_ikebukuro.wav",
+      "bytes": 88364,
+      "sha256": "46e5d4d56bf0f547f84241f1c6d885e31fcc77ab804945c45e624ef604ca125f"
     },
     {
       "path": "audio/qwen-ja/02_02_doors_closing.wav",
-      "bytes": 345644,
-      "sha256": "18b041ae27e65322e9925a231bab246d973b07adef7202a93d9a0fb429ea843d"
+      "bytes": 192044,
+      "sha256": "819baa2cf6e56d3406cee8dfa52b88d3551ba75f9834f50658a28c206854a185"
     },
     {
       "path": "audio/qwen-ja/03_03_transfer_shinjuku.wav",
-      "bytes": 341804,
-      "sha256": "51248b369a4b48ab7fee60db86716b63bbd73120c97277ad2f58049a4f39a6e4"
+      "bytes": 99884,
+      "sha256": "098e7510da26d08a6da986852f9038276b7f5120ef0131c31af355a2c66fc805"
     },
     {
       "path": "audio/qwen-ja/04_04_train_arriving.wav",
-      "bytes": 410924,
-      "sha256": "1524053cbd62a1a05e3f3c06eec0779b3b7a94fe9093155864d6e6ad4ccb70fd"
+      "bytes": 157484,
+      "sha256": "0216555199608a4d4ae3861c865f56d541f02c7865e6a6601150798be11c2884"
     },
     {
       "path": "audio/qwen-ru-en/01_greeting.wav",

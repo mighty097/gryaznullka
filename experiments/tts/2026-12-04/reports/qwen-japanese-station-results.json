@@ -25,8 +25,9 @@
       "sample_rate": 24000,
       "channels": 1,
       "mlx_peak_memory_gb": 4.215,
-      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-qwen/01_01_ikebukuro.wav",
-      "wav_bytes": 88364
+      "wav": "audio/qwen-ja/01_01_ikebukuro.wav",
+      "wav_bytes": 88364,
+      "sha256": "46e5d4d56bf0f547f84241f1c6d885e31fcc77ab804945c45e624ef604ca125f"
     },
     {
       "index": 2,
@@ -44,8 +45,9 @@
       "sample_rate": 24000,
       "channels": 1,
       "mlx_peak_memory_gb": 5.451,
-      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-qwen/02_02_doors_closing.wav",
-      "wav_bytes": 192044
+      "wav": "audio/qwen-ja/02_02_doors_closing.wav",
+      "wav_bytes": 192044,
+      "sha256": "819baa2cf6e56d3406cee8dfa52b88d3551ba75f9834f50658a28c206854a185"
     },
     {
       "index": 3,
@@ -63,8 +65,9 @@
       "sample_rate": 24000,
       "channels": 1,
       "mlx_peak_memory_gb": 5.451,
-      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-qwen/03_03_transfer_shinjuku.wav",
-      "wav_bytes": 99884
+      "wav": "audio/qwen-ja/03_03_transfer_shinjuku.wav",
+      "wav_bytes": 99884,
+      "sha256": "098e7510da26d08a6da986852f9038276b7f5120ef0131c31af355a2c66fc805"
     },
     {
       "index": 4,
@@ -82,8 +85,9 @@
       "sample_rate": 24000,
       "channels": 1,
       "mlx_peak_memory_gb": 5.451,
-      "wav": "/tmp/japanese-sensei-audio-lab/results/station-expanded-qwen/04_04_train_arriving.wav",
-      "wav_bytes": 157484
+      "wav": "audio/qwen-ja/04_04_train_arriving.wav",
+      "wav_bytes": 157484,
+      "sha256": "0216555199608a4d4ae3861c865f56d541f02c7865e6a6601150798be11c2884"
     }
   ],
   "avg_wall_seconds": 1.9572,
