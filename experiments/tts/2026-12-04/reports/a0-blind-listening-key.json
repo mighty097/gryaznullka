@@ -1,0 +1,546 @@
+{
+  "seed": 20261204,
+  "method": "deterministic per-item shuffle; engine labels hidden in the HTML UI",
+  "items": [
+    {
+      "item": 1,
+      "source": "kana-a.yaml",
+      "text": "あ",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/01_kana-a.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/01_kana-a.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/01_kana-a.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/01_kana-a.wav"
+        }
+      ]
+    },
+    {
+      "item": 2,
+      "source": "kana-e.yaml",
+      "text": "え",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/02_kana-e.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/02_kana-e.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/02_kana-e.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/02_kana-e.wav"
+        }
+      ]
+    },
+    {
+      "item": 3,
+      "source": "kana-i.yaml",
+      "text": "い",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/03_kana-i.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/03_kana-i.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/03_kana-i.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/03_kana-i.wav"
+        }
+      ]
+    },
+    {
+      "item": 4,
+      "source": "kana-ka.yaml",
+      "text": "か",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/04_kana-ka.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/04_kana-ka.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/04_kana-ka.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/04_kana-ka.wav"
+        }
+      ]
+    },
+    {
+      "item": 5,
+      "source": "kana-ke.yaml",
+      "text": "け",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/05_kana-ke.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/05_kana-ke.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/05_kana-ke.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/05_kana-ke.wav"
+        }
+      ]
+    },
+    {
+      "item": 6,
+      "source": "kana-ki.yaml",
+      "text": "き",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/06_kana-ki.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/06_kana-ki.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/06_kana-ki.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/06_kana-ki.wav"
+        }
+      ]
+    },
+    {
+      "item": 7,
+      "source": "kana-ko.yaml",
+      "text": "こ",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/07_kana-ko.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/07_kana-ko.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/07_kana-ko.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/07_kana-ko.wav"
+        }
+      ]
+    },
+    {
+      "item": 8,
+      "source": "kana-ku.yaml",
+      "text": "く",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/08_kana-ku.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/08_kana-ku.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/08_kana-ku.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/08_kana-ku.wav"
+        }
+      ]
+    },
+    {
+      "item": 9,
+      "source": "kana-o.yaml",
+      "text": "お",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/09_kana-o.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/09_kana-o.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/09_kana-o.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/09_kana-o.wav"
+        }
+      ]
+    },
+    {
+      "item": 10,
+      "source": "kana-u.yaml",
+      "text": "う",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/10_kana-u.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/10_kana-u.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/10_kana-u.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/10_kana-u.wav"
+        }
+      ]
+    },
+    {
+      "item": 11,
+      "source": "vocab-ai.yaml",
+      "text": "あい",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/11_vocab-ai.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/11_vocab-ai.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/11_vocab-ai.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/11_vocab-ai.wav"
+        }
+      ]
+    },
+    {
+      "item": 12,
+      "source": "vocab-ao.yaml",
+      "text": "あお",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/12_vocab-ao.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/12_vocab-ao.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/12_vocab-ao.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/12_vocab-ao.wav"
+        }
+      ]
+    },
+    {
+      "item": 13,
+      "source": "vocab-e.yaml",
+      "text": "え",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/13_vocab-e.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/13_vocab-e.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/13_vocab-e.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/13_vocab-e.wav"
+        }
+      ]
+    },
+    {
+      "item": 14,
+      "source": "vocab-ie.yaml",
+      "text": "いえ",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/14_vocab-ie.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/14_vocab-ie.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/14_vocab-ie.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/14_vocab-ie.wav"
+        }
+      ]
+    },
+    {
+      "item": 15,
+      "source": "vocab-ike.yaml",
+      "text": "いけ",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/15_vocab-ike.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/15_vocab-ike.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/15_vocab-ike.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/15_vocab-ike.wav"
+        }
+      ]
+    },
+    {
+      "item": 16,
+      "source": "vocab-kao.yaml",
+      "text": "かお",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/16_vocab-kao.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/16_vocab-kao.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/16_vocab-kao.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/16_vocab-kao.wav"
+        }
+      ]
+    },
+    {
+      "item": 17,
+      "source": "vocab-ki.yaml",
+      "text": "き",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/17_vocab-ki.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/17_vocab-ki.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/17_vocab-ki.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/17_vocab-ki.wav"
+        }
+      ]
+    },
+    {
+      "item": 18,
+      "source": "vocab-kiku.yaml",
+      "text": "きく",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/18_vocab-kiku.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/18_vocab-kiku.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/18_vocab-kiku.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/18_vocab-kiku.wav"
+        }
+      ]
+    },
+    {
+      "item": 19,
+      "source": "vocab-koe.yaml",
+      "text": "こえ",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/19_vocab-koe.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/19_vocab-koe.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/19_vocab-koe.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/19_vocab-koe.wav"
+        }
+      ]
+    },
+    {
+      "item": 20,
+      "source": "vocab-ue.yaml",
+      "text": "うえ",
+      "clips": [
+        {
+          "label": "A",
+          "engine": "Irodori · 40 steps",
+          "audio": "audio/a0-irodori-ja/20_vocab-ue.wav"
+        },
+        {
+          "label": "B",
+          "engine": "Irodori · 6 steps",
+          "audio": "audio/irodori-a0-steps/6/20_vocab-ue.wav"
+        },
+        {
+          "label": "C",
+          "engine": "Irodori · 10 steps",
+          "audio": "audio/irodori-a0-steps/10/20_vocab-ue.wav"
+        },
+        {
+          "label": "D",
+          "engine": "Qwen 1.7B · Ono_Anna",
+          "audio": "audio/a0-qwen-ja/20_vocab-ue.wav"
+        }
+      ]
+    }
+  ]
+}

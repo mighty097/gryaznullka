@@ -1,0 +1,3122 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-04T19:55:00.565451+00:00",
+  "finished_at": "2026-12-04T19:55:53.920169+00:00",
+  "host": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "python": "3.12.16"
+  },
+  "configuration": {
+    "ollama_model": "qwen3.5:4b",
+    "ollama_keep_alive": "10m",
+    "tts_endpoint": "http://127.0.0.1:8767",
+    "tts_speaker": "ono_anna",
+    "tts_temperature": 0.7,
+    "tts_max_tokens": 64,
+    "tts_instruct": "Short, clear Japanese pronunciation. Do not add or repeat words.",
+    "llm_num_ctx": 2048,
+    "llm_num_predict": 64,
+    "llm_system_prompt_prefix_constant": true,
+    "asr_cli": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-cli",
+    "asr_model": "/tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin",
+    "asr_url": "http://127.0.0.1:8769",
+    "asr_backend": "persistent_whisper_server",
+    "asr_model_name": "kotoba-whisper-v2.0-q5_0",
+    "scenario_count_requested": 10,
+    "audio_output_dir": "audio/voice-loop-qwen/20261204T195500Z",
+    "scenario_output_dir": "experiments/tts/2026-12-04/reports/voice-loop-scenarios/20261204T195500Z"
+  },
+  "methodology": {
+    "start_event": "audio file already complete; microphone capture and VAD excluded",
+    "first_audio_metric": "estimated end-to-first-generated-chunk; sums warm ASR, LLM first exact allowed-content prefix, gate, any Qwen model load and worker-internal first chunk",
+    "playback_metric": "not measured; current universal TTS HTTP endpoint buffers the full WAV before sending it",
+    "validator": "exact match against A0 content allowlist; this is a closed-content gate, not a general Japanese grammar validator",
+    "input_kind": "scenario metadata records synthetic TTS or user-recorded audio; synthetic audio is not a substitute for novice recordings",
+    "warmup": "unless --skip-warmup is supplied, the first scenario is run once before measurement to warm ASR, the constant LLM system prefix and Qwen TTS; warmup latency is reported separately"
+  },
+  "warmup": {
+    "performed": true,
+    "total_seconds": 5.8462,
+    "asr_seconds": 0.9772,
+    "asr_transcript": "あ",
+    "llm_first_token_seconds": 0.3419,
+    "llm_first_content_seconds": 0.3419,
+    "llm_exact_content_match": true,
+    "tts_model_load_seconds": 0.0,
+    "tts_first_chunk_internal_seconds": 2.0833,
+    "tts_response_complete_seconds": 4.5254,
+    "tts_audio_seconds": 5.12,
+    "tts_peak_memory_gb": 3.435,
+    "tts_wav_bytes_discarded": 245804,
+    "tts_max_tokens": 64
+  },
+  "summary": {
+    "completed": 10,
+    "failed": 0,
+    "median_end_to_first_generated_chunk_seconds": 2.7207,
+    "p95_end_to_first_generated_chunk_seconds": 3.2805,
+    "target_median_le_3s": true,
+    "target_p95_le_5s": true
+  },
+  "memory": {
+    "sample_count": 96,
+    "peak_tracked_rss_mb": 1132.9,
+    "swap_start_mb": 7194.81,
+    "swap_peak_mb": 7194.81,
+    "swap_end_mb": 7018.81,
+    "min_memory_free_percent": 13,
+    "samples": [
+      {
+        "elapsed_seconds": 5.483301356434822e-05,
+        "swap_used_mb": 7194.81,
+        "memory_free_percent": 38,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 21.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 380.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 567.1,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 18.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 987.7
+      },
+      {
+        "elapsed_seconds": 0.5452943330164999,
+        "swap_used_mb": 7186.81,
+        "memory_free_percent": 37,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 21.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 380.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 18.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1002.2
+      },
+      {
+        "elapsed_seconds": 1.0782385420170613,
+        "swap_used_mb": 7186.81,
+        "memory_free_percent": 31,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 21.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 399.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 18.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1024.3
+      },
+      {
+        "elapsed_seconds": 1.6421779580123257,
+        "swap_used_mb": 7130.81,
+        "memory_free_percent": 28,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 21.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 47.7,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1056.0
+      },
+      {
+        "elapsed_seconds": 2.2216364580090158,
+        "swap_used_mb": 7130.81,
+        "memory_free_percent": 25,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 383.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 567.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 49.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1010.3
+      },
+      {
+        "elapsed_seconds": 2.771330332994694,
+        "swap_used_mb": 7130.81,
+        "memory_free_percent": 28,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 380.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 51.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1008.8
+      },
+      {
+        "elapsed_seconds": 3.343361917010043,
+        "swap_used_mb": 7130.81,
+        "memory_free_percent": 27,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 372.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 33.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 983.3
+      },
+      {
+        "elapsed_seconds": 3.9379777919966727,
+        "swap_used_mb": 7130.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 370.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 45.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 992.8
+      },
+      {
+        "elapsed_seconds": 4.488293000002159,
+        "swap_used_mb": 7130.81,
+        "memory_free_percent": 25,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 44.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 995.8
+      },
+      {
+        "elapsed_seconds": 5.026399750000564,
+        "swap_used_mb": 7130.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 44.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 996.0
+      },
+      {
+        "elapsed_seconds": 5.573599916999228,
+        "swap_used_mb": 7130.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 995.2
+      },
+      {
+        "elapsed_seconds": 6.117230292002205,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 28,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1093.5
+      },
+      {
+        "elapsed_seconds": 6.6517632080067415,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 28,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1093.7
+      },
+      {
+        "elapsed_seconds": 7.192285875004018,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 35,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 398.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 585.0,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 104.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1102.5
+      },
+      {
+        "elapsed_seconds": 7.759906082996167,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 585.0,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 121.7,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1122.8
+      },
+      {
+        "elapsed_seconds": 8.308528583002044,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 19,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 575.1,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 42.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1035.2
+      },
+      {
+        "elapsed_seconds": 8.855323083000258,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 18,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 394.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 567.9,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 42.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1015.1
+      },
+      {
+        "elapsed_seconds": 9.416320207994431,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 377.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 997.2
+      },
+      {
+        "elapsed_seconds": 9.968516166991321,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 26,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 44.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 996.0
+      },
+      {
+        "elapsed_seconds": 10.513743417017395,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 372.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 44.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 994.1
+      },
+      {
+        "elapsed_seconds": 11.05891583301127,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 25,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 44.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 996.1
+      },
+      {
+        "elapsed_seconds": 11.596749457996339,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 26,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 48.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1000.8
+      },
+      {
+        "elapsed_seconds": 12.14395733299898,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 26,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 127.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1094.3
+      },
+      {
+        "elapsed_seconds": 12.685252208000747,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 27,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 398.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 127.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1124.1
+      },
+      {
+        "elapsed_seconds": 13.409749542013742,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 21,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 571.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1030.8
+      },
+      {
+        "elapsed_seconds": 13.950684792012908,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 20,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.9,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 44.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1026.8
+      },
+      {
+        "elapsed_seconds": 14.49649774999125,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 25,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 377.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.9,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 44.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1000.0
+      },
+      {
+        "elapsed_seconds": 15.036529583012452,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 25,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 379.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 45.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1001.5
+      },
+      {
+        "elapsed_seconds": 15.580169875000138,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 28,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 378.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 576.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 125.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1091.1
+      },
+      {
+        "elapsed_seconds": 16.121609124995302,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.1,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 125.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1091.1
+      },
+      {
+        "elapsed_seconds": 16.667421791993547,
+        "swap_used_mb": 7106.81,
+        "memory_free_percent": 20,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 399.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 574.9,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 34.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1023.6
+      },
+      {
+        "elapsed_seconds": 17.391623167000944,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 17,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 389.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 570.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1016.8
+      },
+      {
+        "elapsed_seconds": 17.966400458011776,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 20,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 387.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1010.4
+      },
+      {
+        "elapsed_seconds": 18.519630666996818,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 25,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 384.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1007.9
+      },
+      {
+        "elapsed_seconds": 19.0705125000095,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 377.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 997.4
+      },
+      {
+        "elapsed_seconds": 19.617359124997165,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 28,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1093.0
+      },
+      {
+        "elapsed_seconds": 20.163137750001624,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 127.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1093.4
+      },
+      {
+        "elapsed_seconds": 20.71296479200828,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 19,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 399.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 585.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1125.3
+      },
+      {
+        "elapsed_seconds": 21.348301833000733,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 17,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 571.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1031.2
+      },
+      {
+        "elapsed_seconds": 21.903407792007783,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 20,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 383.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 567.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1004.5
+      },
+      {
+        "elapsed_seconds": 22.451216082990868,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 22,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 378.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 999.2
+      },
+      {
+        "elapsed_seconds": 22.998121125012403,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 379.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 999.7
+      },
+      {
+        "elapsed_seconds": 23.547049499989953,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 31,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 378.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 127.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1083.3
+      },
+      {
+        "elapsed_seconds": 24.08926470798906,
+        "swap_used_mb": 7098.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 371.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 127.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1075.2
+      },
+      {
+        "elapsed_seconds": 24.65271754199057,
+        "swap_used_mb": 7090.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 371.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 127.0,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1074.6
+      },
+      {
+        "elapsed_seconds": 25.209735500015086,
+        "swap_used_mb": 7090.81,
+        "memory_free_percent": 31,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 371.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 127.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1074.7
+      },
+      {
+        "elapsed_seconds": 25.746038250013953,
+        "swap_used_mb": 7090.81,
+        "memory_free_percent": 31,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 127.0,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1077.5
+      },
+      {
+        "elapsed_seconds": 26.2916698330082,
+        "swap_used_mb": 7090.81,
+        "memory_free_percent": 30,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 44.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 994.8
+      },
+      {
+        "elapsed_seconds": 26.84306587500032,
+        "swap_used_mb": 7090.81,
+        "memory_free_percent": 33,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 125.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1091.7
+      },
+      {
+        "elapsed_seconds": 27.390596582990838,
+        "swap_used_mb": 7090.81,
+        "memory_free_percent": 33,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 392.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 125.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1117.7
+      },
+      {
+        "elapsed_seconds": 28.03289654199034,
+        "swap_used_mb": 7090.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 122.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1124.2
+      },
+      {
+        "elapsed_seconds": 28.60511016700184,
+        "swap_used_mb": 7090.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 124.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1125.8
+      },
+      {
+        "elapsed_seconds": 29.153411375009455,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 570.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 47.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1035.1
+      },
+      {
+        "elapsed_seconds": 29.7100719170121,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 27,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 569.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 47.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1034.6
+      },
+      {
+        "elapsed_seconds": 30.258650792005938,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 33,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1128.1
+      },
+      {
+        "elapsed_seconds": 30.794963291991735,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 30,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 405.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 585.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1132.9
+      },
+      {
+        "elapsed_seconds": 31.342734750011005,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 19,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 405.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1131.1
+      },
+      {
+        "elapsed_seconds": 31.89703875000123,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 17,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 399.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 570.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 42.7,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1026.2
+      },
+      {
+        "elapsed_seconds": 32.460394624999026,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 28,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 373.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 124.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1090.4
+      },
+      {
+        "elapsed_seconds": 33.012528958002804,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 29,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 397.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 124.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1122.0
+      },
+      {
+        "elapsed_seconds": 33.6527331249963,
+        "swap_used_mb": 7042.81,
+        "memory_free_percent": 32,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 572.9,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 45.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1034.7
+      },
+      {
+        "elapsed_seconds": 34.22498220799025,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 571.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 47.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1033.6
+      },
+      {
+        "elapsed_seconds": 34.79025058299885,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 22,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 372.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 42.4,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 990.8
+      },
+      {
+        "elapsed_seconds": 35.36450720799621,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 29,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 125.0,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1090.9
+      },
+      {
+        "elapsed_seconds": 35.906492458016146,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 31,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 125.0,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1090.9
+      },
+      {
+        "elapsed_seconds": 36.44217791699339,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 27,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 400.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 120.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1120.7
+      },
+      {
+        "elapsed_seconds": 36.99726187498891,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 22,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 123.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1125.3
+      },
+      {
+        "elapsed_seconds": 37.53856683301274,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 124.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1126.3
+      },
+      {
+        "elapsed_seconds": 38.08382337499643,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 400.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 574.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 56.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1046.3
+      },
+      {
+        "elapsed_seconds": 38.63680450001266,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 33,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 400.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1126.4
+      },
+      {
+        "elapsed_seconds": 39.17259383300552,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 40,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 403.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1130.1
+      },
+      {
+        "elapsed_seconds": 39.73820687501575,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 19,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 11.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 382.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 580.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1099.8
+      },
+      {
+        "elapsed_seconds": 40.289313250017585,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 19,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 380.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 578.1,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 124.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1093.8
+      },
+      {
+        "elapsed_seconds": 40.84387387501192,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 994.5
+      },
+      {
+        "elapsed_seconds": 41.398546625016024,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.5,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 995.3
+      },
+      {
+        "elapsed_seconds": 41.95483429200249,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.6,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 995.4
+      },
+      {
+        "elapsed_seconds": 42.50062941701617,
+        "swap_used_mb": 7034.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 994.5
+      },
+      {
+        "elapsed_seconds": 43.044222958007595,
+        "swap_used_mb": 7026.81,
+        "memory_free_percent": 27,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 582.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.0,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1093.4
+      },
+      {
+        "elapsed_seconds": 43.582362832996296,
+        "swap_used_mb": 7026.81,
+        "memory_free_percent": 27,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 582.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.0,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1093.4
+      },
+      {
+        "elapsed_seconds": 44.12688141700346,
+        "swap_used_mb": 7026.81,
+        "memory_free_percent": 22,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 403.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 585.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1129.6
+      },
+      {
+        "elapsed_seconds": 44.68806341700838,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 18,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 587.7,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 115.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1120.4
+      },
+      {
+        "elapsed_seconds": 45.242050917004235,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 376.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 572.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 41.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1001.1
+      },
+      {
+        "elapsed_seconds": 45.82343183300691,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 13,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 402.4,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 573.9,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 27.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1018.2
+      },
+      {
+        "elapsed_seconds": 46.47173399999156,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 17,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 12.7,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 381.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.8,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 42.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1003.3
+      },
+      {
+        "elapsed_seconds": 47.02785449998919,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 22,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 9.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 378.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 42.3,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 996.8
+      },
+      {
+        "elapsed_seconds": 47.57488183301757,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 9.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 375.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 994.7
+      },
+      {
+        "elapsed_seconds": 48.121608250017744,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 9.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 370.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.3,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.0,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1087.8
+      },
+      {
+        "elapsed_seconds": 48.66789658300695,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 19.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 391.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 125.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1121.1
+      },
+      {
+        "elapsed_seconds": 49.368596832995536,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 17,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 387.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 568.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 42.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1012.4
+      },
+      {
+        "elapsed_seconds": 49.913043625012506,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 19,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 387.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 567.2,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.7,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1011.5
+      },
+      {
+        "elapsed_seconds": 50.46393274998991,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 19,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 13.5,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 386.3,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1010.1
+      },
+      {
+        "elapsed_seconds": 51.011139208014356,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 377.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 566.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 43.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 998.3
+      },
+      {
+        "elapsed_seconds": 51.5657167500176,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 27,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 377.6,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 576.4,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 115.1,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1079.1
+      },
+      {
+        "elapsed_seconds": 52.114012208010536,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 24,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 10.0,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 374.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 581.5,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 126.9,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1093.3
+      },
+      {
+        "elapsed_seconds": 52.650972583011026,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 23,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 14.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 397.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 584.6,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 125.2,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1122.5
+      },
+      {
+        "elapsed_seconds": 53.3174587500107,
+        "swap_used_mb": 7018.81,
+        "memory_free_percent": 22,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 15.2,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 401.1,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          },
+          {
+            "pid": 87749,
+            "rss_mb": 572.1,
+            "command": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server --host 127.0.0.1 --port 8769 --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin --language ja --threads 4 --max-context 0"
+          },
+          {
+            "pid": 87863,
+            "rss_mb": 83.8,
+            "command": "/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python /Users/mighty093/Downloads/SBV2JE-Voice-Lab/workers/qwen_worker.py"
+          }
+        ],
+        "tracked_rss_mb": 1072.2
+      }
+    ]
+  },
+  "errors": [],
+  "scenarios": [
+    {
+      "id": "a0_01_kana-a",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/01_kana-a.wav",
+      "reference_text": "あ",
+      "transcript": "あ",
+      "asr_seconds": 0.9021,
+      "llm_first_content_seconds": 0.6909,
+      "llm_first_sentence_seconds": 0.6909,
+      "llm_first_token_seconds": 0.6909,
+      "llm_stream_elapsed_seconds": 0.6909,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "あ",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 11,
+      "tts_first_chunk_internal_seconds": 1.7247,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 4.1762,
+      "tts_audio_seconds": 5.12,
+      "tts_rtf": 0.8139,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 245804,
+      "tts_wav_sha256": "6d7e672ee329703b68986becbb1149194637e86e21a02d23b1eaeda93c9ef1fc",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_01_kana-a.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 3.3177,
+      "end_to_first_http_audio_response_seconds": 5.7693,
+      "scenario_wall_seconds": 5.7726
+    },
+    {
+      "id": "a0_04_kana-ka",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/04_kana-ka.wav",
+      "reference_text": "か",
+      "transcript": "か",
+      "asr_seconds": 1.0429,
+      "llm_first_content_seconds": 0.4691,
+      "llm_first_sentence_seconds": 0.4691,
+      "llm_first_token_seconds": 0.469,
+      "llm_stream_elapsed_seconds": 0.4691,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "か",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 11,
+      "tts_first_chunk_internal_seconds": 1.1935,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 6.3801,
+      "tts_audio_seconds": 5.12,
+      "tts_rtf": 0.7625,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 245804,
+      "tts_wav_sha256": "a99ffc03c6c34386fc7244be337068528bbba439d22ab0f631ca91a75d8a84b1",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_04_kana-ka.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 2.7055,
+      "end_to_first_http_audio_response_seconds": 7.8921,
+      "scenario_wall_seconds": 7.8953
+    },
+    {
+      "id": "a0_06_kana-ki",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/06_kana-ki.wav",
+      "reference_text": "き",
+      "transcript": "き",
+      "asr_seconds": 1.0505,
+      "llm_first_content_seconds": 0.6961,
+      "llm_first_sentence_seconds": 0.6961,
+      "llm_first_token_seconds": 0.6961,
+      "llm_stream_elapsed_seconds": 0.6961,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "き",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 11,
+      "tts_first_chunk_internal_seconds": 0.6168,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 5.2178,
+      "tts_audio_seconds": 5.12,
+      "tts_rtf": 0.5837,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 245804,
+      "tts_wav_sha256": "3c171db57df79daff6214b38f84ecb70641991be9876aa3d095e00f66da895b6",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_06_kana-ki.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 2.3634,
+      "end_to_first_http_audio_response_seconds": 6.9644,
+      "scenario_wall_seconds": 6.9666
+    },
+    {
+      "id": "a0_10_kana-u",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/10_kana-u.wav",
+      "reference_text": "う",
+      "transcript": "うっ",
+      "asr_seconds": 0.9055,
+      "llm_first_content_seconds": 0.6014,
+      "llm_first_sentence_seconds": 0.6014,
+      "llm_first_token_seconds": 0.6013,
+      "llm_stream_elapsed_seconds": 0.6014,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "う",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 3,
+      "tts_first_chunk_internal_seconds": 1.2936,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 1.7424,
+      "tts_audio_seconds": 1.28,
+      "tts_rtf": 1.3558,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 61484,
+      "tts_wav_sha256": "1abde568f6f9243bafc29634c6342a7f358efc25aba413cad96c46f5f3a8c47d",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_10_kana-u.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 2.8005,
+      "end_to_first_http_audio_response_seconds": 3.2493,
+      "scenario_wall_seconds": 3.251
+    },
+    {
+      "id": "a0_11_vocab-ai",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/11_vocab-ai.wav",
+      "reference_text": "あい",
+      "transcript": "愛",
+      "asr_seconds": 0.9043,
+      "llm_first_content_seconds": 0.3467,
+      "llm_first_sentence_seconds": 0.3467,
+      "llm_first_token_seconds": 0.3466,
+      "llm_stream_elapsed_seconds": 0.3467,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "あい",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 3,
+      "tts_first_chunk_internal_seconds": 0.5434,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 1.1005,
+      "tts_audio_seconds": 1.44,
+      "tts_rtf": 0.7599,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 69164,
+      "tts_wav_sha256": "ff9a1f6d1260f0314167adc3c4449fac79d18624562ebc06e21ee4645c016685",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_11_vocab-ai.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 1.7944,
+      "end_to_first_http_audio_response_seconds": 2.3516,
+      "scenario_wall_seconds": 2.3536
+    },
+    {
+      "id": "a0_12_vocab-ao",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/12_vocab-ao.wav",
+      "reference_text": "あお",
+      "transcript": "あお",
+      "asr_seconds": 0.9182,
+      "llm_first_content_seconds": 0.4089,
+      "llm_first_sentence_seconds": 0.4089,
+      "llm_first_token_seconds": 0.3852,
+      "llm_stream_elapsed_seconds": 0.4089,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "あお",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 2,
+      "tts_first_chunk_internal_seconds": 1.4069,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 1.6829,
+      "tts_audio_seconds": 0.88,
+      "tts_rtf": 1.8938,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 42284,
+      "tts_wav_sha256": "38828725d84094bf33c150f2f02046b2dc2b2687fa6ac985879da0ce1aee5f03",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_12_vocab-ao.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 2.734,
+      "end_to_first_http_audio_response_seconds": 3.0099,
+      "scenario_wall_seconds": 3.0124
+    },
+    {
+      "id": "a0_14_vocab-ie",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/14_vocab-ie.wav",
+      "reference_text": "いえ",
+      "transcript": "いえ",
+      "asr_seconds": 0.9117,
+      "llm_first_content_seconds": 0.4772,
+      "llm_first_sentence_seconds": 0.4772,
+      "llm_first_token_seconds": 0.4771,
+      "llm_stream_elapsed_seconds": 0.4772,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "いえ",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 2,
+      "tts_first_chunk_internal_seconds": 1.3186,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 1.603,
+      "tts_audio_seconds": 0.96,
+      "tts_rtf": 1.6618,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 46124,
+      "tts_wav_sha256": "d4dbb3fb20d3138f34f634948343cf93f1450e75e617b31559cbf3921da6f793",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_14_vocab-ie.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 2.7075,
+      "end_to_first_http_audio_response_seconds": 2.992,
+      "scenario_wall_seconds": 2.9937
+    },
+    {
+      "id": "a0_15_vocab-ike",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/15_vocab-ike.wav",
+      "reference_text": "いけ",
+      "transcript": "行け",
+      "asr_seconds": 0.8987,
+      "llm_first_content_seconds": 0.3216,
+      "llm_first_sentence_seconds": 0.3216,
+      "llm_first_token_seconds": 0.2971,
+      "llm_stream_elapsed_seconds": 0.3216,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "いけ",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 11,
+      "tts_first_chunk_internal_seconds": 0.9818,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 3.3999,
+      "tts_audio_seconds": 5.12,
+      "tts_rtf": 0.6626,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 245804,
+      "tts_wav_sha256": "51fe89dbd1424ee62845f528e54897c6c1efd0eacfd1fce0938b8c5c7b938b24",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_15_vocab-ike.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 2.2021,
+      "end_to_first_http_audio_response_seconds": 4.6202,
+      "scenario_wall_seconds": 4.6218
+    },
+    {
+      "id": "a0_16_vocab-kao",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/16_vocab-kao.wav",
+      "reference_text": "かお",
+      "transcript": "顔",
+      "asr_seconds": 0.9119,
+      "llm_first_content_seconds": 0.2734,
+      "llm_first_sentence_seconds": 0.2734,
+      "llm_first_token_seconds": 0.2496,
+      "llm_stream_elapsed_seconds": 0.2734,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "かお",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 8,
+      "tts_first_chunk_internal_seconds": 2.0498,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 3.7105,
+      "tts_audio_seconds": 3.52,
+      "tts_rtf": 1.0508,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 169004,
+      "tts_wav_sha256": "884273c64ec16bad6f8a77ced65dd9b954a9e843c7598507a3837e7991f81ede",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_16_vocab-kao.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 3.2351,
+      "end_to_first_http_audio_response_seconds": 4.8957,
+      "scenario_wall_seconds": 4.898
+    },
+    {
+      "id": "a0_20_vocab-ue",
+      "input_kind": "synthetic_irodori_tts_not_user_recording",
+      "audio_path": "/Users/mighty093/Projects/gryaznullka/experiments/tts/2026-12-04/audio/a0-irodori-ja/20_vocab-ue.wav",
+      "reference_text": "うえ",
+      "transcript": "うえ",
+      "asr_seconds": 1.0367,
+      "llm_first_content_seconds": 0.7228,
+      "llm_first_sentence_seconds": 0.7228,
+      "llm_first_token_seconds": 0.7226,
+      "llm_stream_elapsed_seconds": 0.7228,
+      "llm_trigger_mode": "exact_allowed_prefix",
+      "llm_terminal_metrics": {},
+      "japanese_sentence": "うえ",
+      "validator": "exact_A0_content_allowlist",
+      "validation_status": "exact_content_match",
+      "validation_seconds": 0.0,
+      "sentence_retry_seconds": 0.0,
+      "tts_engine": "Qwen3-TTS",
+      "tts_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "tts_streaming_requested": true,
+      "tts_chunks": 2,
+      "tts_first_chunk_internal_seconds": 1.24,
+      "tts_model_load_seconds": 0.0,
+      "tts_response_complete_seconds": 3.9397,
+      "tts_audio_seconds": 0.88,
+      "tts_rtf": 1.9357,
+      "tts_peak_memory_gb": 3.435,
+      "tts_wav_bytes": 42284,
+      "tts_wav_sha256": "5bfcbf25b5c641d28ac345a39abc3dcacf0d461c055dbc518f19e32a5344a89d",
+      "tts_wav_path": "audio/voice-loop-qwen/20261204T195500Z/a0_20_vocab-ue.wav",
+      "tts_transport_is_buffered": true,
+      "end_to_first_generated_chunk_seconds": 2.9995,
+      "end_to_first_http_audio_response_seconds": 5.6991,
+      "scenario_wall_seconds": 5.7014
+    }
+  ]
+}

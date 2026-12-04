@@ -505,6 +505,13 @@ def main(argv: list[str] | None = None) -> int:
         default=PROJECT_ROOT / "data/dictionaries/jmdict.sqlite",
     )
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument(
+        "--max-retries",
+        type=int,
+        default=2,
+        choices=range(0, 3),
+        help="number of retries after the first model response (0 for one-shot latency tests)",
+    )
     parser.add_argument("--limit", type=int, help="ограничить число кейсов для smoke test")
     parser.add_argument(
         "--category", action="append", help="оставить только категорию; можно повторять"
@@ -557,6 +564,7 @@ def main(argv: list[str] | None = None) -> int:
         gateway = ModelGateway(
             OllamaChatClient(timeout=args.timeout, options=BENCHMARK_MODEL_OPTIONS),
             JapaneseValidator(dictionary),
+            max_retries=args.max_retries,
             capture_invalid_attempts=args.capture_invalid_attempts,
         )
         results = []
@@ -732,6 +740,7 @@ def main(argv: list[str] | None = None) -> int:
             "temperature": 0.0,
             "num_ctx": 8192,
             "num_predict": 768,
+            "max_retries": args.max_retries,
         },
         "runs": results,
     }

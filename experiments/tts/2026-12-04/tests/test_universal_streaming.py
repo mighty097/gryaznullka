@@ -1,0 +1,400 @@
+from __future__ import annotations
+
+import base64
+import importlib.util
+import io
+import json
+import sys
+import threading
+import urllib.error
+import urllib.request
+import wave
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+SERVER_PATH = Path(__file__).resolve().parents[1] / "ui" / "universal_server.py"
+ROOT = SERVER_PATH.parents[4]
+sys.path.insert(0, str(ROOT))
+SPEC = importlib.util.spec_from_file_location("tts_universal_server_test", SERVER_PATH)
+assert SPEC is not None and SPEC.loader is not None
+server = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(server)
+
+
+class FakeStdin:
+    def __init__(self) -> None:
+        self.payload = ""
+
+    def write(self, value: str) -> None:
+        self.payload += value
+
+    def flush(self) -> None:
+        return None
+
+
+class FakeStdout:
+    def __init__(self, lines: list[str]) -> None:
+        self.lines = iter(lines)
+
+    def readline(self) -> str:
+        return next(self.lines, "")
+
+
+class FakeWorker:
+    def __init__(self, lines: list[str]) -> None:
+        self.stdin = FakeStdin()
+        self.stdout = FakeStdout(lines)
+
+    @staticmethod
+    def poll() -> None:
+        return None
+
+
+class ReadyWorker(FakeWorker):
+    def __init__(self) -> None:
+        super().__init__([json.dumps({"type": "ready", "load_seconds": 0.01})])
+
+    def terminate(self) -> None:
+        return None
+
+    def wait(self, timeout: float) -> None:
+        return None
+
+    def kill(self) -> None:
+        return None
+
+
+def test_worker_stream_emits_chunks_and_returns_metadata(monkeypatch) -> None:
+    chunk = {
+        "type": "chunk",
+        "index": 0,
+        "audio_b64": "AQIDBA==",
+        "sample_rate": 24000,
+        "channels": 1,
+        "frames": 2,
+        "format": "pcm_s16le",
+    }
+    done = {
+        "type": "done",
+        "ok": True,
+        "meta": {"engine": "Qwen3-TTS", "first_chunk_seconds": 0.42},
+        "wav_path": str(server.BASE / "output/qwen/fake.wav"),
+    }
+    fake = FakeWorker([json.dumps(chunk), json.dumps(done)])
+    ready = {"load_seconds": 1.25}
+
+    def ensure_worker(engine: str):
+        assert engine == "qwen"
+        server.worker = fake
+        server.worker_engine = "qwen"
+        server.worker_ready = ready
+        return ready
+
+    monkeypatch.setattr(server, "ensure_worker", ensure_worker)
+    monkeypatch.setattr(server, "worker", None)
+    monkeypatch.setattr(server, "worker_engine", None)
+    monkeypatch.setattr(server, "worker_ready", None)
+    emitted = []
+    meta = server.worker_synthesize_stream(
+        "qwen",
+        {"engine": "qwen", "text": "あ", "settings": {"stream": False}},
+        emitted.append,
+    )
+
+    request = json.loads(fake.stdin.payload)
+    assert request["settings"]["stream"] is True
+    assert request["settings"]["stream_chunks"] is True
+    assert emitted == [chunk]
+    assert meta["engine"] == "Qwen3-TTS"
+    assert meta["model_loaded_this_request"] is True
+    assert meta["model_load_seconds"] == 1.25
+    assert meta["wav_path"] == "output/qwen/fake.wav"
+
+
+def test_worker_stream_propagates_worker_error(monkeypatch) -> None:
+    fake = FakeWorker([json.dumps({"type": "error", "error": "synthetic failure"})])
+    ready = {"load_seconds": 0.0}
+
+    def ensure_worker(engine: str):
+        server.worker = fake
+        server.worker_engine = engine
+        server.worker_ready = ready
+        return ready
+
+    monkeypatch.setattr(server, "ensure_worker", ensure_worker)
+    monkeypatch.setattr(server, "worker", None)
+    monkeypatch.setattr(server, "worker_engine", None)
+    monkeypatch.setattr(server, "worker_ready", None)
+    try:
+        server.worker_synthesize_stream("qwen", {"text": "あ"}, lambda _: None)
+    except RuntimeError as exc:
+        assert "synthetic failure" in str(exc)
+    else:
+        raise AssertionError("worker error was not propagated")
+
+
+def test_worker_stream_terminates_inference_when_client_disconnects(monkeypatch) -> None:
+    chunk = {
+        "type": "chunk",
+        "index": 0,
+        "audio_b64": "AQIDBA==",
+        "sample_rate": 24000,
+        "channels": 1,
+        "frames": 2,
+        "format": "pcm_s16le",
+    }
+    fake = FakeWorker([json.dumps(chunk)])
+    ready = {"load_seconds": 0.0}
+    stopped = []
+
+    def ensure_worker(engine: str):
+        server.worker = fake
+        server.worker_engine = engine
+        server.worker_ready = ready
+        return ready
+
+    monkeypatch.setattr(server, "ensure_worker", ensure_worker)
+    monkeypatch.setattr(server, "stop_worker", lambda: stopped.append(True))
+    monkeypatch.setattr(server, "worker", None)
+    monkeypatch.setattr(server, "worker_engine", None)
+    monkeypatch.setattr(server, "worker_ready", None)
+
+    def disconnected(_event):
+        raise BrokenPipeError
+
+    try:
+        server.worker_synthesize_stream("qwen", {"text": "あ"}, disconnected)
+    except BrokenPipeError:
+        pass
+    else:
+        raise AssertionError("client disconnect was not propagated")
+
+    assert stopped == [True]
+
+
+def test_http_endpoint_sends_chunked_ndjson(monkeypatch) -> None:
+    chunk = {
+        "type": "chunk",
+        "index": 0,
+        "audio_b64": "AQIDBA==",
+        "sample_rate": 24000,
+        "channels": 1,
+        "frames": 2,
+        "format": "pcm_s16le",
+    }
+
+    def fake_stream(engine, payload, emit_event):
+        assert engine == "qwen"
+        assert payload["text"] == "あ"
+        emit_event(chunk)
+        return {"first_chunk_seconds": 0.1, "audio_seconds": 0.2}
+
+    monkeypatch.setattr(server, "worker_synthesize_stream", fake_stream)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        body = json.dumps({"engine": "qwen", "text": "あ", "settings": {}}).encode()
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{httpd.server_port}/synthesize-stream",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            assert response.headers.get("Transfer-Encoding") == "chunked"
+            events = [json.loads(line) for line in response.read().decode().splitlines()]
+        assert events[0] == chunk
+        assert events[1] == {
+            "type": "done",
+            "meta": {"first_chunk_seconds": 0.1, "audio_seconds": 0.2},
+        }
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+def test_stream_player_route_accepts_trailing_slash_and_query() -> None:
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        for suffix in ("/stream-player", "/stream-player/", "/stream-player/?source=direct"):
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{httpd.server_port}{suffix}", timeout=5
+            ) as response:
+                page = response.read().decode()
+                assert response.status == 200
+                assert "Qwen TTS — потоковая озвучка" in page
+                assert "synthesize-stream" in page
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+def test_speaker_audition_serves_page_and_only_named_wav_files(monkeypatch, tmp_path) -> None:
+    ui = tmp_path / "ui"
+    audio = tmp_path / "audio" / "qwen06b-speaker-sweep"
+    ui.mkdir()
+    audio.mkdir(parents=True)
+    (ui / "qwen06b-speaker-audition.html").write_text("audition page", encoding="utf-8")
+    (audio / "01_greeting_serena.wav").write_bytes(b"RIFFfake")
+    monkeypatch.setattr(server, "BASE", ui)
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{httpd.server_port}"
+        with urllib.request.urlopen(base + "/speaker-audition") as response:
+            assert response.status == 200
+            assert response.read() == b"audition page"
+        with urllib.request.urlopen(
+            base + "/speaker-audition/audio/01_greeting_serena.wav"
+        ) as response:
+            assert response.headers.get("Content-Type") == "audio/wav"
+            assert response.read() == b"RIFFfake"
+        for unsafe in ("../secret.wav", "%2e%2e%2fsecret.wav", "missing.mp3"):
+            try:
+                urllib.request.urlopen(base + "/speaker-audition/audio/" + unsafe)
+            except urllib.error.HTTPError as exc:
+                assert exc.code == 404
+            else:
+                raise AssertionError(f"unsafe or missing audio path was served: {unsafe}")
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+def test_longform_audition_serves_page_and_audio_safely(monkeypatch, tmp_path) -> None:
+    ui = tmp_path / "ui"
+    audio = tmp_path / "audio" / "qwen06b-longform-serena-ryan"
+    ui.mkdir()
+    audio.mkdir(parents=True)
+    (ui / "qwen06b-longform-audition.html").write_text("longform page", encoding="utf-8")
+    (audio / "greeting_serena_r1.wav").write_bytes(b"RIFFlongform")
+    monkeypatch.setattr(server, "BASE", ui)
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{httpd.server_port}"
+        with urllib.request.urlopen(base + "/longform-audition") as response:
+            assert response.status == 200
+            assert response.read() == b"longform page"
+        with urllib.request.urlopen(
+            base + "/longform-audition/audio/greeting_serena_r1.wav"
+        ) as response:
+            assert response.headers.get("Content-Type") == "audio/wav"
+            assert response.read() == b"RIFFlongform"
+        for unsafe in ("../secret.wav", "%2e%2e%2fsecret.wav", "missing.mp3"):
+            try:
+                urllib.request.urlopen(base + "/longform-audition/audio/" + unsafe)
+            except urllib.error.HTTPError as exc:
+                assert exc.code == 404
+            else:
+                raise AssertionError(f"unsafe or missing audio path was served: {unsafe}")
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+def test_voice_loop_client_reassembles_streamed_pcm(monkeypatch) -> None:
+    from tools.measure_voice_loop import _synthesize_qwen
+
+    chunk = {
+        "type": "chunk",
+        "index": 0,
+        "audio_b64": "AQIDBA==",
+        "sample_rate": 24000,
+        "channels": 1,
+        "frames": 2,
+        "format": "pcm_s16le",
+    }
+
+    def fake_stream(engine, payload, emit_event):
+        emit_event(chunk)
+        return {"first_chunk_seconds": 0.1, "audio_seconds": round(2 / 24000, 6)}
+
+    monkeypatch.setattr(server, "worker_synthesize_stream", fake_stream)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{httpd.server_port}"
+        meta, elapsed, wav_bytes, first_chunk = _synthesize_qwen(
+            base_url=base,
+            stream_url=base,
+            text="あ",
+            speaker="ono_anna",
+            timeout=5,
+            temperature=0.7,
+            max_tokens=64,
+            instruct="short",
+        )
+        assert elapsed > 0
+        assert first_chunk is not None
+        assert meta["client_first_chunk_seconds"] > 0
+        with wave.open(io.BytesIO(wav_bytes), "rb") as wav_file:
+            assert wav_file.getframerate() == 24000
+            assert wav_file.getnchannels() == 1
+            assert wav_file.getnframes() == 2
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+def test_first_worker_start_creates_missing_logs_directory(monkeypatch, tmp_path) -> None:
+    logs = tmp_path / "first-launch" / "logs"
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    fake = ReadyWorker()
+    monkeypatch.setattr(server, "LOGS", logs)
+    monkeypatch.setattr(server, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(server.subprocess, "Popen", lambda *args, **kwargs: fake)
+    monkeypatch.setattr(server, "worker", None)
+    monkeypatch.setattr(server, "worker_engine", None)
+    monkeypatch.setattr(server, "worker_log", None)
+    monkeypatch.setattr(server, "worker_ready", None)
+
+    ready = server.ensure_worker("qwen")
+
+    assert ready["type"] == "ready"
+    assert (logs / "qwen-worker.log").is_file()
+    server.stop_worker()
+
+
+def test_first_reference_upload_creates_missing_directory(monkeypatch, tmp_path) -> None:
+    references = tmp_path / "first-launch" / "references"
+    monkeypatch.setattr(server, "REFS", references)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        payload = b"RIFF-test-reference"
+        body = json.dumps(
+            {"name": "reference.wav", "data": base64.b64encode(payload).decode("ascii")}
+        ).encode()
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{httpd.server_port}/reference",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            result = json.loads(response.read())
+        saved = references / result["reference_id"]
+        assert references.is_dir()
+        assert saved.read_bytes() == payload
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)

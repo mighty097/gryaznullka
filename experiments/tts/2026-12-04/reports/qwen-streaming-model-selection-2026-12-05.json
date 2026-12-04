@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "purpose": "Select a low-latency local Japanese TTS candidate and record the first live chunk-streaming integration results.",
+  "selected_live_streaming_candidate": {
+    "model": "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit",
+    "runtime": "MLX Audio on Apple Silicon",
+    "speaker": "ono_anna",
+    "selection_scope": "latency candidate for live dialogue; not a final voice-quality winner",
+    "reason": "Much lower warm first-chunk latency and memory use than the 1.7B checkpoint, while the 10-scenario synthetic voice-loop test completed with exact content matches."
+  },
+  "runtime_configuration": {
+    "stream_endpoint": "http://127.0.0.1:8770/synthesize-stream",
+    "fullstack_browser_endpoint": "http://127.0.0.1:8774/",
+    "streaming_interval_seconds": 0.25,
+    "audio_format": "PCM16 mono 24000 Hz",
+    "preload_engine": "qwen",
+    "model_preload_seconds_on_server_start": 3.47,
+    "style_instruction_supported": false,
+    "style_instruction_note": "The 0.6B CustomVoice checkpoint ignores the instruct argument; delivery is determined by the selected built-in speaker and model."
+  },
+  "standalone_warm_tts": {
+    "text": "こんにちは。",
+    "runs": 3,
+    "first_chunk_seconds": {
+      "median": 0.1312,
+      "min": 0.1294,
+      "max": 0.2458
+    },
+    "generation_seconds_median": 0.7313,
+    "audio_seconds_median": 1.6,
+    "rtf_median": 0.457,
+    "peak_model_memory_gb": 2.207,
+    "asr_exact_matches": "3/3",
+    "source": "Live requests through the local streaming endpoint, 2026-12-05"
+  },
+  "cold_start": {
+    "first_client_chunk_seconds": 4.0252,
+    "total_stream_and_verification_seconds": 5.5439,
+    "note": "Measured before adding startup preload; the server now preloads Qwen before accepting requests."
+  },
+  "voice_loop_10_scenarios": {
+    "source_report": "voice-loop-stream-qwen3.5-4b-qwen06b-20261205.json",
+    "input": "10 synthetic Irodori WAVs; not user microphone recordings",
+    "llm": "qwen3.5:4b via Ollama streaming API",
+    "asr": "Kotoba Whisper v2.0 Q5_0",
+    "tts": "Qwen3-TTS 0.6B CustomVoice 4-bit",
+    "completed": 10,
+    "failed": 0,
+    "exact_content_matches": 10,
+    "median_end_of_audio_file_to_first_network_pcm_chunk_seconds": 2.1511,
+    "p95_end_of_audio_file_to_first_network_pcm_chunk_seconds": 2.2289,
+    "median_asr_seconds": 0.897,
+    "median_llm_first_sentence_seconds": 0.3623,
+    "median_tts_first_network_chunk_seconds": 0.8706,
+    "median_tts_rtf": 0.6673,
+    "memory_observations": {
+      "swap_start_mb": 5277.06,
+      "swap_peak_mb": 7820.94,
+      "swap_end_mb": 7804.94,
+      "minimum_system_memory_free_percent": 14,
+      "peak_tracked_process_rss_mb": 511.8,
+      "caveat": "The benchmark began before the 4B Ollama model was loaded. Swap change and free-memory percentage are system-level observations, not TTS-only memory measurements."
+    }
+  },
+  "comparison_to_qwen_1_7b": {
+    "source_report": "voice-loop-stream-qwen3.5-4b-10-scenarios.json",
+    "same_10_scenario_harness": true,
+    "qwen_1_7b_median_end_to_first_network_chunk_seconds": 2.7167,
+    "qwen_0_6b_median_end_to_first_network_chunk_seconds": 2.1511,
+    "median_improvement_percent": 20.8,
+    "qwen_1_7b_p95_seconds": 2.8976,
+    "qwen_0_6b_p95_seconds": 2.2289,
+    "p95_improvement_percent": 23.1,
+    "caveat": "The 0.6B run used a 0.25-second stream interval and no style instruction; the older 1.7B run used different TTS settings. This is a practical configuration comparison, not a controlled isolated model benchmark."
+  },
+  "content_integrity_probes": [
+    {
+      "text": "こんにちは。",
+      "asr_transcript": "こんにちは",
+      "passed": true
+    },
+    {
+      "text": "あお",
+      "asr_transcript": "ああ",
+      "passed": false
+    },
+    {
+      "text": "青です。",
+      "asr_transcript": "せいです",
+      "passed": false
+    }
+  ],
+  "limitations": [
+    "The 0.6B model has not yet been rated by the user in a blind voice-quality test; Ono Anna is a provisional speaker choice.",
+    "Short isolated A0 words can be mispronounced or expanded; the ASR content gate is post-stream and therefore does not prevent the learner hearing an invalid prompt.",
+    "The 10-scenario loop starts from completed synthetic audio files and excludes microphone capture, VAD, barge-in, browser playback scheduling, and physical audible onset.",
+    "Warm standalone TTS first-chunk latency is not the same as end-of-user-speech-to-audible-response latency.",
+    "The 0.6B checkpoint does not support natural-language style instructions."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "purpose": "Warm streaming TTS full-stack repeat drill; synthetic prompt only, no user microphone samples",
+  "runtime": {
+    "server": "127.0.0.1:8770",
+    "fullstack": "127.0.0.1:8774",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+    "speaker": "ono_anna",
+    "language": "Japanese",
+    "streaming_interval_seconds": 0.25,
+    "instruction": "Clear, natural Japanese.",
+    "audio_format": "PCM16 mono 24000 Hz"
+  },
+  "summary": {
+    "runs": 3,
+    "all_asr_verifications_passed": true,
+    "first_chunk_median_seconds": 1.0907,
+    "first_chunk_min_seconds": 0.8681,
+    "first_chunk_max_seconds": 1.1317,
+    "median_generation_seconds": 2.1262,
+    "median_audio_seconds": 2.16,
+    "median_rtf": 0.9844
+  },
+  "runs_detail": [
+    {
+      "run": 1,
+      "client_first_chunk_seconds": 1.0907,
+      "client_total_seconds": 3.0429,
+      "chunks_received": 9,
+      "worker_first_chunk_seconds": 1.0714,
+      "generation_seconds": 2.1262,
+      "audio_seconds": 2.16,
+      "rtf": 0.9844,
+      "speed_factor": 1.0159,
+      "peak_memory_gb": 8.689,
+      "asr_verification_passed": true,
+      "asr_transcript": "こんにちは",
+      "asr_seconds": 0.897
+    },
+    {
+      "run": 2,
+      "client_first_chunk_seconds": 1.1317,
+      "client_total_seconds": 3.0817,
+      "chunks_received": 9,
+      "worker_first_chunk_seconds": 1.1286,
+      "generation_seconds": 2.1889,
+      "audio_seconds": 2.16,
+      "rtf": 1.0134,
+      "speed_factor": 0.9868,
+      "peak_memory_gb": 8.689,
+      "asr_verification_passed": true,
+      "asr_transcript": "こんにちは",
+      "asr_seconds": 0.888
+    },
+    {
+      "run": 3,
+      "client_first_chunk_seconds": 0.8681,
+      "client_total_seconds": 2.7837,
+      "chunks_received": 9,
+      "worker_first_chunk_seconds": 0.8633,
+      "generation_seconds": 1.9028,
+      "audio_seconds": 2.16,
+      "rtf": 0.8809,
+      "speed_factor": 1.1352,
+      "peak_memory_gb": 8.689,
+      "asr_verification_passed": true,
+      "asr_transcript": "こんにちは",
+      "asr_seconds": 0.876
+    }
+  ],
+  "limitations": [
+    "First-chunk timing is measured from the local HTTP request start, not from end-of-user-speech.",
+    "No browser speaker output or physical audible-onset measurement in this report.",
+    "Synthetic TTS-to-ASR verification is not a human pronunciation/ASR benchmark.",
+    "The stream is chunked after text prefill; it is not incremental text-to-speech token streaming from an LLM."
+  ]
+}

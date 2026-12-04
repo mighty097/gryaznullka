@@ -1,0 +1,276 @@
+{
+  "seed": 20261205,
+  "model": "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit",
+  "items": [
+    {
+      "item": 1,
+      "phrase_id": "greeting",
+      "text": "こんにちは。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/01_greeting_ryan.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/01_greeting_serena.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/01_greeting_uncle_fu.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/01_greeting_ono_anna.wav"
+        }
+      ]
+    },
+    {
+      "item": 2,
+      "phrase_id": "thanks",
+      "text": "ありがとうございます。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/02_thanks_uncle_fu.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/02_thanks_serena.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/02_thanks_ryan.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/02_thanks_ono_anna.wav"
+        }
+      ]
+    },
+    {
+      "item": 3,
+      "phrase_id": "self_intro",
+      "text": "私は学生です。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/03_self_intro_serena.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/03_self_intro_ono_anna.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/03_self_intro_uncle_fu.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/03_self_intro_ryan.wav"
+        }
+      ]
+    },
+    {
+      "item": 4,
+      "phrase_id": "book",
+      "text": "これは本です。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/04_book_serena.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/04_book_ryan.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/04_book_uncle_fu.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/04_book_ono_anna.wav"
+        }
+      ]
+    },
+    {
+      "item": 5,
+      "phrase_id": "blue",
+      "text": "あおです。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/05_blue_serena.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/05_blue_ryan.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/05_blue_ono_anna.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/05_blue_uncle_fu.wav"
+        }
+      ]
+    },
+    {
+      "item": 6,
+      "phrase_id": "face",
+      "text": "かおです。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/06_face_ono_anna.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/06_face_uncle_fu.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/06_face_serena.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/06_face_ryan.wav"
+        }
+      ]
+    },
+    {
+      "item": 7,
+      "phrase_id": "above",
+      "text": "つくえのうえです。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/07_above_uncle_fu.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/07_above_ono_anna.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/07_above_serena.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/07_above_ryan.wav"
+        }
+      ]
+    },
+    {
+      "item": 8,
+      "phrase_id": "station",
+      "text": "次は、池袋。池袋です。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/08_station_serena.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/08_station_ryan.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/08_station_ono_anna.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/08_station_uncle_fu.wav"
+        }
+      ]
+    },
+    {
+      "item": 9,
+      "phrase_id": "question",
+      "text": "これは何ですか。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/09_question_ono_anna.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/09_question_uncle_fu.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/09_question_ryan.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/09_question_serena.wav"
+        }
+      ]
+    },
+    {
+      "item": 10,
+      "phrase_id": "farewell",
+      "text": "また明日。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ono_anna",
+          "audio": "/speaker-audition/audio/10_farewell_ono_anna.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/speaker-audition/audio/10_farewell_ryan.wav"
+        },
+        {
+          "label": "C",
+          "speaker": "uncle_fu",
+          "audio": "/speaker-audition/audio/10_farewell_uncle_fu.wav"
+        },
+        {
+          "label": "D",
+          "speaker": "serena",
+          "audio": "/speaker-audition/audio/10_farewell_serena.wav"
+        }
+      ]
+    }
+  ]
+}

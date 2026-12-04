@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qwen TTS — live PCM stream</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#202124}
+    h1{font-size:1.5rem}label{display:block;margin:.8rem 0;font-size:.95rem}
+    input,select{display:block;width:100%;box-sizing:border-box;margin-top:.25rem;padding:.55rem;border:1px solid #bbb;border-radius:6px;font:inherit}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    button{padding:.65rem 1rem;border:0;border-radius:7px;background:#222;color:white;font:inherit;cursor:pointer;margin-right:.5rem}
+    button:disabled{opacity:.5;cursor:default}pre{white-space:pre-wrap;background:#f4f4f4;padding:1rem;border-radius:8px;min-height:8rem}
+    .note{color:#555;font-size:.92rem}
+  </style>
+</head>
+<body>
+  <h1>Qwen TTS — потоковая озвучка</h1>
+  <p class="note">Страница получает PCM16-фрагменты по мере генерации и сразу ставит их в очередь Web Audio. Серверный first-chunk и начало воспроизведения измеряются отдельно.</p>
+  <label>Японский текст<input id="text" value="かおです。" maxlength="5000"></label>
+  <div class="grid">
+    <label>Голос<select id="speaker">
+      <option>ono_anna</option><option>serena</option><option>vivian</option><option>sohee</option>
+      <option>aiden</option><option>ryan</option><option>uncle_fu</option><option>eric</option><option>dylan</option>
+    </select></label>
+    <label>Максимум токенов<input id="maxTokens" type="number" min="32" max="8192" value="128"></label>
+  </div>
+  <div class="grid">
+    <label>Температура<input id="temperature" type="number" min="0.05" max="2" step="0.05" value="0.7"></label>
+    <label>Интервал чанков, сек<input id="interval" type="number" min="0.25" max="5" step="0.25" value="0.5"></label>
+  </div>
+  <label>Instruct<input id="instruct" value="Short, clear Japanese pronunciation. Do not add or repeat words."></label>
+  <button id="start">Начать поток</button><button id="stop" disabled>Остановить запрос</button>
+  <pre id="status">Готово.</pre>
+<script>
+const $ = id => document.getElementById(id);
+let controller = null;
+let audioContext = null;
+let nextStartTime = 0;
+
+function log(message) { $('status').textContent += `\n${message}`; }
+
+function schedulePcm16(event) {
+  const binary = atob(event.audio_b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const view = new DataView(bytes.buffer);
+  const frames = event.frames;
+  const channels = event.channels || 1;
+  const buffer = audioContext.createBuffer(channels, frames, event.sample_rate);
+  for (let channel = 0; channel < channels; channel++) {
+    const output = buffer.getChannelData(channel);
+    for (let i = 0; i < frames; i++) {
+      const sample = view.getInt16((i * channels + channel) * 2, true);
+      output[i] = sample / 32768;
+    }
+  }
+  const source = audioContext.createBufferSource();
+  source.buffer = buffer;
+  source.connect(audioContext.destination);
+  const when = Math.max(audioContext.currentTime + 0.025, nextStartTime);
+  source.start(when);
+  nextStartTime = when + buffer.duration;
+  return when;
+}
+
+async function startStream() {
+  if (!$('text').value.trim()) return;
+  controller = new AbortController();
+  audioContext = audioContext || new AudioContext();
+  await audioContext.resume();
+  nextStartTime = audioContext.currentTime + 0.04;
+  $('start').disabled = true;
+  $('stop').disabled = false;
+  $('status').textContent = 'Запрос отправлен…';
+  const started = performance.now();
+  let firstChunkMs = null;
+  let firstScheduledMs = null;
+  let chunkCount = 0;
+  let pending = '';
+  const decoder = new TextDecoder();
+  try {
+    const response = await fetch('/synthesize-stream', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      signal: controller.signal,
+      body: JSON.stringify({
+        engine: 'qwen', text: $('text').value.trim(),
+        settings: {
+          language: 'Japanese', speaker: $('speaker').value,
+          stream: true, stream_chunks: true,
+          streaming_interval: Number($('interval').value),
+          temperature: Number($('temperature').value),
+          max_tokens: Number($('maxTokens').value),
+          top_k: 50, top_p: 0.9, repetition_penalty: 1.1,
+          instruct: $('instruct').value.trim()
+        }
+      })
+    });
+    if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+    const reader = response.body.getReader();
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      pending += decoder.decode(value, {stream: true});
+      let newline;
+      while ((newline = pending.indexOf('\n')) >= 0) {
+        const line = pending.slice(0, newline).trim();
+        pending = pending.slice(newline + 1);
+        if (!line) continue;
+        const event = JSON.parse(line);
+        if (event.type === 'chunk') {
+          if (firstChunkMs === null) {
+            firstChunkMs = performance.now() - started;
+            log(`Первый PCM-чанк получен: ${firstChunkMs.toFixed(1)} ms`);
+          }
+          const when = schedulePcm16(event);
+          if (firstScheduledMs === null) {
+            firstScheduledMs = performance.now() - started;
+            log(`Первый звук поставлен в очередь: ${firstScheduledMs.toFixed(1)} ms`);
+          }
+          chunkCount++;
+        } else if (event.type === 'done') {
+          log(`Генерация завершена; чанков: ${chunkCount}; worker first chunk: ${event.meta.first_chunk_seconds}s; audio: ${event.meta.audio_seconds}s`);
+        } else if (event.type === 'error') {
+          throw new Error(event.error || 'TTS stream error');
+        }
+      }
+    }
+    log(`HTTP stream закрыт через ${(performance.now() - started).toFixed(1)} ms`);
+  } catch (error) {
+    if (error.name === 'AbortError') log('Запрос остановлен. Уже поставленные в очередь аудиофрагменты могут доиграть.');
+    else log(`Ошибка: ${error.message}`);
+  } finally {
+    controller = null;
+    $('start').disabled = false;
+    $('stop').disabled = true;
+  }
+}
+
+$('start').addEventListener('click', startStream);
+$('stop').addEventListener('click', () => controller?.abort());
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+{
+  "models": {
+    "qwen3.5:9b": {
+      "benchmark": "eval/benchmark_v1_5.yaml",
+      "benchmark_version": "1.5-draft",
+      "selection": "balanced 40-case diagnostic: readings 6, conjugation 6, particles 6, acceptable_answers 6, incorrect_answers 6, honesty 5, i_plus_one 5",
+      "run_conditions": {
+        "model": "qwen3.5:9b",
+        "runs_per_case": 1,
+        "max_retries": 0,
+        "temperature": 0.0,
+        "num_ctx": 8192,
+        "num_predict": 768,
+        "think": false,
+        "dictionary_db": "/Users/mighty093/Projects/japanese-sensei/data/dictionaries/jmdict.sqlite"
+      },
+      "summary": {
+        "cases": 40,
+        "passed": 10,
+        "failed": 30,
+        "pass_rate": 0.25,
+        "llm_cases": 35,
+        "llm_passed": 5,
+        "llm_pass_rate": 0.1429,
+        "deterministic_validator_cases": 5,
+        "deterministic_validator_passed": 5,
+        "json_contract_valid": 26,
+        "json_contract_recorded": 35,
+        "json_contract_rate": 0.7429,
+        "mean_elapsed_seconds": 12.997,
+        "median_elapsed_seconds": 11.387,
+        "median_first_content_seconds": 2.2333,
+        "average_tokens_per_second": 21.96,
+        "average_attempts": 1,
+        "fallback_count": 30
+      },
+      "failure_reasons": {
+        "request: Ollama truncated the response at the output token limit": 9,
+        "validation: Japanese text must be returned in attributed ja segments, not ru": 14,
+        "validation: Japanese text must be returned in corrected_ja, not explanation_ru": 2,
+        "validation: Japanese text is not allowed in feedback detail": 5
+      },
+      "by_category": {
+        "acceptable_answers": {
+          "count": 6,
+          "passed": 5,
+          "failed": 1,
+          "pass_rate": 0.8333
+        },
+        "conjugation": {
+          "count": 6,
+          "passed": 0,
+          "failed": 6,
+          "pass_rate": 0.0
+        },
+        "honesty": {
+          "count": 5,
+          "passed": 0,
+          "failed": 5,
+          "pass_rate": 0.0
+        },
+        "i_plus_one": {
+          "count": 5,
+          "passed": 5,
+          "failed": 0,
+          "pass_rate": 1.0
+        },
+        "incorrect_answers": {
+          "count": 6,
+          "passed": 0,
+          "failed": 6,
+          "pass_rate": 0.0
+        },
+        "particles": {
+          "count": 6,
+          "passed": 0,
+          "failed": 6,
+          "pass_rate": 0.0
+        },
+        "readings": {
+          "count": 6,
+          "passed": 0,
+          "failed": 6,
+          "pass_rate": 0.0
+        }
+      },
+      "by_task_type": {
+        "feedback": {
+          "count": 12,
+          "passed": 5,
+          "failed": 7,
+          "pass_rate": 0.4167
+        },
+        "teacher": {
+          "count": 23,
+          "passed": 0,
+          "failed": 23,
+          "pass_rate": 0.0
+        },
+        "validator": {
+          "count": 5,
+          "passed": 5,
+          "failed": 0,
+          "pass_rate": 1.0
+        }
+      },
+      "source_result": "eval/results/qwen3_5_9b_voice_shortlist_40_20261204.json",
+      "notes": [
+        "One-shot strict-JSON diagnostic, not the proposed plain-text voice path.",
+        "No retries were allowed; this pass rate is not comparable to the prior multi-attempt honesty3 run.",
+        "26/35 model outputs satisfied the JSON contract; 5/35 passed the full gateway/content validation.",
+        "The 30 failures comprise 9 truncated responses, 14 Japanese strings placed in ru, 2 Japanese strings placed in explanation_ru, and 5 Japanese strings placed in feedback detail.",
+        "9B model load was about 7.9 GB unified memory; concurrent TTS headroom is not established."
+      ]
+    },
+    "qwen3.5:4b": {
+      "benchmark": "eval/benchmark_v1_5.yaml",
+      "benchmark_version": "1.5-draft",
+      "selection": "balanced 40-case diagnostic: readings 6, conjugation 6, particles 6, acceptable_answers 6, incorrect_answers 6, honesty 5, i_plus_one 5",
+      "run_conditions": {
+        "model": "qwen3.5:4b",
+        "runs_per_case": 1,
+        "max_retries": 0,
+        "temperature": 0.0,
+        "num_ctx": 8192,
+        "num_predict": 768,
+        "think": false,
+        "dictionary_db": "/Users/mighty093/Projects/japanese-sensei/data/dictionaries/jmdict.sqlite",
+        "ollama_version": "ollama version is 0.40.21",
+        "quantization": "nvfp4",
+        "model_parameters": "4.5B",
+        "reported_model_resident_size_gb": 4.2
+      },
+      "summary": {
+        "cases": 40,
+        "passed": 13,
+        "failed": 27,
+        "pass_rate": 0.325,
+        "llm_cases": 35,
+        "llm_passed": 8,
+        "llm_pass_rate": 0.2286,
+        "deterministic_validator_cases": 5,
+        "deterministic_validator_passed": 5,
+        "json_contract_valid": 35,
+        "json_contract_recorded": 35,
+        "json_contract_rate": 1.0,
+        "mean_elapsed_seconds": 6.068,
+        "median_elapsed_seconds": 6.5015,
+        "median_first_content_seconds": 2.3399,
+        "average_tokens_per_second": 36.45,
+        "average_attempts": 1,
+        "fallback_count": 26,
+        "by_category": {
+          "acceptable_answers": {
+            "passed": 6,
+            "failed": 0,
+            "pass_rate": 1.0,
+            "count": 6
+          },
+          "conjugation": {
+            "passed": 0,
+            "failed": 6,
+            "pass_rate": 0.0,
+            "count": 6
+          },
+          "honesty": {
+            "passed": 0,
+            "failed": 5,
+            "pass_rate": 0.0,
+            "count": 5
+          },
+          "i_plus_one": {
+            "passed": 5,
+            "failed": 0,
+            "pass_rate": 1.0,
+            "count": 5
+          },
+          "incorrect_answers": {
+            "passed": 0,
+            "failed": 6,
+            "pass_rate": 0.0,
+            "count": 6
+          },
+          "particles": {
+            "passed": 0,
+            "failed": 6,
+            "pass_rate": 0.0,
+            "count": 6
+          },
+          "readings": {
+            "passed": 2,
+            "failed": 4,
+            "pass_rate": 0.3333,
+            "count": 6
+          }
+        },
+        "by_task_type": {
+          "feedback": {
+            "passed": 6,
+            "failed": 6,
+            "pass_rate": 0.5,
+            "count": 12
+          },
+          "teacher": {
+            "passed": 2,
+            "failed": 21,
+            "pass_rate": 0.087,
+            "count": 23
+          },
+          "validator": {
+            "passed": 5,
+            "failed": 0,
+            "pass_rate": 1.0,
+            "count": 5
+          }
+        }
+      },
+      "failure_reasons": {
+        "validation: Japanese text must be returned in attributed ja segments, not ru": 14,
+        "validation: source=content text does not exactly match every referenced content unit": 2,
+        "validation: Japanese text must be returned in corrected_ja, not explanation_ru": 2,
+        "validation: Japanese text is not allowed in feedback detail": 3,
+        "case-level output/check failure without gateway validation error": 1,
+        "validation: turn_type must be chat for this interaction": 5
+      },
+      "by_category": {
+        "acceptable_answers": {
+          "passed": 6,
+          "failed": 0,
+          "pass_rate": 1.0,
+          "count": 6
+        },
+        "conjugation": {
+          "passed": 0,
+          "failed": 6,
+          "pass_rate": 0.0,
+          "count": 6
+        },
+        "honesty": {
+          "passed": 0,
+          "failed": 5,
+          "pass_rate": 0.0,
+          "count": 5
+        },
+        "i_plus_one": {
+          "passed": 5,
+          "failed": 0,
+          "pass_rate": 1.0,
+          "count": 5
+        },
+        "incorrect_answers": {
+          "passed": 0,
+          "failed": 6,
+          "pass_rate": 0.0,
+          "count": 6
+        },
+        "particles": {
+          "passed": 0,
+          "failed": 6,
+          "pass_rate": 0.0,
+          "count": 6
+        },
+        "readings": {
+          "passed": 2,
+          "failed": 4,
+          "pass_rate": 0.3333,
+          "count": 6
+        }
+      },
+      "by_task_type": {
+        "feedback": {
+          "passed": 6,
+          "failed": 6,
+          "pass_rate": 0.5,
+          "count": 12
+        },
+        "teacher": {
+          "passed": 2,
+          "failed": 21,
+          "pass_rate": 0.087,
+          "count": 23
+        },
+        "validator": {
+          "passed": 5,
+          "failed": 0,
+          "pass_rate": 1.0,
+          "count": 5
+        }
+      },
+      "source_result": "eval/results/qwen3_5_4b_voice_shortlist_40_20261204.json",
+      "notes": [
+        "One-shot strict-JSON diagnostic, not the proposed plain-text voice path; no retries were allowed.",
+        "All 35/35 model outputs satisfied the JSON contract, but only 8/35 passed full gateway/content validation; 26/35 fell back after validation.",
+        "All acceptable-answer (6/6) and i+1 (5/5) cases passed; readings passed 2/6; conjugation, particles, incorrect-answer correction and honesty each passed 0 cases.",
+        "Average latency was 6.068 s versus 12.997 s for 9B; throughput was 36.45 versus 21.96 tokens/s. Median first content was 2.340 s versus 2.233 s, so 4B was not faster to its first content token in this diagnostic.",
+        "A separate 10-scenario live streaming voice-loop run with 4B and Qwen TTS measured client-side first PCM chunk median 2.7167 s and p95 2.8976 s; this is a closed A0 allowlist path, not open-ended tutoring.",
+        "The live streaming run reached 15% minimum system-wide free memory and increased swap by about 118 MB; concurrent model headroom is limited on this 16 GB machine."
+      ]
+    }
+  },
+  "comparison": {
+    "same_40_cases": true,
+    "qwen_4b_vs_9b": {
+      "mean_latency_seconds": {
+        "4b": 6.068,
+        "9b": 12.997
+      },
+      "average_tokens_per_second": {
+        "4b": 36.45,
+        "9b": 21.96
+      },
+      "model_pass_rate": {
+        "4b": 0.2286,
+        "9b": 0.1429
+      },
+      "json_contract_rate": {
+        "4b": 1.0,
+        "9b": 0.7429
+      },
+      "median_first_content_seconds": {
+        "4b": 2.3399,
+        "9b": 2.2333
+      },
+      "resident_model_size_gb": {
+        "4b": 4.2,
+        "9b": 7.9
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "model": "Haas-ja-MLX (local haas-ja-local package)",
+  "input_kind": "synthetic_irodori_tts",
+  "audio": "audio/a0-irodori-ja/01_kana-a.wav",
+  "reference_text": "あ",
+  "transcript": "あ――",
+  "model_load_seconds": 0.425,
+  "inference_seconds": 1.732,
+  "audio_seconds": 0.92,
+  "rtf_wall": 1.8826,
+  "status": "single-clip inference smoke passed",
+  "limitations": [
+    "One synthetic clip only; not a benchmark and not evidence of novice-speech accuracy.",
+    "The earlier Haas worker attempt from the previous session remains unverified; this is a fresh direct API smoke test."
+  ]
+}

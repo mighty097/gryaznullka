@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-04T19:49:50.268121+00:00",
+  "finished_at": "2026-12-04T19:49:50.332422+00:00",
+  "host": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "python": "3.12.16"
+  },
+  "configuration": {
+    "ollama_model": "qwen3.5:4b",
+    "ollama_keep_alive": "10m",
+    "tts_endpoint": "http://127.0.0.1:8767",
+    "tts_speaker": "ono_anna",
+    "asr_cli": "/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-cli",
+    "asr_model": "/tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin",
+    "asr_url": "http://127.0.0.1:8769",
+    "asr_backend": "persistent_whisper_server",
+    "asr_model_name": "kotoba-whisper-v2.0-q5_0",
+    "scenario_count_requested": 10,
+    "audio_output_dir": "audio/voice-loop-qwen/20261204T194950Z"
+  },
+  "methodology": {
+    "start_event": "audio file already complete; microphone capture and VAD excluded",
+    "first_audio_metric": "estimated end-to-first-generated-chunk; sums ASR, LLM first sentence, gate, Qwen model load and worker-internal first-chunk timing",
+    "playback_metric": "not measured; current universal TTS HTTP endpoint buffers the full WAV before sending it",
+    "validator": "exact match against A0 content allowlist; this is a closed-content gate, not a general Japanese grammar validator",
+    "input_kind": "scenario metadata records synthetic TTS or user-recorded audio; synthetic audio is not a substitute for novice recordings"
+  },
+  "summary": {
+    "completed": 0,
+    "failed": 10,
+    "median_end_to_first_generated_chunk_seconds": null,
+    "p95_end_to_first_generated_chunk_seconds": null,
+    "target_median_le_3s": false,
+    "target_p95_le_5s": false
+  },
+  "memory": {
+    "sample_count": 2,
+    "peak_tracked_rss_mb": 526.7,
+    "swap_start_mb": 5948.25,
+    "swap_peak_mb": 5948.25,
+    "swap_end_mb": 5948.25,
+    "min_memory_free_percent": 52,
+    "samples": [
+      {
+        "elapsed_seconds": 6.287501309998333e-05,
+        "swap_used_mb": 5948.25,
+        "memory_free_percent": 52,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 25.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 500.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          }
+        ],
+        "tracked_rss_mb": 526.7
+      },
+      {
+        "elapsed_seconds": 0.03266183301457204,
+        "swap_used_mb": 5948.25,
+        "memory_free_percent": 52,
+        "tracked_processes": [
+          {
+            "pid": 42536,
+            "rss_mb": 25.9,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama serve"
+          },
+          {
+            "pid": 87441,
+            "rss_mb": 500.8,
+            "command": "/Applications/Ollama.app/Contents/Resources/ollama runner --model qwen3.5:4b --port 61134 --ctx-size 8192"
+          }
+        ],
+        "tracked_rss_mb": 526.7
+      }
+    ]
+  },
+  "errors": [
+    {
+      "id": "a0_01_kana-a",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_04_kana-ka",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_06_kana-ki",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_10_kana-u",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_11_vocab-ai",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_12_vocab-ao",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_14_vocab-ie",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_15_vocab-ike",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_16_vocab-kao",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    },
+    {
+      "id": "a0_20_vocab-ue",
+      "error": "URLError: <urlopen error [Errno 61] Connection refused>"
+    }
+  ],
+  "scenarios": []
+}

@@ -1,0 +1,899 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-04",
+  "source": "Existing local A0 runs; no new model inference performed during packaging.",
+  "a0_content": {
+    "count": 20,
+    "rows": [
+      {
+        "source": "kana-a.yaml",
+        "text": "あ",
+        "unit_id": "kana:a"
+      },
+      {
+        "source": "kana-e.yaml",
+        "text": "え",
+        "unit_id": "kana:e"
+      },
+      {
+        "source": "kana-i.yaml",
+        "text": "い",
+        "unit_id": "kana:i"
+      },
+      {
+        "source": "kana-ka.yaml",
+        "text": "か",
+        "unit_id": "kana:ka"
+      },
+      {
+        "source": "kana-ke.yaml",
+        "text": "け",
+        "unit_id": "kana:ke"
+      },
+      {
+        "source": "kana-ki.yaml",
+        "text": "き",
+        "unit_id": "kana:ki"
+      },
+      {
+        "source": "kana-ko.yaml",
+        "text": "こ",
+        "unit_id": "kana:ko"
+      },
+      {
+        "source": "kana-ku.yaml",
+        "text": "く",
+        "unit_id": "kana:ku"
+      },
+      {
+        "source": "kana-o.yaml",
+        "text": "お",
+        "unit_id": "kana:o"
+      },
+      {
+        "source": "kana-u.yaml",
+        "text": "う",
+        "unit_id": "kana:u"
+      },
+      {
+        "source": "vocab-ai.yaml",
+        "text": "あい",
+        "unit_id": "vocab:ai"
+      },
+      {
+        "source": "vocab-ao.yaml",
+        "text": "あお",
+        "unit_id": "vocab:ao"
+      },
+      {
+        "source": "vocab-e.yaml",
+        "text": "え",
+        "unit_id": "vocab:e"
+      },
+      {
+        "source": "vocab-ie.yaml",
+        "text": "いえ",
+        "unit_id": "vocab:ie"
+      },
+      {
+        "source": "vocab-ike.yaml",
+        "text": "いけ",
+        "unit_id": "vocab:ike"
+      },
+      {
+        "source": "vocab-kao.yaml",
+        "text": "かお",
+        "unit_id": "vocab:kao"
+      },
+      {
+        "source": "vocab-ki.yaml",
+        "text": "き",
+        "unit_id": "vocab:ki"
+      },
+      {
+        "source": "vocab-kiku.yaml",
+        "text": "きく",
+        "unit_id": "vocab:kiku"
+      },
+      {
+        "source": "vocab-koe.yaml",
+        "text": "こえ",
+        "unit_id": "vocab:koe"
+      },
+      {
+        "source": "vocab-ue.yaml",
+        "text": "うえ",
+        "unit_id": "vocab:ue"
+      }
+    ]
+  },
+  "synthesis": {
+    "qwen": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit",
+      "runtime": "mlx-audio",
+      "speaker": "Ono_Anna",
+      "precision": null,
+      "sample_rate_hz": [
+        24000
+      ],
+      "load_seconds": 2.1026,
+      "peak_memory_gb": 8.678,
+      "count": 20,
+      "mean_generation_seconds": 3.2049,
+      "median_generation_seconds": 2.0271,
+      "mean_audio_seconds": 5.248,
+      "mean_rtf_wall": 0.8081
+    },
+    "irodori": {
+      "model": "Aratako/Irodori-TTS-500M-v3",
+      "runtime": "PyTorch MPS",
+      "speaker": null,
+      "precision": "fp32",
+      "sample_rate_hz": [
+        48000
+      ],
+      "load_seconds": 11.3334,
+      "peak_memory_gb": 4.326506496,
+      "count": 20,
+      "mean_generation_seconds": 1.7661,
+      "median_generation_seconds": 1.5169,
+      "mean_audio_seconds": 0.952,
+      "mean_rtf_wall": 1.9393
+    }
+  },
+  "asr": {
+    "kotoba": {
+      "model": null,
+      "runtime": "whisper.cpp Metal",
+      "by_synthesizer": {
+        "qwen": {
+          "count": 20,
+          "mean_cer": 7.0,
+          "median_cer": 2.0,
+          "exact_match_count": 4,
+          "exact_match_rate": 0.2,
+          "rows": [
+            {
+              "source": "kana-a.yaml",
+              "expected": "あ",
+              "transcript": "うっ",
+              "cer": 2.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-e.yaml",
+              "expected": "え",
+              "transcript": "えっ…",
+              "cer": 1.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-i.yaml",
+              "expected": "い",
+              "transcript": "いへえい",
+              "cer": 3.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ka.yaml",
+              "expected": "か",
+              "transcript": "あよいよはとやのくとれたしもどいついか",
+              "cer": 18.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ke.yaml",
+              "expected": "け",
+              "transcript": "ききうわたちうった",
+              "cer": 9.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ki.yaml",
+              "expected": "き",
+              "transcript": "ちっ",
+              "cer": 2.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ko.yaml",
+              "expected": "こ",
+              "transcript": "くっ",
+              "cer": 2.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ku.yaml",
+              "expected": "く",
+              "transcript": "くっ",
+              "cer": 1.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-o.yaml",
+              "expected": "お",
+              "transcript": "虎たちには泣いたも",
+              "cer": 10.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-u.yaml",
+              "expected": "う",
+              "transcript": "ああああ",
+              "cer": 4.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ai.yaml",
+              "expected": "あい",
+              "transcript": "はい",
+              "cer": 0.5,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ao.yaml",
+              "expected": "あお",
+              "transcript": "うーん",
+              "cer": 1.5,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-e.yaml",
+              "expected": "え",
+              "transcript": "え",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ie.yaml",
+              "expected": "いえ",
+              "transcript": "家?むんちゃんなやとするたま",
+              "cer": 6.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ike.yaml",
+              "expected": "いけ",
+              "transcript": "行け",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-kao.yaml",
+              "expected": "かお",
+              "transcript": "くっ",
+              "cer": 1.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ki.yaml",
+              "expected": "き",
+              "transcript": "いかないてやまぱどねがおらけに言うて一緒家庭園ってじゅうって言うと自分たちに行った時期待なさいくててねえ自走決戦ピープ\nうちちたつくいと",
+              "cer": 78.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-kiku.yaml",
+              "expected": "きく",
+              "transcript": "聞く",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-koe.yaml",
+              "expected": "こえ",
+              "transcript": "怖い",
+              "cer": 1.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ue.yaml",
+              "expected": "うえ",
+              "transcript": "うえ",
+              "cer": 0.0,
+              "asr_seconds": null
+            }
+          ]
+        },
+        "irodori": {
+          "count": 20,
+          "mean_cer": 0.55,
+          "median_cer": 0.0,
+          "exact_match_count": 13,
+          "exact_match_rate": 0.65,
+          "rows": [
+            {
+              "source": "kana-a.yaml",
+              "expected": "あ",
+              "transcript": "あっ",
+              "cer": 1.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-e.yaml",
+              "expected": "え",
+              "transcript": "えっ",
+              "cer": 1.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-i.yaml",
+              "expected": "い",
+              "transcript": "い",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ka.yaml",
+              "expected": "か",
+              "transcript": "か",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ke.yaml",
+              "expected": "け",
+              "transcript": "きっ",
+              "cer": 2.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ki.yaml",
+              "expected": "き",
+              "transcript": "き",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ko.yaml",
+              "expected": "こ",
+              "transcript": "くっ",
+              "cer": 2.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-ku.yaml",
+              "expected": "く",
+              "transcript": "チェッ",
+              "cer": 3.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-o.yaml",
+              "expected": "お",
+              "transcript": "お",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "kana-u.yaml",
+              "expected": "う",
+              "transcript": "うっ",
+              "cer": 1.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ai.yaml",
+              "expected": "あい",
+              "transcript": "愛",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ao.yaml",
+              "expected": "あお",
+              "transcript": "青",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-e.yaml",
+              "expected": "え",
+              "transcript": "えっ",
+              "cer": 1.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ie.yaml",
+              "expected": "いえ",
+              "transcript": "いえ",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ike.yaml",
+              "expected": "いけ",
+              "transcript": "行け",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-kao.yaml",
+              "expected": "かお",
+              "transcript": "顔",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ki.yaml",
+              "expected": "き",
+              "transcript": "き",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-kiku.yaml",
+              "expected": "きく",
+              "transcript": "聞く",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-koe.yaml",
+              "expected": "こえ",
+              "transcript": "声",
+              "cer": 0.0,
+              "asr_seconds": null
+            },
+            {
+              "source": "vocab-ue.yaml",
+              "expected": "うえ",
+              "transcript": "うえ",
+              "cer": 0.0,
+              "asr_seconds": null
+            }
+          ]
+        }
+      }
+    },
+    "haas": {
+      "model": "basyauma-tech/Haas-ja-v1.0-mlx-8bit",
+      "runtime": "haas-ja-local 0.1.0 / MLX 0.32.5",
+      "by_synthesizer": {
+        "qwen": {
+          "count": 20,
+          "mean_cer": 5.35,
+          "median_cer": 2.0,
+          "exact_match_count": 4,
+          "exact_match_rate": 0.2,
+          "rows": [
+            {
+              "source": "kana-a.yaml",
+              "expected": "あ",
+              "transcript": "コクリ",
+              "cer": 3.0,
+              "asr_seconds": 0.0331
+            },
+            {
+              "source": "kana-e.yaml",
+              "expected": "え",
+              "transcript": "く",
+              "cer": 1.0,
+              "asr_seconds": 0.0442
+            },
+            {
+              "source": "kana-i.yaml",
+              "expected": "い",
+              "transcript": "エヘヘえへへ",
+              "cer": 6.0,
+              "asr_seconds": 0.1818
+            },
+            {
+              "source": "kana-ka.yaml",
+              "expected": "か",
+              "transcript": "パ、はようよーは十夜のグッドゥレタシもだツイ...か",
+              "cer": 24.0,
+              "asr_seconds": 0.1382
+            },
+            {
+              "source": "kana-ke.yaml",
+              "expected": "け",
+              "transcript": "きゃたちと",
+              "cer": 5.0,
+              "asr_seconds": 0.2061
+            },
+            {
+              "source": "kana-ki.yaml",
+              "expected": "き",
+              "transcript": "き",
+              "cer": 0.0,
+              "asr_seconds": 0.06
+            },
+            {
+              "source": "kana-ko.yaml",
+              "expected": "こ",
+              "transcript": "コンコ",
+              "cer": 2.0,
+              "asr_seconds": 0.0357
+            },
+            {
+              "source": "kana-ku.yaml",
+              "expected": "く",
+              "transcript": "ぐ",
+              "cer": 1.0,
+              "asr_seconds": 0.063
+            },
+            {
+              "source": "kana-o.yaml",
+              "expected": "お",
+              "transcript": "虎だちんないたま...ん",
+              "cer": 10.0,
+              "asr_seconds": 0.1145
+            },
+            {
+              "source": "kana-u.yaml",
+              "expected": "う",
+              "transcript": "アル",
+              "cer": 2.0,
+              "asr_seconds": 0.0689
+            },
+            {
+              "source": "vocab-ai.yaml",
+              "expected": "あい",
+              "transcript": "バイ",
+              "cer": 0.5,
+              "asr_seconds": 0.0287
+            },
+            {
+              "source": "vocab-ao.yaml",
+              "expected": "あお",
+              "transcript": "くすくすう〜んあ、まあ",
+              "cer": 4.0,
+              "asr_seconds": 0.0978
+            },
+            {
+              "source": "vocab-e.yaml",
+              "expected": "え",
+              "transcript": "え",
+              "cer": 0.0,
+              "asr_seconds": 0.031
+            },
+            {
+              "source": "vocab-ie.yaml",
+              "expected": "いえ",
+              "transcript": "いいえ、mato newtosout",
+              "cer": 0.5,
+              "asr_seconds": 0.086
+            },
+            {
+              "source": "vocab-ike.yaml",
+              "expected": "いけ",
+              "transcript": "行け",
+              "cer": 0.0,
+              "asr_seconds": 0.0274
+            },
+            {
+              "source": "vocab-kao.yaml",
+              "expected": "かお",
+              "transcript": "くっすね",
+              "cer": 2.0,
+              "asr_seconds": 0.1056
+            },
+            {
+              "source": "vocab-ki.yaml",
+              "expected": "き",
+              "transcript": "キキ...イヴァナイティアマードネコウラスケーキザンバードカセフト...ジェモチン...dotengsたくすもんちたつくいと",
+              "cer": 45.0,
+              "asr_seconds": 0.5733
+            },
+            {
+              "source": "vocab-kiku.yaml",
+              "expected": "きく",
+              "transcript": "聞く",
+              "cer": 0.0,
+              "asr_seconds": 0.0311
+            },
+            {
+              "source": "vocab-koe.yaml",
+              "expected": "こえ",
+              "transcript": "かえ",
+              "cer": 0.5,
+              "asr_seconds": 0.0327
+            },
+            {
+              "source": "vocab-ue.yaml",
+              "expected": "うえ",
+              "transcript": "ゆえ",
+              "cer": 0.5,
+              "asr_seconds": 0.0275
+            }
+          ]
+        },
+        "irodori": {
+          "count": 20,
+          "mean_cer": 0.4,
+          "median_cer": 0.0,
+          "exact_match_count": 12,
+          "exact_match_rate": 0.6,
+          "rows": [
+            {
+              "source": "kana-a.yaml",
+              "expected": "あ",
+              "transcript": "あ――",
+              "cer": 0.0,
+              "asr_seconds": 1.8663
+            },
+            {
+              "source": "kana-e.yaml",
+              "expected": "え",
+              "transcript": "え――",
+              "cer": 0.0,
+              "asr_seconds": 0.037
+            },
+            {
+              "source": "kana-i.yaml",
+              "expected": "い",
+              "transcript": "イッ",
+              "cer": 1.0,
+              "asr_seconds": 0.0331
+            },
+            {
+              "source": "kana-ka.yaml",
+              "expected": "か",
+              "transcript": "か",
+              "cer": 0.0,
+              "asr_seconds": 0.0296
+            },
+            {
+              "source": "kana-ke.yaml",
+              "expected": "け",
+              "transcript": "き",
+              "cer": 1.0,
+              "asr_seconds": 0.0298
+            },
+            {
+              "source": "kana-ki.yaml",
+              "expected": "き",
+              "transcript": "き",
+              "cer": 0.0,
+              "asr_seconds": 0.0315
+            },
+            {
+              "source": "kana-ko.yaml",
+              "expected": "こ",
+              "transcript": "か",
+              "cer": 1.0,
+              "asr_seconds": 0.0328
+            },
+            {
+              "source": "kana-ku.yaml",
+              "expected": "く",
+              "transcript": "くっ",
+              "cer": 1.0,
+              "asr_seconds": 0.0316
+            },
+            {
+              "source": "kana-o.yaml",
+              "expected": "お",
+              "transcript": "――",
+              "cer": 1.0,
+              "asr_seconds": 0.037
+            },
+            {
+              "source": "kana-u.yaml",
+              "expected": "う",
+              "transcript": "うぐ",
+              "cer": 1.0,
+              "asr_seconds": 0.034
+            },
+            {
+              "source": "vocab-ai.yaml",
+              "expected": "あい",
+              "transcript": "愛",
+              "cer": 0.0,
+              "asr_seconds": 0.0306
+            },
+            {
+              "source": "vocab-ao.yaml",
+              "expected": "あお",
+              "transcript": "あお",
+              "cer": 0.0,
+              "asr_seconds": 0.0325
+            },
+            {
+              "source": "vocab-e.yaml",
+              "expected": "え",
+              "transcript": "え――",
+              "cer": 0.0,
+              "asr_seconds": 0.0358
+            },
+            {
+              "source": "vocab-ie.yaml",
+              "expected": "いえ",
+              "transcript": "いえ",
+              "cer": 0.0,
+              "asr_seconds": 0.032
+            },
+            {
+              "source": "vocab-ike.yaml",
+              "expected": "いけ",
+              "transcript": "行け",
+              "cer": 0.0,
+              "asr_seconds": 0.0312
+            },
+            {
+              "source": "vocab-kao.yaml",
+              "expected": "かお",
+              "transcript": "顔顔",
+              "cer": 1.0,
+              "asr_seconds": 0.0685
+            },
+            {
+              "source": "vocab-ki.yaml",
+              "expected": "き",
+              "transcript": "ぎ",
+              "cer": 1.0,
+              "asr_seconds": 0.0337
+            },
+            {
+              "source": "vocab-kiku.yaml",
+              "expected": "きく",
+              "transcript": "聞く",
+              "cer": 0.0,
+              "asr_seconds": 0.0347
+            },
+            {
+              "source": "vocab-koe.yaml",
+              "expected": "こえ",
+              "transcript": "超え",
+              "cer": 0.0,
+              "asr_seconds": 0.0331
+            },
+            {
+              "source": "vocab-ue.yaml",
+              "expected": "うえ",
+              "transcript": "うえ",
+              "cer": 0.0,
+              "asr_seconds": 0.0311
+            }
+          ]
+        }
+      },
+      "smoke_check": {
+        "status": "single-clip inference smoke passed",
+        "input_kind": "synthetic_irodori_tts",
+        "reference_text": "あ",
+        "transcript": "あ――",
+        "model_load_seconds": 0.425,
+        "inference_seconds": 1.732,
+        "audio_seconds": 0.92,
+        "report": "haas-a0-smoke.json"
+      }
+    },
+    "parakeet": {
+      "model": "FluidInference/parakeet-0.6b-ja-coreml",
+      "runtime": "CoreML compute_units=all (CPU + Neural Engine when available)",
+      "input_kind": "synthetic A0 TTS audio; not novice recordings",
+      "model_load_seconds": 58.4415,
+      "by_synthesizer": {
+        "qwen": {
+          "count": 20,
+          "evaluated_count": 19,
+          "unsupported_duration_count": 1,
+          "mean_cer": 3.9211,
+          "median_cer": 2.0,
+          "exact_match_count": 2,
+          "exact_match_rate": 0.1053,
+          "mean_inference_seconds": 0.0558,
+          "median_inference_seconds": 0.0515,
+          "mean_rtf_wall": 0.0468
+        },
+        "irodori": {
+          "count": 20,
+          "evaluated_count": 20,
+          "unsupported_duration_count": 0,
+          "mean_cer": 0.7,
+          "median_cer": 1.0,
+          "exact_match_count": 8,
+          "exact_match_rate": 0.4,
+          "mean_inference_seconds": 0.0491,
+          "median_inference_seconds": 0.0489,
+          "mean_rtf_wall": 0.0563
+        }
+      },
+      "report": "parakeet-a0-evaluation.json"
+    }
+  },
+  "limitations": [
+    "Qwen and Irodori have different sample rates and speaker conditioning.",
+    "ASR CER measures text agreement only; it does not assess pitch accent, mora timing, prosody, timbre or naturalness.",
+    "These are synthetic TTS recordings, not speech from a novice learner.",
+    "The A0 benchmark results are historical existing runs; this packaging step did not rerun synthesis.",
+    "Parakeet CoreML was evaluated on 40 synthetic A0 TTS clips; one Qwen clip exceeded the model 15-second window and was marked unsupported. This is not novice-speech evidence.",
+    "Irodori 6/10-step timing was remeasured on 40 audio files; all 20 files per step configuration now have timing records. RTF and quality remain separate considerations."
+  ],
+  "irodori_6_10_step_sweep": {
+    "report": "irodori-a0-step-sweep.json",
+    "runtime": "existing local Voice Lab worker; PyTorch MPS fp32",
+    "timed_count": 40,
+    "unmeasured_count": 0,
+    "summary": {
+      "6": {
+        "audio_count": 20,
+        "timed_count": 20,
+        "unmeasured_count": 0,
+        "mean_generation_seconds": 0.8669,
+        "median_generation_seconds": 0.636,
+        "mean_rtf_wall": 0.9142,
+        "max_generation_seconds": 2.3003
+      },
+      "10": {
+        "audio_count": 20,
+        "timed_count": 20,
+        "unmeasured_count": 0,
+        "mean_generation_seconds": 0.616,
+        "median_generation_seconds": 0.5922,
+        "mean_rtf_wall": 0.6813,
+        "max_generation_seconds": 1.1444
+      }
+    }
+  },
+  "sbv2je_missing_weights_regenerated": {
+    "count": 2,
+    "rows": [
+      {
+        "file": "10_Neutral-weight-0_85.wav",
+        "label": "Neutral-weight-0.85",
+        "style": "Neutral",
+        "style_weight": 0.85,
+        "settings": {
+          "style": "Neutral",
+          "style_weight": 0.85,
+          "sdp_ratio": 0.15,
+          "noise": 0.35,
+          "noise_w": 0.55,
+          "length": 0.92,
+          "pitch_scale": 1.0,
+          "intonation_scale": 0.85,
+          "line_split": false
+        },
+        "generation_seconds": 6.553,
+        "request_seconds": 6.5823,
+        "audio_seconds": 3.24,
+        "rtf": 2.023,
+        "bytes": 285812,
+        "device": "Apple MPS",
+        "sample_rate": 44100,
+        "channels": 1,
+        "frames": 142884
+      },
+      {
+        "file": "11_Neutral-weight-1_20.wav",
+        "label": "Neutral-weight-1.20",
+        "style": "Neutral",
+        "style_weight": 1.2,
+        "settings": {
+          "style": "Neutral",
+          "style_weight": 1.2,
+          "sdp_ratio": 0.15,
+          "noise": 0.35,
+          "noise_w": 0.55,
+          "length": 0.92,
+          "pitch_scale": 1.0,
+          "intonation_scale": 0.85,
+          "line_split": false
+        },
+        "generation_seconds": 1.019,
+        "request_seconds": 1.0219,
+        "audio_seconds": 3.23,
+        "rtf": 0.316,
+        "bytes": 284930,
+        "device": "Apple MPS",
+        "sample_rate": 44100,
+        "channels": 1,
+        "frames": 142443
+      }
+    ],
+    "status": "Both previously missing WAV files now exist; regenerated metrics supersede the original metadata for these two rows."
+  },
+  "sbv2je_sweep": {
+    "metadata_rows": 11,
+    "wav_rows": 11,
+    "missing_wav_rows": 0,
+    "mean_rtf": 0.5594,
+    "median_rtf": 0.462,
+    "min_rtf": 0.311,
+    "max_rtf": 2.023,
+    "status": "11/11 WAV files present; two Neutral weight variants regenerated on 2026-12-04"
+  }
+}

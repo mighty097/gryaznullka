@@ -1,0 +1,262 @@
+{
+  "seed": 20261205,
+  "report": "experiments/tts/2026-12-04/reports/qwen06b-longform-serena-ryan-2026-12-05.json",
+  "items": [
+    {
+      "phrase_id": "greeting",
+      "text": "こんにちは。今日はいい天気ですね。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/greeting_ryan_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/greeting_serena_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "self_intro",
+      "text": "はじめまして。田中です。ロシアから来ました。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/self_intro_serena_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/self_intro_ryan_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "class_question",
+      "text": "これは何ですか。日本語の教科書ですか。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/class_question_ryan_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/class_question_serena_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "where_question",
+      "text": "駅はどこですか。ここから近いですか。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/where_question_ryan_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/where_question_serena_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "daily_routine",
+      "text": "毎朝七時に起きます。それから、朝ご飯を食べます。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/daily_routine_serena_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/daily_routine_ryan_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "weekend",
+      "text": "日曜日は何をしますか。私は家で本を読みます。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/weekend_serena_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/weekend_ryan_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "request",
+      "text": "すみません、もう一度ゆっくり話してください。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/request_ryan_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/request_serena_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "understanding",
+      "text": "日本語は少し分かります。でも、漢字はまだ難しいです。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/understanding_ryan_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/understanding_serena_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "restaurant",
+      "text": "水を一杯ください。それから、メニューを見せてください。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/restaurant_ryan_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/restaurant_serena_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "plans",
+      "text": "明日は学校へ行きますか。それとも、家で勉強しますか。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/plans_serena_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/plans_ryan_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "reason",
+      "text": "今日は少し疲れています。ですから、早く寝ます。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/reason_ryan_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/reason_serena_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "past",
+      "text": "昨日、友達と映画を見ました。とても面白かったです。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/past_ryan_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/past_serena_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "invitation",
+      "text": "週末、一緒に図書館へ行きませんか。午後は空いていますか。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/invitation_serena_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/invitation_ryan_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "directions",
+      "text": "この道をまっすぐ行ってください。右に郵便局があります。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/directions_serena_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/directions_ryan_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "weather",
+      "text": "明日は雨が降るでしょうか。傘を持って行ったほうがいいですか。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/weather_serena_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/weather_ryan_r1.wav"
+        }
+      ]
+    },
+    {
+      "phrase_id": "closing",
+      "text": "今日はありがとうございました。また来週、ここで会いましょう。",
+      "clips": [
+        {
+          "label": "A",
+          "speaker": "serena",
+          "audio": "/longform-audition/audio/closing_serena_r1.wav"
+        },
+        {
+          "label": "B",
+          "speaker": "ryan",
+          "audio": "/longform-audition/audio/closing_ryan_r1.wav"
+        }
+      ]
+    }
+  ]
+}

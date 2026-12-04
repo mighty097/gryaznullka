@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-05",
+  "status": "provisional_selected_profile",
+  "selection_basis": {
+    "source": "user-provided a0-tts-blind-ratings.csv, joined to a0-blind-listening-key.json",
+    "rated_clips": 79,
+    "unrated_clips": 1,
+    "mean_rating_by_engine": {
+      "Irodori-TTS-500M-v3 / 6 steps": 3.45,
+      "Irodori-TTS-500M-v3 / 10 steps": 3.4211,
+      "Irodori-TTS-500M-v3 / 40 steps": 3.35,
+      "Qwen3-TTS-1.7B-CustomVoice / Ono_Anna": 1.95
+    },
+    "decision": "Irodori-TTS-500M-v3, 10 steps",
+    "decision_reason": "The 6-step variant scored only 0.0289 points higher than 10 steps, while the 10-step sweep had lower mean generation time (0.6160 s vs 0.8669 s) and lower mean RTF (0.6813 vs 0.9142). Qwen had substantially lower blind ratings and repeated content-integrity failures in the user's notes."
+  },
+  "live_streaming_voice": {
+    "status": "provisional_selected_by_user_blind_listening",
+    "model": "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit",
+    "rating_source": "user-supplied qwen06b-speaker-ratings.csv joined to qwen06b-speaker-audition-key.json",
+    "rated_clips": 40,
+    "phrases_per_speaker": 10,
+    "mean_rating_by_speaker": {
+      "serena": 4.6,
+      "ryan": 4.3,
+      "ono_anna": 3.7,
+      "uncle_fu": 2.4
+    },
+    "ratings_4_or_5_by_speaker": {
+      "serena": 10,
+      "ryan": 9,
+      "ono_anna": 7,
+      "uncle_fu": 2
+    },
+    "ratings_1_or_2_by_speaker": {
+      "serena": 0,
+      "ryan": 1,
+      "ono_anna": 2,
+      "uncle_fu": 6
+    },
+    "selected_speaker": "serena",
+    "default_speaker": "serena",
+    "decision_reason": "Serena scored 4 or 5 on all 10 clips, with a mean of 4.60/5; Ryan remains a strong alternative at 4.30/5.",
+    "scope": "One listener's subjective preference on ten short Japanese phrases per speaker; not native-speaker approval or a general pronunciation benchmark."
+  },
+  "long_form_diagnostics": {
+    "status": "synthetic_regression_complete_blind_human_review_pending",
+    "report": "qwen06b-longform-serena-ryan-2026-12-05.json",
+    "audition_page": "http://127.0.0.1:8770/longform-audition",
+    "phrases": 16,
+    "generated_clips": 38,
+    "primary_clips_per_speaker": 16,
+    "clips_per_speaker_including_repeats": 19,
+    "accepted_asr_matches": {
+      "serena": "17/19",
+      "ryan": "17/19"
+    },
+    "median_first_network_chunk_seconds": {
+      "serena": 0.1387,
+      "ryan": 0.1386
+    },
+    "median_generation_seconds": {
+      "serena": 2.8916,
+      "ryan": 2.7349
+    },
+    "median_rtf": {
+      "serena": 0.4331,
+      "ryan": 0.4347
+    },
+    "scope": "Synthetic audio diagnostics only. ASR does not score timbre or prosody; first network chunk is not browser/physical audible onset. Long-form blind listening remains pending."
+  },
+  "engine": {
+    "id": "irodori",
+    "model": "Aratako/Irodori-TTS-500M-v3",
+    "runtime": "PyTorch MPS fp32",
+    "voice_reference": null,
+    "supports_reference_audio": true,
+    "supports_caption_or_style_prompt": false
+  },
+  "synthesis_settings": {
+    "num_steps": 10,
+    "duration_scale": 1.0,
+    "cfg_scale_text": 3.0,
+    "t_schedule_mode": "linear",
+    "sway_coeff": -1.0,
+    "seed": 20261216
+  },
+  "target_voice_character": {
+    "language": "Japanese",
+    "delivery": "clear, calm, neutral, learner-friendly",
+    "timbre_goal": "adult-sounding, warm but restrained, medium pitch",
+    "prosody_goal": "natural short-phrase rhythm, no exaggerated question-like rise or theatrical emphasis",
+    "avoid": [
+      "breathy moans or sighs",
+      "laughter or chuckling",
+      "whispering",
+      "childlike or overly sweet delivery",
+      "eroticized or overly languid delivery",
+      "unrequested words or repeated phrases"
+    ],
+    "implementation_note": "This is an acceptance profile, not a controllable prompt: this Irodori checkpoint does not support caption/style prompting. No reference voice has been selected or synthesized from the user's identity."
+  },
+  "preflight": {
+    "text": "あお",
+    "tts_model": "Aratako/Irodori-TTS-500M-v3",
+    "tts_settings": {
+      "num_steps": 10,
+      "duration_scale": 1.0,
+      "cfg_scale_text": 3.0,
+      "t_schedule_mode": "linear",
+      "sway_coeff": -1.0,
+      "seed": 20261216
+    },
+    "generated_audio_seconds": 0.96,
+    "kotoba_whisper_transcript": "あお",
+    "exact_match": true,
+    "warm_generation_seconds": [1.8756, 0.653],
+    "asr_seconds": [0.956, 0.873],
+    "scope": "Synthetic TTS-to-ASR smoke test only; not a human pronunciation or novice-ASR result."
+  },
+  "fullstack_drill": {
+    "server_url": "http://127.0.0.1:8774/",
+    "tts_backend": "http://127.0.0.1:8767",
+    "asr_backend": "http://127.0.0.1:8769",
+    "prompt_content_gate_enabled": true,
+    "gate_behavior": "Kotoba Whisper transcribes generated prompt audio before it is sent to the browser; playback is blocked unless the normalized transcript exactly matches an allowed variant.",
+    "latest_api_smoke": {
+      "http_status": 200,
+      "generation_seconds": 1.9907,
+      "http_seconds": 2.023,
+      "asr_seconds": 0.966,
+      "transcript": "あお",
+      "exact_match": true,
+      "audio_seconds": 0.96
+    }
+  },
+  "limitations": [
+    "The blind listening sample contains 20 short A0 strings, not a broad natural-dialogue corpus.",
+    "The ratings are one listener's subjective assessment; they do not establish native-speaker approval.",
+    "Long-form Serena/Ryan prosody and natural sentence transitions have not yet received blind human ratings.",
+    "The model may still mispronounce or add content on individual inputs; preflight validation is required before playback.",
+    "A0 full-stack microphone validation remains dependent on the user's actual spoken repetition."
+  ]
+}

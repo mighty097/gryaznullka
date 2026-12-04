@@ -1,0 +1,57 @@
+{
+  "text": "次は、池袋。池袋です。",
+  "rows": [
+    {
+      "file": "10_Neutral-weight-0_85.wav",
+      "label": "Neutral-weight-0.85",
+      "style": "Neutral",
+      "style_weight": 0.85,
+      "settings": {
+        "style": "Neutral",
+        "style_weight": 0.85,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false
+      },
+      "generation_seconds": 6.553,
+      "request_seconds": 6.5823,
+      "audio_seconds": 3.24,
+      "rtf": 2.023,
+      "bytes": 285812,
+      "device": "Apple MPS",
+      "sample_rate": 44100,
+      "channels": 1,
+      "frames": 142884
+    },
+    {
+      "file": "11_Neutral-weight-1_20.wav",
+      "label": "Neutral-weight-1.20",
+      "style": "Neutral",
+      "style_weight": 1.2,
+      "settings": {
+        "style": "Neutral",
+        "style_weight": 1.2,
+        "sdp_ratio": 0.15,
+        "noise": 0.35,
+        "noise_w": 0.55,
+        "length": 0.92,
+        "pitch_scale": 1.0,
+        "intonation_scale": 0.85,
+        "line_split": false
+      },
+      "generation_seconds": 1.019,
+      "request_seconds": 1.0219,
+      "audio_seconds": 3.23,
+      "rtf": 0.316,
+      "bytes": 284930,
+      "device": "Apple MPS",
+      "sample_rate": 44100,
+      "channels": 1,
+      "frames": 142443
+    }
+  ]
+}

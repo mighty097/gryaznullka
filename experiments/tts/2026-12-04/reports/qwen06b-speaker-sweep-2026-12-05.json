@@ -1,0 +1,976 @@
+{
+  "created_at": "2026-12-04T22:09:33.844292+00:00",
+  "model": "mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit",
+  "server_health": {
+    "ready": true,
+    "server": "Universal Voice Lab",
+    "active_worker": "qwen",
+    "sbv2_ready": true,
+    "models": [
+      "sbv2",
+      "qwen",
+      "irodori"
+    ]
+  },
+  "speakers": [
+    "ono_anna",
+    "serena",
+    "uncle_fu",
+    "ryan"
+  ],
+  "phrases": [
+    {
+      "id": "greeting",
+      "text": "こんにちは。"
+    },
+    {
+      "id": "thanks",
+      "text": "ありがとうございます。"
+    },
+    {
+      "id": "self_intro",
+      "text": "私は学生です。"
+    },
+    {
+      "id": "book",
+      "text": "これは本です。"
+    },
+    {
+      "id": "blue",
+      "text": "あおです。"
+    },
+    {
+      "id": "face",
+      "text": "かおです。"
+    },
+    {
+      "id": "above",
+      "text": "つくえのうえです。"
+    },
+    {
+      "id": "station",
+      "text": "次は、池袋。池袋です。"
+    },
+    {
+      "id": "question",
+      "text": "これは何ですか。"
+    },
+    {
+      "id": "farewell",
+      "text": "また明日。"
+    }
+  ],
+  "settings": {
+    "language": "Japanese",
+    "temperature": 0.7,
+    "max_tokens": 256,
+    "top_k": 50,
+    "top_p": 0.9,
+    "repetition_penalty": 1.1,
+    "seed_base": 20261205
+  },
+  "rows": [
+    {
+      "phrase_index": 1,
+      "phrase_id": "greeting",
+      "text": "こんにちは。",
+      "speaker": "ono_anna",
+      "generation_seconds": 2.7068,
+      "audio_seconds": 4.88,
+      "rtf": 0.5547,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/01_greeting_ono_anna.wav",
+      "wav_bytes": 234284,
+      "http_seconds": 2.7157,
+      "reused": true,
+      "asr_transcript": "こんにちは",
+      "asr_seconds": 1.1612,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "こんにちは"
+      ]
+    },
+    {
+      "phrase_index": 1,
+      "phrase_id": "greeting",
+      "text": "こんにちは。",
+      "speaker": "serena",
+      "generation_seconds": 1.0473,
+      "audio_seconds": 2.08,
+      "rtf": 0.5035,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/01_greeting_serena.wav",
+      "wav_bytes": 99884,
+      "http_seconds": 1.0933,
+      "reused": true,
+      "asr_transcript": "こんにちは",
+      "asr_seconds": 1.1296,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "こんにちは"
+      ]
+    },
+    {
+      "phrase_index": 1,
+      "phrase_id": "greeting",
+      "text": "こんにちは。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 0.8098,
+      "audio_seconds": 2.08,
+      "rtf": 0.3893,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/01_greeting_uncle_fu.wav",
+      "wav_bytes": 99884,
+      "http_seconds": 0.8399,
+      "reused": true,
+      "asr_transcript": "こんにちは",
+      "asr_seconds": 1.1324,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "こんにちは"
+      ]
+    },
+    {
+      "phrase_index": 1,
+      "phrase_id": "greeting",
+      "text": "こんにちは。",
+      "speaker": "ryan",
+      "generation_seconds": 0.7472,
+      "audio_seconds": 1.92,
+      "rtf": 0.3892,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/01_greeting_ryan.wav",
+      "wav_bytes": 92204,
+      "http_seconds": 0.7763,
+      "reused": true,
+      "asr_transcript": "こんにちは",
+      "asr_seconds": 1.1325,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "こんにちは"
+      ]
+    },
+    {
+      "phrase_index": 2,
+      "phrase_id": "thanks",
+      "text": "ありがとうございます。",
+      "speaker": "ono_anna",
+      "generation_seconds": 3.284,
+      "audio_seconds": 7.76,
+      "rtf": 0.4232,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/02_thanks_ono_anna.wav",
+      "wav_bytes": 372524,
+      "http_seconds": 3.3576,
+      "reused": true,
+      "asr_transcript": "え\nえ",
+      "asr_seconds": 1.1513,
+      "asr_exact_match": false,
+      "asr_cer": 1.0,
+      "asr_allowed_variants": [
+        "ありがとうございます"
+      ]
+    },
+    {
+      "phrase_index": 2,
+      "phrase_id": "thanks",
+      "text": "ありがとうございます。",
+      "speaker": "serena",
+      "generation_seconds": 1.3287,
+      "audio_seconds": 2.96,
+      "rtf": 0.4489,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/02_thanks_serena.wav",
+      "wav_bytes": 142124,
+      "http_seconds": 1.3613,
+      "reused": true,
+      "asr_transcript": "ありがとうございます",
+      "asr_seconds": 1.1233,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "ありがとうございます"
+      ]
+    },
+    {
+      "phrase_index": 2,
+      "phrase_id": "thanks",
+      "text": "ありがとうございます。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 1.5586,
+      "audio_seconds": 4.16,
+      "rtf": 0.3747,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/02_thanks_uncle_fu.wav",
+      "wav_bytes": 199724,
+      "http_seconds": 1.5904,
+      "reused": true,
+      "asr_transcript": "ありがとうございます",
+      "asr_seconds": 1.1181,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "ありがとうございます"
+      ]
+    },
+    {
+      "phrase_index": 2,
+      "phrase_id": "thanks",
+      "text": "ありがとうございます。",
+      "speaker": "ryan",
+      "generation_seconds": 1.0959,
+      "audio_seconds": 2.8,
+      "rtf": 0.3914,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/02_thanks_ryan.wav",
+      "wav_bytes": 134444,
+      "http_seconds": 1.1285,
+      "reused": true,
+      "asr_transcript": "ありがとうございます",
+      "asr_seconds": 1.131,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "ありがとうございます"
+      ]
+    },
+    {
+      "phrase_index": 3,
+      "phrase_id": "self_intro",
+      "text": "私は学生です。",
+      "speaker": "ono_anna",
+      "generation_seconds": 1.5497,
+      "audio_seconds": 4.16,
+      "rtf": 0.3725,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/03_self_intro_ono_anna.wav",
+      "wav_bytes": 199724,
+      "http_seconds": 1.5813,
+      "reused": true,
+      "asr_transcript": "私は学生です",
+      "asr_seconds": 1.1232,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "私は学生です"
+      ]
+    },
+    {
+      "phrase_index": 3,
+      "phrase_id": "self_intro",
+      "text": "私は学生です。",
+      "speaker": "serena",
+      "generation_seconds": 0.942,
+      "audio_seconds": 2.48,
+      "rtf": 0.3798,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/03_self_intro_serena.wav",
+      "wav_bytes": 119084,
+      "http_seconds": 0.9803,
+      "reused": true,
+      "asr_transcript": "私は学生です",
+      "asr_seconds": 1.1254,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "私は学生です"
+      ]
+    },
+    {
+      "phrase_index": 3,
+      "phrase_id": "self_intro",
+      "text": "私は学生です。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 1.729,
+      "audio_seconds": 4.72,
+      "rtf": 0.3663,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/03_self_intro_uncle_fu.wav",
+      "wav_bytes": 226604,
+      "http_seconds": 1.7584,
+      "reused": true,
+      "asr_transcript": "私は学生です",
+      "asr_seconds": 1.1201,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "私は学生です"
+      ]
+    },
+    {
+      "phrase_index": 3,
+      "phrase_id": "self_intro",
+      "text": "私は学生です。",
+      "speaker": "ryan",
+      "generation_seconds": 1.5158,
+      "audio_seconds": 3.44,
+      "rtf": 0.4406,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/03_self_intro_ryan.wav",
+      "wav_bytes": 165164,
+      "http_seconds": 1.551,
+      "reused": true,
+      "asr_transcript": "私は学生です",
+      "asr_seconds": 1.1186,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "私は学生です"
+      ]
+    },
+    {
+      "phrase_index": 4,
+      "phrase_id": "book",
+      "text": "これは本です。",
+      "speaker": "ono_anna",
+      "generation_seconds": 1.2711,
+      "audio_seconds": 3.36,
+      "rtf": 0.3783,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/04_book_ono_anna.wav",
+      "wav_bytes": 161324,
+      "http_seconds": 1.301,
+      "reused": true,
+      "asr_transcript": "これは本です",
+      "asr_seconds": 1.124,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "これは本です"
+      ]
+    },
+    {
+      "phrase_index": 4,
+      "phrase_id": "book",
+      "text": "これは本です。",
+      "speaker": "serena",
+      "generation_seconds": 0.9088,
+      "audio_seconds": 2.4,
+      "rtf": 0.3787,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/04_book_serena.wav",
+      "wav_bytes": 115244,
+      "http_seconds": 0.9385,
+      "reused": true,
+      "asr_transcript": "これは本です",
+      "asr_seconds": 1.1216,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "これは本です"
+      ]
+    },
+    {
+      "phrase_index": 4,
+      "phrase_id": "book",
+      "text": "これは本です。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 4.0203,
+      "audio_seconds": 10.32,
+      "rtf": 0.3896,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/04_book_uncle_fu.wav",
+      "wav_bytes": 495404,
+      "http_seconds": 4.0653,
+      "reused": true,
+      "asr_transcript": "お\nおー",
+      "asr_seconds": 1.123,
+      "asr_exact_match": false,
+      "asr_cer": 1.0,
+      "asr_allowed_variants": [
+        "これは本です"
+      ]
+    },
+    {
+      "phrase_index": 4,
+      "phrase_id": "book",
+      "text": "これは本です。",
+      "speaker": "ryan",
+      "generation_seconds": 1.1774,
+      "audio_seconds": 2.4,
+      "rtf": 0.4906,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/04_book_ryan.wav",
+      "wav_bytes": 115244,
+      "http_seconds": 1.2528,
+      "reused": true,
+      "asr_transcript": "これは本です",
+      "asr_seconds": 1.1302,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "これは本です"
+      ]
+    },
+    {
+      "phrase_index": 5,
+      "phrase_id": "blue",
+      "text": "あおです。",
+      "speaker": "ono_anna",
+      "generation_seconds": 0.8198,
+      "audio_seconds": 2.16,
+      "rtf": 0.3795,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/05_blue_ono_anna.wav",
+      "wav_bytes": 103724,
+      "http_seconds": 0.8504,
+      "reused": true,
+      "asr_transcript": "青です",
+      "asr_seconds": 1.1134,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "あおです",
+        "青です"
+      ]
+    },
+    {
+      "phrase_index": 5,
+      "phrase_id": "blue",
+      "text": "あおです。",
+      "speaker": "serena",
+      "generation_seconds": 0.594,
+      "audio_seconds": 1.44,
+      "rtf": 0.4125,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/05_blue_serena.wav",
+      "wav_bytes": 69164,
+      "http_seconds": 0.6224,
+      "reused": true,
+      "asr_transcript": "青です",
+      "asr_seconds": 1.1243,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "あおです",
+        "青です"
+      ]
+    },
+    {
+      "phrase_index": 5,
+      "phrase_id": "blue",
+      "text": "あおです。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 0.9268,
+      "audio_seconds": 2.48,
+      "rtf": 0.3737,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/05_blue_uncle_fu.wav",
+      "wav_bytes": 119084,
+      "http_seconds": 0.9625,
+      "reused": true,
+      "asr_transcript": "青です",
+      "asr_seconds": 1.1137,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "あおです",
+        "青です"
+      ]
+    },
+    {
+      "phrase_index": 5,
+      "phrase_id": "blue",
+      "text": "あおです。",
+      "speaker": "ryan",
+      "generation_seconds": 0.6293,
+      "audio_seconds": 1.52,
+      "rtf": 0.414,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/05_blue_ryan.wav",
+      "wav_bytes": 73004,
+      "http_seconds": 0.6542,
+      "reused": true,
+      "asr_transcript": "青です",
+      "asr_seconds": 1.1156,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "あおです",
+        "青です"
+      ]
+    },
+    {
+      "phrase_index": 6,
+      "phrase_id": "face",
+      "text": "かおです。",
+      "speaker": "ono_anna",
+      "generation_seconds": 1.102,
+      "audio_seconds": 2.56,
+      "rtf": 0.4305,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/06_face_ono_anna.wav",
+      "wav_bytes": 122924,
+      "http_seconds": 1.1324,
+      "reused": true,
+      "asr_transcript": "顔です",
+      "asr_seconds": 1.1256,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "かおです",
+        "顔です"
+      ]
+    },
+    {
+      "phrase_index": 6,
+      "phrase_id": "face",
+      "text": "かおです。",
+      "speaker": "serena",
+      "generation_seconds": 1.429,
+      "audio_seconds": 3.84,
+      "rtf": 0.3721,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/06_face_serena.wav",
+      "wav_bytes": 184364,
+      "http_seconds": 1.4566,
+      "reused": true,
+      "asr_transcript": "うーん\n顔です",
+      "asr_seconds": 1.1276,
+      "asr_exact_match": false,
+      "asr_cer": 1.0,
+      "asr_allowed_variants": [
+        "かおです",
+        "顔です"
+      ]
+    },
+    {
+      "phrase_index": 6,
+      "phrase_id": "face",
+      "text": "かおです。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 3.0232,
+      "audio_seconds": 7.92,
+      "rtf": 0.3817,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/06_face_uncle_fu.wav",
+      "wav_bytes": 380204,
+      "http_seconds": 3.0529,
+      "reused": true,
+      "asr_transcript": "ションゴー",
+      "asr_seconds": 1.1192,
+      "asr_exact_match": false,
+      "asr_cer": 1.25,
+      "asr_allowed_variants": [
+        "かおです",
+        "顔です"
+      ]
+    },
+    {
+      "phrase_index": 6,
+      "phrase_id": "face",
+      "text": "かおです。",
+      "speaker": "ryan",
+      "generation_seconds": 0.8831,
+      "audio_seconds": 1.68,
+      "rtf": 0.5257,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/06_face_ryan.wav",
+      "wav_bytes": 80684,
+      "http_seconds": 0.9302,
+      "reused": true,
+      "asr_transcript": "顔です",
+      "asr_seconds": 1.122,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "かおです",
+        "顔です"
+      ]
+    },
+    {
+      "phrase_index": 7,
+      "phrase_id": "above",
+      "text": "つくえのうえです。",
+      "speaker": "ono_anna",
+      "generation_seconds": 0.7725,
+      "audio_seconds": 2.0,
+      "rtf": 0.3862,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/07_above_ono_anna.wav",
+      "wav_bytes": 96044,
+      "http_seconds": 0.7989,
+      "reused": true,
+      "asr_transcript": "机の上です",
+      "asr_seconds": 1.1094,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "つくえのうえです",
+        "机の上です"
+      ]
+    },
+    {
+      "phrase_index": 7,
+      "phrase_id": "above",
+      "text": "つくえのうえです。",
+      "speaker": "serena",
+      "generation_seconds": 0.8924,
+      "audio_seconds": 2.32,
+      "rtf": 0.3846,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/07_above_serena.wav",
+      "wav_bytes": 111404,
+      "http_seconds": 0.9223,
+      "reused": true,
+      "asr_transcript": "机の上です",
+      "asr_seconds": 1.1195,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "つくえのうえです",
+        "机の上です"
+      ]
+    },
+    {
+      "phrase_index": 7,
+      "phrase_id": "above",
+      "text": "つくえのうえです。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 6.1986,
+      "audio_seconds": 15.68,
+      "rtf": 0.3953,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/07_above_uncle_fu.wav",
+      "wav_bytes": 752684,
+      "http_seconds": 6.2378,
+      "reused": true,
+      "asr_transcript": "スースー",
+      "asr_seconds": 1.1564,
+      "asr_exact_match": false,
+      "asr_cer": 1.0,
+      "asr_allowed_variants": [
+        "つくえのうえです",
+        "机の上です"
+      ]
+    },
+    {
+      "phrase_index": 7,
+      "phrase_id": "above",
+      "text": "つくえのうえです。",
+      "speaker": "ryan",
+      "generation_seconds": 1.4044,
+      "audio_seconds": 2.4,
+      "rtf": 0.5852,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/07_above_ryan.wav",
+      "wav_bytes": 115244,
+      "http_seconds": 1.469,
+      "reused": true,
+      "asr_transcript": "救えの上です",
+      "asr_seconds": 1.0784,
+      "asr_exact_match": false,
+      "asr_cer": 0.4,
+      "asr_allowed_variants": [
+        "つくえのうえです",
+        "机の上です"
+      ]
+    },
+    {
+      "phrase_index": 8,
+      "phrase_id": "station",
+      "text": "次は、池袋。池袋です。",
+      "speaker": "ono_anna",
+      "generation_seconds": 3.0126,
+      "audio_seconds": 8.08,
+      "rtf": 0.3728,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/08_station_ono_anna.wav",
+      "wav_bytes": 387884,
+      "http_seconds": 3.047,
+      "reused": true,
+      "asr_transcript": "次は池袋\n池袋です",
+      "asr_seconds": 1.0966,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "次は池袋池袋です"
+      ]
+    },
+    {
+      "phrase_index": 8,
+      "phrase_id": "station",
+      "text": "次は、池袋。池袋です。",
+      "speaker": "serena",
+      "generation_seconds": 2.4065,
+      "audio_seconds": 6.48,
+      "rtf": 0.3714,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/08_station_serena.wav",
+      "wav_bytes": 311084,
+      "http_seconds": 2.4417,
+      "reused": true,
+      "asr_transcript": "次は池袋\n池袋です",
+      "asr_seconds": 1.1337,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "次は池袋池袋です"
+      ]
+    },
+    {
+      "phrase_index": 8,
+      "phrase_id": "station",
+      "text": "次は、池袋。池袋です。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 4.3144,
+      "audio_seconds": 11.36,
+      "rtf": 0.3798,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/08_station_uncle_fu.wav",
+      "wav_bytes": 545324,
+      "http_seconds": 4.3486,
+      "reused": true,
+      "asr_transcript": "次は池袋\n一計",
+      "asr_seconds": 1.1275,
+      "asr_exact_match": false,
+      "asr_cer": 0.5,
+      "asr_allowed_variants": [
+        "次は池袋池袋です"
+      ]
+    },
+    {
+      "phrase_index": 8,
+      "phrase_id": "station",
+      "text": "次は、池袋。池袋です。",
+      "speaker": "ryan",
+      "generation_seconds": 1.9007,
+      "audio_seconds": 4.4,
+      "rtf": 0.432,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/08_station_ryan.wav",
+      "wav_bytes": 211244,
+      "http_seconds": 1.9472,
+      "reused": true,
+      "asr_transcript": "次は池袋\n池袋です",
+      "asr_seconds": 1.1079,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "次は池袋池袋です"
+      ]
+    },
+    {
+      "phrase_index": 9,
+      "phrase_id": "question",
+      "text": "これは何ですか。",
+      "speaker": "ono_anna",
+      "generation_seconds": 1.2771,
+      "audio_seconds": 3.36,
+      "rtf": 0.3801,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/09_question_ono_anna.wav",
+      "wav_bytes": 161324,
+      "http_seconds": 1.3043,
+      "reused": true,
+      "asr_transcript": "これは何ですか",
+      "asr_seconds": 1.0685,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "これは何ですか"
+      ]
+    },
+    {
+      "phrase_index": 9,
+      "phrase_id": "question",
+      "text": "これは何ですか。",
+      "speaker": "serena",
+      "generation_seconds": 1.4034,
+      "audio_seconds": 3.76,
+      "rtf": 0.3733,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/09_question_serena.wav",
+      "wav_bytes": 180524,
+      "http_seconds": 1.4316,
+      "reused": true,
+      "asr_transcript": "これは何ですか",
+      "asr_seconds": 1.0637,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "これは何ですか"
+      ]
+    },
+    {
+      "phrase_index": 9,
+      "phrase_id": "question",
+      "text": "これは何ですか。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 1.7298,
+      "audio_seconds": 4.64,
+      "rtf": 0.3728,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/09_question_uncle_fu.wav",
+      "wav_bytes": 222764,
+      "http_seconds": 1.758,
+      "reused": true,
+      "asr_transcript": "これは何ですか",
+      "asr_seconds": 1.0694,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "これは何ですか"
+      ]
+    },
+    {
+      "phrase_index": 9,
+      "phrase_id": "question",
+      "text": "これは何ですか。",
+      "speaker": "ryan",
+      "generation_seconds": 1.2816,
+      "audio_seconds": 3.44,
+      "rtf": 0.3726,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/09_question_ryan.wav",
+      "wav_bytes": 165164,
+      "http_seconds": 1.3044,
+      "reused": true,
+      "asr_transcript": "これは何ですか",
+      "asr_seconds": 1.0814,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "これは何ですか"
+      ]
+    },
+    {
+      "phrase_index": 10,
+      "phrase_id": "farewell",
+      "text": "また明日。",
+      "speaker": "ono_anna",
+      "generation_seconds": 0.743,
+      "audio_seconds": 1.92,
+      "rtf": 0.387,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/10_farewell_ono_anna.wav",
+      "wav_bytes": 92204,
+      "http_seconds": 0.7721,
+      "reused": true,
+      "asr_transcript": "また明日",
+      "asr_seconds": 1.0695,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "また明日"
+      ]
+    },
+    {
+      "phrase_index": 10,
+      "phrase_id": "farewell",
+      "text": "また明日。",
+      "speaker": "serena",
+      "generation_seconds": 1.2797,
+      "audio_seconds": 3.44,
+      "rtf": 0.372,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/10_farewell_serena.wav",
+      "wav_bytes": 165164,
+      "http_seconds": 1.3047,
+      "reused": true,
+      "asr_transcript": "また明日",
+      "asr_seconds": 1.0589,
+      "asr_exact_match": true,
+      "asr_cer": 0.0,
+      "asr_allowed_variants": [
+        "また明日"
+      ]
+    },
+    {
+      "phrase_index": 10,
+      "phrase_id": "farewell",
+      "text": "また明日。",
+      "speaker": "uncle_fu",
+      "generation_seconds": 1.5266,
+      "audio_seconds": 4.08,
+      "rtf": 0.3742,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/10_farewell_uncle_fu.wav",
+      "wav_bytes": 195884,
+      "http_seconds": 1.5575,
+      "reused": true,
+      "asr_transcript": "またああして",
+      "asr_seconds": 1.062,
+      "asr_exact_match": false,
+      "asr_cer": 1.0,
+      "asr_allowed_variants": [
+        "また明日"
+      ]
+    },
+    {
+      "phrase_index": 10,
+      "phrase_id": "farewell",
+      "text": "また明日。",
+      "speaker": "ryan",
+      "generation_seconds": 1.6098,
+      "audio_seconds": 4.32,
+      "rtf": 0.3726,
+      "first_chunk_seconds": null,
+      "wav": "audio/qwen06b-speaker-sweep/10_farewell_ryan.wav",
+      "wav_bytes": 207404,
+      "http_seconds": 1.6406,
+      "reused": true,
+      "asr_transcript": "またあすだ",
+      "asr_seconds": 1.0637,
+      "asr_exact_match": false,
+      "asr_cer": 0.75,
+      "asr_allowed_variants": [
+        "また明日"
+      ]
+    }
+  ],
+  "kotoba_whisper_v2_q5_0": {
+    "endpoint": "http://127.0.0.1:8769/inference",
+    "normalization": "NFKC; whitespace and Japanese punctuation removed; listed kana/kanji variants accepted",
+    "allowed_kanji_variants": {
+      "blue": [
+        "あおです。",
+        "青です。"
+      ],
+      "face": [
+        "かおです。",
+        "顔です。"
+      ],
+      "above": [
+        "つくえのうえです。",
+        "机の上です。"
+      ]
+    },
+    "speaker_summary": {
+      "ono_anna": {
+        "clips": 10,
+        "asr_exact_matches": 9,
+        "mean_cer": 0.1,
+        "mean_generation_seconds": 1.6539,
+        "mean_audio_seconds": 4.024
+      },
+      "serena": {
+        "clips": 10,
+        "asr_exact_matches": 9,
+        "mean_cer": 0.1,
+        "mean_generation_seconds": 1.2232,
+        "mean_audio_seconds": 3.12
+      },
+      "uncle_fu": {
+        "clips": 10,
+        "asr_exact_matches": 5,
+        "mean_cer": 0.475,
+        "mean_generation_seconds": 2.5837,
+        "mean_audio_seconds": 6.744
+      },
+      "ryan": {
+        "clips": 10,
+        "asr_exact_matches": 8,
+        "mean_cer": 0.115,
+        "mean_generation_seconds": 1.2245,
+        "mean_audio_seconds": 2.832
+      }
+    },
+    "scope_note": "Synthetic TTS-to-ASR diagnostic only; not a human pronunciation score or independent native-speaker review."
+  },
+  "scope_note": "Same 0.6B checkpoint and sampling settings; generation timings are operational observations, not voice-quality scores. Human ratings are collected separately."
+}

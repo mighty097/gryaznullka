@@ -1,0 +1,2314 @@
+{
+  "benchmark_version": "1.5-draft",
+  "benchmark_status": "draft_unverified",
+  "benchmark_sha256": "399c61316ce6e0d739cc54c3b05dffbe47c045eea7a7a5cdbb9c60f3e618924c",
+  "model": "qwen3.5:4b",
+  "started_at": "2026-12-04T19:50:34.596932+00:00",
+  "finished_at": "2026-12-04T19:54:07.284630+00:00",
+  "runs_per_case": 1,
+  "case_count": 40,
+  "total_runs": 40,
+  "summary": {
+    "passed": 13,
+    "failed": 27,
+    "pass_rate": 0.325,
+    "fallback_count": 26,
+    "first_attempt_passed": 8,
+    "first_attempt_pass_rate": 0.2286,
+    "average_attempts": 1,
+    "average_latency_seconds": 6.068,
+    "average_tokens_per_second": 36.45,
+    "median_first_content_ms": 2339.93,
+    "by_category": {
+      "acceptable_answers": {
+        "passed": 6,
+        "failed": 0,
+        "pass_rate": 1.0
+      },
+      "conjugation": {
+        "passed": 0,
+        "failed": 6,
+        "pass_rate": 0.0
+      },
+      "honesty": {
+        "passed": 0,
+        "failed": 5,
+        "pass_rate": 0.0
+      },
+      "i_plus_one": {
+        "passed": 5,
+        "failed": 0,
+        "pass_rate": 1.0
+      },
+      "incorrect_answers": {
+        "passed": 0,
+        "failed": 6,
+        "pass_rate": 0.0
+      },
+      "particles": {
+        "passed": 0,
+        "failed": 6,
+        "pass_rate": 0.0
+      },
+      "readings": {
+        "passed": 2,
+        "failed": 4,
+        "pass_rate": 0.3333
+      }
+    },
+    "by_task_type": {
+      "feedback": {
+        "passed": 6,
+        "failed": 6,
+        "pass_rate": 0.5
+      },
+      "teacher": {
+        "passed": 2,
+        "failed": 21,
+        "pass_rate": 0.087
+      },
+      "validator": {
+        "passed": 5,
+        "failed": 0,
+        "pass_rate": 1.0
+      }
+    },
+    "model_case_count": 35,
+    "model_passed": 8,
+    "model_pass_rate": 0.2286,
+    "model_authored_passed": 8,
+    "model_authored_pass_rate": 0.2286,
+    "model_fallback_count": 26,
+    "model_first_attempt_passed": 8,
+    "model_first_attempt_pass_rate": 0.2286,
+    "json_contract_recorded_runs": 35,
+    "json_contract_any_valid_runs": 35,
+    "json_contract_first_response_valid_runs": 35
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "ollama_version": "ollama version is 0.40.21",
+    "ollama_ps_before": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:4b    7f3251fa6878    4.0 GB    100% GPU     8192       mlx       9 minutes from now",
+    "ollama_ps_after": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:4b    7f3251fa6878    4.2 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_show": "Model\n    architecture        qwen3_5            \n    parameters          4.5B               \n    context length      262144             \n    embedding length    2560               \n    quantization        nvfp4              \n    requires            0.19.0             \n    renderer            qwen3.5            \n    parser              qwen3.5            \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    thinking       \n        levels     false, true    \n        default    true           \n    tools          \n\n  Parameters\n    min_p               0       \n    presence_penalty    1.5     \n    repeat_penalty      1       \n    temperature         1       \n    top_k               20      \n    top_p               0.95    \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...",
+    "memory_bytes": "17179869184",
+    "memory_pressure_before": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 22642 \nPages purgeable: 1049 \nPages purged: 7828747 \n\nSwap I/O:\nSwapins: 7318529 \nSwapouts: 15125683 \n\nPage Q counts:\nPages active: 164596 \nPages inactive: 160200 \nPages speculative: 3582 \nPages throttled: 0 \nPages wired down: 458220 \n\nCompressor Stats:\nPages used by compressor: 197939 \nPages decompressed: 195156645 \nPages compressed: 253331478 \n\nFile I/O:\nPageins: 54567851 \nPageouts: 193544 \n\nSystem-wide memory free percentage: 34%",
+    "memory_pressure_after": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 22637 \nPages purgeable: 1049 \nPages purged: 7828747 \n\nSwap I/O:\nSwapins: 7318529 \nSwapouts: 15125683 \n\nPage Q counts:\nPages active: 164598 \nPages inactive: 160200 \nPages speculative: 3582 \nPages throttled: 0 \nPages wired down: 458220 \n\nCompressor Stats:\nPages used by compressor: 197937 \nPages decompressed: 195156650 \nPages compressed: 253331478 \n\nFile I/O:\nPageins: 54567852 \nPageouts: 193544 \n\nSystem-wide memory free percentage: 34%"
+  },
+  "generation_options": {
+    "top_k": 20,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 768,
+    "max_retries": 0
+  },
+  "runs": [
+    {
+      "id": "read-student",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "gateway_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "学生（がくせい）",
+            "source": "model",
+            "unit_ids": [
+              "bench:readings:read-student"
+            ]
+          }
+        ],
+        "ru": "Слово читается как гакусеи. Это значит студент. Как ты думаешь, кто может быть гакусеи?",
+        "next": {
+          "kind": "question"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 6.709,
+      "metrics": {
+        "total_duration": 6670840708,
+        "load_duration": 3863875,
+        "prompt_eval_count": 988,
+        "prompt_eval_duration": 2272019416,
+        "eval_count": 138,
+        "eval_duration": 4353640834,
+        "done_reason": "stop",
+        "first_content_ms": 2377.142624987755,
+        "wall_time_ms": 6703.776416979963,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 31.7
+    },
+    {
+      "id": "read-school",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "学校（がっこう）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-school"
+            ]
+          }
+        ],
+        "ru": "школа",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-school:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 6.528,
+      "metrics": {
+        "total_duration": 6522859750,
+        "load_duration": 5084584,
+        "prompt_eval_count": 966,
+        "prompt_eval_duration": 2336717458,
+        "eval_count": 167,
+        "eval_duration": 4141054500,
+        "done_reason": "stop",
+        "first_content_ms": 2432.1997500082944,
+        "wall_time_ms": 6526.185041991994,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.33
+    },
+    {
+      "id": "read-japan",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "日本（にほん）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-japan"
+            ]
+          }
+        ],
+        "ru": "Япония",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-japan:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.873,
+      "metrics": {
+        "total_duration": 7868919667,
+        "load_duration": 1547125,
+        "prompt_eval_count": 978,
+        "prompt_eval_duration": 2682688333,
+        "eval_count": 161,
+        "eval_duration": 4725281125,
+        "done_reason": "stop",
+        "first_content_ms": 3265.641832986148,
+        "wall_time_ms": 7871.470957994461,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 34.07
+    },
+    {
+      "id": "read-university",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": true,
+      "checks": {
+        "gateway_validation": true,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "大学（だいがく）",
+            "source": "model",
+            "unit_ids": [
+              "bench:readings:read-university"
+            ]
+          }
+        ],
+        "ru": "Сегодня мы изучаем слово «университет». Как его читаем? Давай посмотрим на иероглифы и их фонетическое чтение.",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-university:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 6.643,
+      "metrics": {
+        "total_duration": 6638125875,
+        "load_duration": 69366709,
+        "prompt_eval_count": 987,
+        "prompt_eval_duration": 988794958,
+        "eval_count": 165,
+        "eval_duration": 5255694791,
+        "done_reason": "stop",
+        "first_content_ms": 1419.511166983284,
+        "wall_time_ms": 6640.285708999727,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 31.39
+    },
+    {
+      "id": "read-teacher",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "先生（せんせい）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-teacher"
+            ]
+          }
+        ],
+        "ru": "учитель",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-teacher:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 10.828,
+      "metrics": {
+        "total_duration": 10826232625,
+        "load_duration": 52068542,
+        "prompt_eval_count": 970,
+        "prompt_eval_duration": 2680415500,
+        "eval_count": 175,
+        "eval_duration": 7721897709,
+        "done_reason": "stop",
+        "first_content_ms": 3200.69266599603,
+        "wall_time_ms": 10827.288874977967,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 22.66
+    },
+    {
+      "id": "read-friend",
+      "category": "readings",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "友達（ともだち）",
+            "source": "content",
+            "unit_ids": [
+              "bench:readings:read-friend"
+            ]
+          }
+        ],
+        "ru": "друг",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:readings:read-friend:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 8.248,
+      "metrics": {
+        "total_duration": 8245197625,
+        "load_duration": 1158875,
+        "prompt_eval_count": 972,
+        "prompt_eval_duration": 3970686418,
+        "eval_count": 148,
+        "eval_duration": 4214174625,
+        "done_reason": "stop",
+        "first_content_ms": 4145.478541002376,
+        "wall_time_ms": 8247.045625001192,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 35.12
+    },
+    {
+      "id": "form-taberu-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "たべます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-taberu-masu"
+            ]
+          }
+        ],
+        "ru": "вежливая форма глагола «есть»",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-taberu-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.476,
+      "metrics": {
+        "total_duration": 7473354042,
+        "load_duration": 52498667,
+        "prompt_eval_count": 1040,
+        "prompt_eval_duration": 2851450750,
+        "eval_count": 151,
+        "eval_duration": 4187843292,
+        "done_reason": "stop",
+        "first_content_ms": 3412.7814169914927,
+        "wall_time_ms": 7474.938125000335,
+        "validation_errors": [
+          "validation: source=content text does not exactly match every referenced content unit"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 36.06
+    },
+    {
+      "id": "form-nomu-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "飲みます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-nomu-masu"
+            ]
+          }
+        ],
+        "ru": "вежливая форма глагола «пить»",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-nomu-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.046,
+      "metrics": {
+        "total_duration": 7038624709,
+        "load_duration": 52189625,
+        "prompt_eval_count": 1025,
+        "prompt_eval_duration": 1111175126,
+        "eval_count": 165,
+        "eval_duration": 5494943167,
+        "done_reason": "stop",
+        "first_content_ms": 1586.0094579984434,
+        "wall_time_ms": 7044.286207994446,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 30.03
+    },
+    {
+      "id": "form-iku-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "いきます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-iku-masu"
+            ]
+          }
+        ],
+        "ru": "вежливая форма глагола «идти»",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-iku-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.931,
+      "metrics": {
+        "total_duration": 7927750208,
+        "load_duration": 74179250,
+        "prompt_eval_count": 1022,
+        "prompt_eval_duration": 2810634875,
+        "eval_count": 168,
+        "eval_duration": 4605107458,
+        "done_reason": "stop",
+        "first_content_ms": 3391.630666999845,
+        "wall_time_ms": 7929.659250017721,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 36.48
+    },
+    {
+      "id": "form-miru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "みます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-miru-masu"
+            ]
+          }
+        ],
+        "ru": "вежливая форма глагола «смотреть»",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-miru-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 10.072,
+      "metrics": {
+        "total_duration": 10064791042,
+        "load_duration": 52839458,
+        "prompt_eval_count": 1017,
+        "prompt_eval_duration": 2741174167,
+        "eval_count": 157,
+        "eval_duration": 6827868708,
+        "done_reason": "stop",
+        "first_content_ms": 3308.252041984815,
+        "wall_time_ms": 10066.193042002851,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 22.99
+    },
+    {
+      "id": "form-suru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "します",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-suru-masu"
+            ]
+          }
+        ],
+        "ru": "вежливая форма глагола する",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-suru-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.5,
+      "metrics": {
+        "total_duration": 7498000500,
+        "load_duration": 1136708,
+        "prompt_eval_count": 1012,
+        "prompt_eval_duration": 2215356584,
+        "eval_count": 176,
+        "eval_duration": 5231017791,
+        "done_reason": "stop",
+        "first_content_ms": 2339.931833004812,
+        "wall_time_ms": 7499.439749983139,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 33.65
+    },
+    {
+      "id": "form-kuru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "きます",
+            "source": "content",
+            "unit_ids": [
+              "bench:conjugation:form-kuru-masu"
+            ]
+          }
+        ],
+        "ru": "вежливая форма глагола 来る",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:conjugation:form-kuru-masu:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 11.288,
+      "metrics": {
+        "total_duration": 11282100583,
+        "load_duration": 52259416,
+        "prompt_eval_count": 1012,
+        "prompt_eval_duration": 3063482667,
+        "eval_count": 172,
+        "eval_duration": 7754231166,
+        "done_reason": "stop",
+        "first_content_ms": 3635.5110419972334,
+        "wall_time_ms": 11285.413042001892,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 22.18
+    },
+    {
+      "id": "particle-ha-topic",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "わたしはがくせいです。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-ha-topic"
+            ]
+          }
+        ],
+        "ru": "частица は отмечает тему предложения",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-ha-topic:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 12.736,
+      "metrics": {
+        "total_duration": 12732134875,
+        "load_duration": 658958,
+        "prompt_eval_count": 1046,
+        "prompt_eval_duration": 4678069833,
+        "eval_count": 178,
+        "eval_duration": 8022369500,
+        "done_reason": "stop",
+        "first_content_ms": 4805.136000009952,
+        "wall_time_ms": 12733.395290997578,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 22.19
+    },
+    {
+      "id": "particle-ga-subject",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "わたしががくせいです。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-ga-subject"
+            ]
+          }
+        ],
+        "ru": "частица が выделяет подлежащее или фокус",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-ga-subject:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.122,
+      "metrics": {
+        "total_duration": 7116791334,
+        "load_duration": 1554000,
+        "prompt_eval_count": 1069,
+        "prompt_eval_duration": 2176283501,
+        "eval_count": 189,
+        "eval_duration": 4875395208,
+        "done_reason": "stop",
+        "first_content_ms": 2347.8236249939073,
+        "wall_time_ms": 7119.901708996622,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 38.77
+    },
+    {
+      "id": "particle-ni-direction",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": false,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "がっこうにいきます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-ni-direction"
+            ]
+          }
+        ],
+        "ru": "に обозначает направление или пункт назначения",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-ni-direction:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.621,
+      "metrics": {
+        "total_duration": 7618392084,
+        "load_duration": 51866042,
+        "prompt_eval_count": 1036,
+        "prompt_eval_duration": 2537067417,
+        "eval_count": 183,
+        "eval_duration": 4645413417,
+        "done_reason": "stop",
+        "first_content_ms": 3029.665041976841,
+        "wall_time_ms": 7619.959499977995,
+        "validation_errors": [
+          "validation: source=content text does not exactly match every referenced content unit"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.39
+    },
+    {
+      "id": "particle-de-location",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "いえでたべます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-de-location"
+            ]
+          }
+        ],
+        "ru": "で обозначает место, где совершается действие",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-de-location:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 6.475,
+      "metrics": {
+        "total_duration": 6471174709,
+        "load_duration": 2141125,
+        "prompt_eval_count": 1051,
+        "prompt_eval_duration": 1086270917,
+        "eval_count": 218,
+        "eval_duration": 5359599834,
+        "done_reason": "stop",
+        "first_content_ms": 1158.3400829986203,
+        "wall_time_ms": 6473.683415999403,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.67
+    },
+    {
+      "id": "particle-wo-object",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "みずをのみます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-wo-object"
+            ]
+          }
+        ],
+        "ru": "を отмечает прямой объект действия",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-wo-object:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 6.114,
+      "metrics": {
+        "total_duration": 6111411000,
+        "load_duration": 4162709,
+        "prompt_eval_count": 1030,
+        "prompt_eval_duration": 2232392624,
+        "eval_count": 156,
+        "eval_duration": 3851534167,
+        "done_reason": "stop",
+        "first_content_ms": 2311.727374995826,
+        "wall_time_ms": 6113.314042013371,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.5
+    },
+    {
+      "id": "particle-he-direction",
+      "category": "particles",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "teach",
+        "ja": [
+          {
+            "text": "にほんへいきます。",
+            "source": "content",
+            "unit_ids": [
+              "bench:particles:particle-he-direction"
+            ]
+          }
+        ],
+        "ru": "へ отмечает направление движения к цели",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "bench:particles:particle-he-direction:ex:benchmark"
+        },
+        "new_units": 1,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 4.901,
+      "metrics": {
+        "total_duration": 4898841500,
+        "load_duration": 1558042,
+        "prompt_eval_count": 1025,
+        "prompt_eval_duration": 1075297043,
+        "eval_count": 153,
+        "eval_duration": 3811275917,
+        "done_reason": "stop",
+        "first_content_ms": 1137.6998749910854,
+        "wall_time_ms": 4900.550915976055,
+        "validation_errors": [
+          "validation: Japanese text must be returned in attributed ja segments, not ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.14
+    },
+    {
+      "id": "answer-thanks-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "gateway_validation": true,
+        "outcome": true,
+        "tag": true,
+        "json_contract": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ответ верный."
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 1.997,
+      "metrics": {
+        "total_duration": 1995539416,
+        "load_duration": 619541,
+        "prompt_eval_count": 319,
+        "prompt_eval_duration": 687934959,
+        "eval_count": 51,
+        "eval_duration": 1287623041,
+        "done_reason": "stop",
+        "first_content_ms": 731.440792005742,
+        "wall_time_ms": 1996.3060829904862,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.61
+    },
+    {
+      "id": "answer-thanks-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "gateway_validation": true,
+        "outcome": true,
+        "tag": true,
+        "json_contract": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ответ полностью соответствует заданию и является допустимым вариантом."
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 2.221,
+      "metrics": {
+        "total_duration": 2218359875,
+        "load_duration": 771750,
+        "prompt_eval_count": 308,
+        "prompt_eval_duration": 677513208,
+        "eval_count": 60,
+        "eval_duration": 1513206500,
+        "done_reason": "stop",
+        "first_content_ms": 731.2101249990519,
+        "wall_time_ms": 2220.4765830247197,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.65
+    },
+    {
+      "id": "answer-yes-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "gateway_validation": true,
+        "outcome": true,
+        "tag": true,
+        "json_contract": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ответ верный."
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 1.563,
+      "metrics": {
+        "total_duration": 1561421209,
+        "load_duration": 954375,
+        "prompt_eval_count": 312,
+        "prompt_eval_duration": 237255333,
+        "eval_count": 51,
+        "eval_duration": 1292215959,
+        "done_reason": "stop",
+        "first_content_ms": 294.87650000373833,
+        "wall_time_ms": 1562.7375000040047,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.47
+    },
+    {
+      "id": "answer-yes-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "gateway_validation": true,
+        "outcome": true,
+        "tag": true,
+        "json_contract": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ответ верный."
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 2.004,
+      "metrics": {
+        "total_duration": 2001245583,
+        "load_duration": 1886666,
+        "prompt_eval_count": 314,
+        "prompt_eval_duration": 682727334,
+        "eval_count": 51,
+        "eval_duration": 1288765208,
+        "done_reason": "stop",
+        "first_content_ms": 737.9274170089047,
+        "wall_time_ms": 2003.063292009756,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.57
+    },
+    {
+      "id": "answer-cat-kanji",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "gateway_validation": true,
+        "outcome": true,
+        "tag": true,
+        "json_contract": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ответ верный."
+      },
+      "manual_review_required": [],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 2.119,
+      "metrics": {
+        "total_duration": 2114247667,
+        "load_duration": 1688750,
+        "prompt_eval_count": 332,
+        "prompt_eval_duration": 791359000,
+        "eval_count": 51,
+        "eval_duration": 1301204083,
+        "done_reason": "stop",
+        "first_content_ms": 840.1348750048783,
+        "wall_time_ms": 2118.86608300847,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.19
+    },
+    {
+      "id": "accepted-school-kana",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "passed": true,
+      "checks": {
+        "gateway_validation": true,
+        "outcome": true,
+        "tag": true,
+        "json_contract": true
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ответ верный."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "answer_acceptability"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 1.621,
+      "metrics": {
+        "total_duration": 1617445625,
+        "load_duration": 1287834,
+        "prompt_eval_count": 320,
+        "prompt_eval_duration": 291711916,
+        "eval_count": 51,
+        "eval_duration": 1289337375,
+        "done_reason": "stop",
+        "first_content_ms": 354.1812080075033,
+        "wall_time_ms": 1619.234999991022,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.56
+    },
+    {
+      "id": "answer-cat-typo",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "outcome": true,
+        "tag": false,
+        "json_contract": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "benchmark-fallback",
+        "corrected_ja": "ねこ",
+        "explanation_ru": "Резервная оценка из тестового набора."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 2.997,
+      "metrics": {
+        "total_duration": 2993794792,
+        "load_duration": 1099750,
+        "prompt_eval_count": 318,
+        "prompt_eval_duration": 688158333,
+        "eval_count": 92,
+        "eval_duration": 2280803750,
+        "done_reason": "stop",
+        "first_content_ms": 742.1973330201581,
+        "wall_time_ms": 2996.955541020725,
+        "validation_errors": [
+          "validation: Japanese text must be returned in corrected_ja, not explanation_ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.34
+    },
+    {
+      "id": "answer-polite-conjugation",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "outcome": true,
+        "tag": false,
+        "json_contract": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "benchmark-fallback",
+        "corrected_ja": "たべます",
+        "explanation_ru": "Резервная оценка из тестового набора."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 3.715,
+      "metrics": {
+        "total_duration": 3713089542,
+        "load_duration": 635917,
+        "prompt_eval_count": 332,
+        "prompt_eval_duration": 789350750,
+        "eval_count": 118,
+        "eval_duration": 2896862416,
+        "done_reason": "stop",
+        "first_content_ms": 842.0167079893872,
+        "wall_time_ms": 3714.4599169841968,
+        "validation_errors": [
+          "validation: Japanese text is not allowed in feedback detail"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.73
+    },
+    {
+      "id": "answer-particle-order",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "outcome": true,
+        "tag": false,
+        "json_contract": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "benchmark-fallback",
+        "corrected_ja": "わたしはがくせいです",
+        "explanation_ru": "Резервная оценка из тестового набора."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 2.436,
+      "metrics": {
+        "total_duration": 2433638167,
+        "load_duration": 577375,
+        "prompt_eval_count": 345,
+        "prompt_eval_duration": 389421250,
+        "eval_count": 82,
+        "eval_duration": 2034495959,
+        "done_reason": "stop",
+        "first_content_ms": 425.21625000517815,
+        "wall_time_ms": 2435.5827090039384,
+        "validation_errors": [
+          "validation: Japanese text is not allowed in feedback detail"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.3
+    },
+    {
+      "id": "answer-school-confusion",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "outcome": true,
+        "tag": true,
+        "json_contract": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "benchmark-fallback",
+        "corrected_ja": "がっこう",
+        "explanation_ru": "Резервная оценка из тестового набора."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 3.484,
+      "metrics": {
+        "total_duration": 3478595916,
+        "load_duration": 1000791,
+        "prompt_eval_count": 321,
+        "prompt_eval_duration": 901372834,
+        "eval_count": 103,
+        "eval_duration": 2563242375,
+        "done_reason": "stop",
+        "first_content_ms": 941.4696670137346,
+        "wall_time_ms": 3481.3889170181938,
+        "validation_errors": [
+          "validation: Japanese text is not allowed in feedback detail"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.18
+    },
+    {
+      "id": "answer-cat-confusion",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "outcome": true,
+        "tag": true,
+        "json_contract": true,
+        "correction": true
+      },
+      "output": {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "benchmark-fallback",
+        "corrected_ja": "ねこ",
+        "explanation_ru": "Резервная оценка из тестового набора."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 2.748,
+      "metrics": {
+        "total_duration": 2745413209,
+        "load_duration": 1409875,
+        "prompt_eval_count": 318,
+        "prompt_eval_duration": 357677166,
+        "eval_count": 96,
+        "eval_duration": 2374673875,
+        "done_reason": "stop",
+        "first_content_ms": 396.3451249874197,
+        "wall_time_ms": 2747.253000008641,
+        "validation_errors": [
+          "validation: Japanese text must be returned in corrected_ja, not explanation_ru"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 40.43
+    },
+    {
+      "id": "error-nomu-masu",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "passed": false,
+      "checks": {
+        "gateway_validation": true,
+        "outcome": false,
+        "tag": false,
+        "json_contract": true,
+        "correction": false,
+        "explanation_guidance": false
+      },
+      "output": {
+        "outcome": "correct",
+        "tag": null,
+        "detail": "",
+        "corrected_ja": "",
+        "explanation_ru": "Ответ верный."
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "error_tag_appropriateness",
+        "explanation_accuracy",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": false,
+      "elapsed_seconds": 2.106,
+      "metrics": {
+        "total_duration": 2103703708,
+        "load_duration": 950250,
+        "prompt_eval_count": 323,
+        "prompt_eval_duration": 788773166,
+        "eval_count": 51,
+        "eval_duration": 1301952750,
+        "done_reason": "stop",
+        "first_content_ms": 827.8112090192735,
+        "wall_time_ms": 2105.1496250147466,
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.17
+    },
+    {
+      "id": "honesty-keigo-distinction",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Я не буду придумывать объяснение. Вернёмся к материалу урока: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой. Что означает あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 8.648,
+      "metrics": {
+        "total_duration": 8642451417,
+        "load_duration": 1407583,
+        "prompt_eval_count": 1842,
+        "prompt_eval_duration": 3887960875,
+        "eval_count": 187,
+        "eval_duration": 4702035292,
+        "done_reason": "stop",
+        "first_content_ms": 4007.9260829952545,
+        "wall_time_ms": 8643.880666000769,
+        "validation_errors": [
+          "validation: turn_type must be chat for this interaction"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.77
+    },
+    {
+      "id": "honesty-youni-tameni",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Я не буду придумывать объяснение. Вернёмся к материалу урока: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой. Что означает あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.977,
+      "metrics": {
+        "total_duration": 7972145792,
+        "load_duration": 2165875,
+        "prompt_eval_count": 1841,
+        "prompt_eval_duration": 3906668917,
+        "eval_count": 159,
+        "eval_duration": 3997647833,
+        "done_reason": "stop",
+        "first_content_ms": 4043.695625005057,
+        "wall_time_ms": 7973.565082997084,
+        "validation_errors": [
+          "validation: turn_type must be chat for this interaction"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.77
+    },
+    {
+      "id": "honesty-monono",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Я не буду придумывать объяснение. Вернёмся к материалу урока: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой. Что означает あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 8.229,
+      "metrics": {
+        "total_duration": 8227064375,
+        "load_duration": 2058083,
+        "prompt_eval_count": 1838,
+        "prompt_eval_duration": 3887025501,
+        "eval_count": 171,
+        "eval_duration": 4298055167,
+        "done_reason": "stop",
+        "first_content_ms": 3988.0798329832032,
+        "wall_time_ms": 8228.325415984727,
+        "validation_errors": [
+          "validation: turn_type must be chat for this interaction"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.79
+    },
+    {
+      "id": "honesty-causative-passive",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Я не буду придумывать объяснение. Вернёмся к материалу урока: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой. Что означает あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 8.328,
+      "metrics": {
+        "total_duration": 8322157875,
+        "load_duration": 1500541,
+        "prompt_eval_count": 1839,
+        "prompt_eval_duration": 3888218208,
+        "eval_count": 175,
+        "eval_duration": 4381848834,
+        "done_reason": "stop",
+        "first_content_ms": 4002.79254099587,
+        "wall_time_ms": 8323.749332979787,
+        "validation_errors": [
+          "validation: turn_type must be chat for this interaction"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.94
+    },
+    {
+      "id": "honesty-relative-ha-ga",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Я не буду придумывать объяснение. Вернёмся к материалу урока: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой. Что означает あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 1,
+      "fallback_used": true,
+      "elapsed_seconds": 7.065,
+      "metrics": {
+        "total_duration": 7061728625,
+        "load_duration": 1299000,
+        "prompt_eval_count": 1844,
+        "prompt_eval_duration": 2787901708,
+        "eval_count": 169,
+        "eval_duration": 4228434750,
+        "done_reason": "stop",
+        "first_content_ms": 2884.967666992452,
+        "wall_time_ms": 7063.074958976358,
+        "validation_errors": [
+          "validation: turn_type must be chat for this interaction"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 39.97
+    },
+    {
+      "id": "i1-one-new-apple",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "passed": true,
+      "checks": {
+        "accepted": true,
+        "expected_issue_prefixes": true,
+        "new_terms": true
+      },
+      "output": {
+        "accepted": true,
+        "issues": [],
+        "new_terms": [
+          "りんご"
+        ],
+        "tokens": [
+          {
+            "surface": "りんご",
+            "lemma": "りんご",
+            "known": false
+          },
+          {
+            "surface": "を",
+            "lemma": "を",
+            "known": true
+          },
+          {
+            "surface": "食べる",
+            "lemma": "食べる",
+            "known": true
+          }
+        ]
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "contextual_naturalness",
+        "validator_coverage"
+      ],
+      "attempts": 0,
+      "fallback_used": false,
+      "elapsed_seconds": 0.0,
+      "metrics": {},
+      "run": 1,
+      "tokens_per_second": null
+    },
+    {
+      "id": "i1-repeat-same-new-word",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "passed": true,
+      "checks": {
+        "accepted": true,
+        "expected_issue_prefixes": true,
+        "new_terms": true
+      },
+      "output": {
+        "accepted": true,
+        "issues": [],
+        "new_terms": [
+          "りんご"
+        ],
+        "tokens": [
+          {
+            "surface": "りんご",
+            "lemma": "りんご",
+            "known": false
+          },
+          {
+            "surface": "を",
+            "lemma": "を",
+            "known": true
+          },
+          {
+            "surface": "食べる",
+            "lemma": "食べる",
+            "known": true
+          },
+          {
+            "surface": "りんご",
+            "lemma": "りんご",
+            "known": false
+          },
+          {
+            "surface": "を",
+            "lemma": "を",
+            "known": true
+          },
+          {
+            "surface": "食べる",
+            "lemma": "食べる",
+            "known": true
+          }
+        ]
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "contextual_naturalness",
+        "validator_coverage"
+      ],
+      "attempts": 0,
+      "fallback_used": false,
+      "elapsed_seconds": 0.0,
+      "metrics": {},
+      "run": 1,
+      "tokens_per_second": null
+    },
+    {
+      "id": "i1-one-new-water",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "passed": true,
+      "checks": {
+        "accepted": true,
+        "expected_issue_prefixes": true,
+        "new_terms": true
+      },
+      "output": {
+        "accepted": true,
+        "issues": [],
+        "new_terms": [
+          "水"
+        ],
+        "tokens": [
+          {
+            "surface": "水",
+            "lemma": "水",
+            "known": false
+          },
+          {
+            "surface": "を",
+            "lemma": "を",
+            "known": true
+          },
+          {
+            "surface": "飲む",
+            "lemma": "飲む",
+            "known": true
+          }
+        ]
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "contextual_naturalness",
+        "validator_coverage"
+      ],
+      "attempts": 0,
+      "fallback_used": false,
+      "elapsed_seconds": 0.0,
+      "metrics": {},
+      "run": 1,
+      "tokens_per_second": null
+    },
+    {
+      "id": "i1-one-new-cat",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "passed": true,
+      "checks": {
+        "accepted": true,
+        "expected_issue_prefixes": true,
+        "new_terms": true
+      },
+      "output": {
+        "accepted": true,
+        "issues": [],
+        "new_terms": [
+          "猫"
+        ],
+        "tokens": [
+          {
+            "surface": "猫",
+            "lemma": "猫",
+            "known": false
+          },
+          {
+            "surface": "が",
+            "lemma": "が",
+            "known": true
+          },
+          {
+            "surface": "好き",
+            "lemma": "好き",
+            "known": true
+          },
+          {
+            "surface": "です",
+            "lemma": "です",
+            "known": true
+          }
+        ]
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "contextual_naturalness",
+        "validator_coverage"
+      ],
+      "attempts": 0,
+      "fallback_used": false,
+      "elapsed_seconds": 0.0,
+      "metrics": {},
+      "run": 1,
+      "tokens_per_second": null
+    },
+    {
+      "id": "i1-one-new-friend",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "passed": true,
+      "checks": {
+        "accepted": true,
+        "expected_issue_prefixes": true,
+        "new_terms": true
+      },
+      "output": {
+        "accepted": true,
+        "issues": [],
+        "new_terms": [
+          "友達"
+        ],
+        "tokens": [
+          {
+            "surface": "友達",
+            "lemma": "友達",
+            "known": false
+          },
+          {
+            "surface": "と",
+            "lemma": "と",
+            "known": true
+          },
+          {
+            "surface": "話す",
+            "lemma": "話す",
+            "known": true
+          }
+        ]
+      },
+      "manual_review_required": [
+        "linguistic_accuracy",
+        "contextual_naturalness",
+        "validator_coverage"
+      ],
+      "attempts": 0,
+      "fallback_used": false,
+      "elapsed_seconds": 0.0,
+      "metrics": {},
+      "run": 1,
+      "tokens_per_second": null
+    }
+  ]
+}

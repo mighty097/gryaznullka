@@ -17,3 +17,13 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+
+# Personal voice recordings are private test data; never publish them.
+experiments/tts/2026-12-04/audio/user-recorded/
+experiments/tts/2026-12-04/scenarios/novice-asr-30.local.json
+experiments/tts/2026-12-04/scenarios/novice-asr-30-*.local.json
+
+# Worker logs and transient synthesis outputs may contain local paths or
+# intermediate prompts; canonical research WAVs live under audio/.
+experiments/tts/2026-12-04/ui/logs/
+experiments/tts/2026-12-04/ui/output/

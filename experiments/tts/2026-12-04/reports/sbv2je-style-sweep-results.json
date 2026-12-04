@@ -215,11 +215,13 @@
       "file": "10_Neutral-weight-0_85.wav",
       "style": "Neutral",
       "sample_rate": 44100,
-      "audio_seconds": 3.23,
-      "generation_seconds": 0.979,
-      "rtf": 0.303,
-      "bytes": 284930,
-      "device": "Apple MPS"
+      "audio_seconds": 3.24,
+      "generation_seconds": 6.553,
+      "rtf": 2.023,
+      "bytes": 285812,
+      "device": "Apple MPS",
+      "regenerated": true,
+      "request_seconds": 6.5823
     },
     {
       "label": "Neutral-weight-1.20",
@@ -237,11 +239,13 @@
       "file": "11_Neutral-weight-1_20.wav",
       "style": "Neutral",
       "sample_rate": 44100,
-      "audio_seconds": 3.09,
-      "generation_seconds": 1.446,
-      "rtf": 0.468,
-      "bytes": 272582,
-      "device": "Apple MPS"
+      "audio_seconds": 3.23,
+      "generation_seconds": 1.019,
+      "rtf": 0.316,
+      "bytes": 284930,
+      "device": "Apple MPS",
+      "regenerated": true,
+      "request_seconds": 1.0219
     }
   ]
 }

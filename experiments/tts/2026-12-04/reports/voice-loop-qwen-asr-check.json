@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "input_kind": "synthetic Qwen voice-loop WAVs; not learner recordings",
+  "asr_model": "Kotoba Whisper v2.0 Q5_0 via persistent whisper-server",
+  "normalization": "kana-only strip punctuation/whitespace; all expected A0 strings are hiragana",
+  "summary": {
+    "count": 10,
+    "exact_match_count": 2,
+    "exact_match_rate": 0.2,
+    "mean_cer": 1.5,
+    "mean_asr_seconds": 0.8936
+  },
+  "rows": [
+    {
+      "id": "a0_01_kana-a",
+      "expected": "あ",
+      "transcript": "あああれに脱裏",
+      "expected_norm": "あ",
+      "observed_norm": "あああれに",
+      "cer": 4.0,
+      "asr_seconds": 1.0209,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_01_kana-a.wav",
+      "tts_audio_seconds": 5.12
+    },
+    {
+      "id": "a0_04_kana-ka",
+      "expected": "か",
+      "transcript": "かなしれべい",
+      "expected_norm": "か",
+      "observed_norm": "かなしれべい",
+      "cer": 5.0,
+      "asr_seconds": 0.8965,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_04_kana-ka.wav",
+      "tts_audio_seconds": 5.12
+    },
+    {
+      "id": "a0_06_kana-ki",
+      "expected": "き",
+      "transcript": "キッズ",
+      "expected_norm": "き",
+      "observed_norm": "",
+      "cer": 1.0,
+      "asr_seconds": 0.8806,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_06_kana-ki.wav",
+      "tts_audio_seconds": 5.12
+    },
+    {
+      "id": "a0_10_kana-u",
+      "expected": "う",
+      "transcript": "うーん",
+      "expected_norm": "う",
+      "observed_norm": "うーん",
+      "cer": 2.0,
+      "asr_seconds": 0.8788,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_10_kana-u.wav",
+      "tts_audio_seconds": 1.28
+    },
+    {
+      "id": "a0_11_vocab-ai",
+      "expected": "あい",
+      "transcript": "うぬい",
+      "expected_norm": "あい",
+      "observed_norm": "うぬい",
+      "cer": 1.0,
+      "asr_seconds": 0.877,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_11_vocab-ai.wav",
+      "tts_audio_seconds": 1.44
+    },
+    {
+      "id": "a0_12_vocab-ao",
+      "expected": "あお",
+      "transcript": "お",
+      "expected_norm": "あお",
+      "observed_norm": "お",
+      "cer": 0.5,
+      "asr_seconds": 0.8691,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_12_vocab-ao.wav",
+      "tts_audio_seconds": 0.88
+    },
+    {
+      "id": "a0_14_vocab-ie",
+      "expected": "いえ",
+      "transcript": "いいえ",
+      "expected_norm": "いえ",
+      "observed_norm": "いいえ",
+      "cer": 0.5,
+      "asr_seconds": 0.8764,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_14_vocab-ie.wav",
+      "tts_audio_seconds": 0.96
+    },
+    {
+      "id": "a0_15_vocab-ike",
+      "expected": "いけ",
+      "transcript": "いけ",
+      "expected_norm": "いけ",
+      "observed_norm": "いけ",
+      "cer": 0.0,
+      "asr_seconds": 0.8793,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_15_vocab-ike.wav",
+      "tts_audio_seconds": 5.12
+    },
+    {
+      "id": "a0_16_vocab-kao",
+      "expected": "かお",
+      "transcript": "あっ…",
+      "expected_norm": "かお",
+      "observed_norm": "あっ",
+      "cer": 1.0,
+      "asr_seconds": 0.8849,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_16_vocab-kao.wav",
+      "tts_audio_seconds": 3.52
+    },
+    {
+      "id": "a0_20_vocab-ue",
+      "expected": "うえ",
+      "transcript": "うえ",
+      "expected_norm": "うえ",
+      "observed_norm": "うえ",
+      "cer": 0.0,
+      "asr_seconds": 0.8726,
+      "wav": "audio/voice-loop-qwen/20261204T195500Z/a0_20_vocab-ue.wav",
+      "tts_audio_seconds": 0.88
+    }
+  ]
+}

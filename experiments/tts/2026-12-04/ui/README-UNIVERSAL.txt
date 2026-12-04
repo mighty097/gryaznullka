@@ -19,13 +19,26 @@ Open http://127.0.0.1:8767. Stop the universal router with Ctrl+C. The router st
 
 Engines exposed:
 - Style-Bert-VITS2 JVNV-F1 JP-Extra: Japanese only; 7 trained styles; style_weight, length, pitch_scale, intonation_scale, sdp_ratio, noise, noise_w.
-- Qwen3-TTS 1.7B CustomVoice 6-bit: Japanese, Russian, English and 7 other languages; 9 built-in speakers; natural-language delivery instruction; temperature, max_tokens, top_k, top_p, repetition_penalty, seed; optional chunked API generation.
+- Qwen3-TTS CustomVoice: default 1.7B 6-bit; can be switched to 0.6B 4-bit with `SENSEI_QWEN_TTS_MODEL_ID`. Japanese, Russian, English and other supported languages; 9 built-in speakers. Style instructions are supported by 1.7B but not by 0.6B.
+- With the 0.6B streaming server on port 8770, `/speaker-audition` serves the blinded four-speaker comparison (Ono Anna, Serena, Uncle Fu, Ryan). The full-stack drill on port 8774 lets the user switch among those four speakers; Kotoba content verification remains enabled.
 - Irodori-TTS 500M v3: Japanese; optional WAV/FLAC reference audio for speaker conditioning; num_steps, duration_scale, cfg_scale_text, timestep schedule, sway coefficient, seed. This v3 checkpoint does not support caption conditioning.
 
 Memory management:
-The router keeps only one Qwen/Irodori worker active and stops it when another engine is selected. SBV2JE remains in its existing separate backend process. The UI always receives a complete WAV. Qwen chunked mode measures first-chunk latency but the browser does not receive live chunks yet.
+The router keeps only one Qwen/Irodori worker active and stops it when another engine is selected. SBV2JE remains in its existing separate backend process. `/synthesize` returns a complete WAV; `/synthesize-stream` sends incremental PCM16 chunks using the MLX streaming decoder. `/stream-player` plays those chunks in the browser as they arrive.
 
 Profiles:
 Exported JSON stores model-specific inference settings. It does not contain model weights or uploaded reference audio. A reference audio file must be uploaded again after importing an Irodori profile.
 
 All models and model weights stay in their existing local caches. This lab is separate from the Japanese Sensei source tree and learner database.
+
+Real-time candidate (separate server on port 8770):
+
+```bash
+cd /Users/mighty093/Projects/gryaznullka
+SENSEI_QWEN_TTS_MODEL_ID='mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit' \
+VOICE_LAB_PRELOAD_ENGINE=qwen VOICE_LAB_PORT=8770 \
+  /tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python \
+  experiments/tts/2026-12-04/ui/universal_server.py
+```
+
+The preload keeps cold model loading out of the first user turn. Current full-stack repeat drill: `http://127.0.0.1:8774/`. The 0.6B checkpoint is selected provisionally for latency, not for final voice quality; see `reports/qwen-streaming-model-selection-2026-12-05.json`.

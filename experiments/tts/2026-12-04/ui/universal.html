@@ -7,7 +7,7 @@
 <div class="notice"><b>Важно:</b> ползунки разных движков не эквивалентны. Выбор диктора, reference audio, style vector и sampling-параметры воздействуют на голос по-разному. Ни один вариант не считается лучшим до твоего прослушивания.</div>
 <div class="layout">
 <section class="panel"><h2>Движок и текст</h2>
-<div class="field"><label for="engine">TTS-модель</label><select id="engine"><option value="qwen">Qwen3-TTS 1.7B · CustomVoice</option><option value="sbv2">Style-Bert-VITS2 · JP-Extra</option><option value="irodori">Irodori-TTS 500M v3</option></select></div>
+<div class="field"><label for="engine">TTS-модель</label><select id="engine"><option value="qwen">Qwen3-TTS · CustomVoice (MLX)</option><option value="sbv2">Style-Bert-VITS2 · JP-Extra</option><option value="irodori">Irodori-TTS 500M v3</option></select></div>
 <div class="engine-note" id="engineNote"></div>
 <div class="field"><label for="language">Язык</label><select id="language"></select><div class="hint">Языки ограничены возможностями выбранного checkpoint.</div></div>
 <div class="field"><label for="text">Текст для синтеза</label><textarea id="text">次は、池袋。池袋です。</textarea><div class="hint">Используй одинаковый текст при сравнении голосов и параметров.</div></div>

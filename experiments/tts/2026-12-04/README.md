@@ -1,12 +1,121 @@
-# TTS Research Package — 2026-12-04
+# TTS / Voice Loop Research — 2026-12-04
 
-This package is intended for expert review on branch `tts-research-2026-12-04`; it is not merged into `main`.
+This is a research-only package on branch `tts-research-2026-12-04`. It is not integrated into Japanese Sensei and is not merged into `main`.
 
-Start with [`reports/EXPERT_HANDOFF_AUDIT_2026-12-04.md`](reports/EXPERT_HANDOFF_AUDIT_2026-12-04.md) for the full expert handoff, scope, methodology, findings, provenance, limitations and recommended review plan. The shorter [`reports/TTS_RESEARCH_REPORT_2026-12-04.md`](reports/TTS_RESEARCH_REPORT_2026-12-04.md) summarizes the tested engines and measured results.
+Start with [`reports/EXPERT_HANDOFF_AUDIT_2026-12-04.md`](reports/EXPERT_HANDOFF_AUDIT_2026-12-04.md) for the full technical handoff, methodology, evidence, limitations and remaining blockers. [`reports/TTS_RESEARCH_REPORT_2026-12-04.md`](reports/TTS_RESEARCH_REPORT_2026-12-04.md) is the shorter engine comparison.
 
-- `audio/`: 44 WAV files total: 40 usable research samples and 4 archived mislabeled Irodori duplicates retained for provenance. Use `audio/qwen-ja/` for the corrected Qwen Japanese outputs; do not use `audio/qwen-ja-mislabeled-irodori-copies/` as Qwen samples. Note: the SBV2JE JSON has 11 rows but only 9 corresponding WAVs are present; see the expert audit.
-- `reports/`: JSON/CSV metrics, model inventory, validation results, ASR output and SHA256 manifest.
-- `ui/`: source of the universal multi-engine tuning panel and model workers.
-- `scripts/`: benchmark drivers for SBV2JE, Qwen3-TTS, and Irodori-TTS.
+## Audio package
 
-No model checkpoints, virtual environments, user reference recordings, credentials, learner databases, or Japanese Sensei source files are included.
+`reports/audio-manifest.json` currently indexes **157 WAV files** with byte size, SHA256 and WAV-header metadata:
+
+- A0 baseline: 20 Qwen WAVs in `audio/a0-qwen-ja/` and 20 Irodori WAVs in `audio/a0-irodori-ja/`, generated from the exact 20 A0 `tts` strings.
+- Irodori A0 step sweep: 20 WAVs at 6 steps and 20 at 10 steps in `audio/irodori-a0-steps/`. All 40 files exist; timing was retained for 19/20 per setting. The two smoke-run WAVs with missing timing are explicitly marked in the JSON report.
+- Voice-loop runs: 31 Qwen WAVs across four timestamped runs in `audio/voice-loop-qwen/`; these are diagnostic outputs, not approved pronunciation references.
+- Other research samples: 46 WAVs across station phrases, Qwen RU/EN, speaker sweep, streaming probe, Irodori reference/sampling and SBV2JE style sweep. The four files in `audio/qwen-ja-mislabeled-irodori-copies/` are archived Irodori copies, not Qwen results. SBV2JE now has 11/11 style/weight WAVs; the missing Neutral 0.85 and 1.20 samples were regenerated and documented separately.
+
+No user-recorded voice clips are included. `audio/user-recorded/` and `scenarios/novice-asr-30.local.json` are ignored by Git; keep personal recordings out of this public repository.
+
+## Listening and reports
+
+- Open `ui/a0-blind-listen.html` in a browser to compare four randomized, unlabeled variants for each of the 20 A0 strings: Qwen, Irodori 40 steps, Irodori 10 steps and Irodori 6 steps. Rate each clip and export ratings as CSV.
+- Open `ui/voice-loop-listen.html` to audition the 31 Qwen3.5-4B voice-loop diagnostic WAVs grouped by run, with latency and available Kotoba CER beside each clip.
+- The A–D answer key is separate: `reports/a0-blind-listening-key.json`. The listening page itself does not display engine names.
+- `reports/a0-tts-asr-comparison.json` contains the A0 synthesis and existing Kotoba/Haas synthetic-audio ASR comparison.
+- `reports/parakeet-a0-evaluation-full2.json` contains the full Parakeet CoreML comparison on the same 40 synthetic WAVs; one Qwen clip exceeds the model's 15-second window and is explicitly marked unsupported.
+- `reports/irodori-a0-step-sweep.json` / `.csv` contain the 6/10-step timing data.
+- `reports/sbv2je-missing-weight-regeneration.json` contains the two regenerated SBV2JE rows.
+- `reports/llm-voice-model-40-comparison.json` compares the balanced 40-case one-shot strict-JSON diagnostics for Qwen3.5-9B and 4B. Raw case-level results are in `../../../eval/results/`.
+- `reports/voice-loop-results-qwen3.5-4b-20261204-run2.json` and `reports/voice-loop-results-qwen3.5-4b-20261204-optimized.json` contain the two measured 10-scenario runs; `reports/voice-loop-qwen3.5-4b-10-scenarios.json` is an additional repeat. The `voice-loop-qwen-asr-check*.json` files are Kotoba lexical checks of the generated short-utterance WAVs.
+
+## Voice-loop harness
+
+`tools/measure_voice_loop.py` measures a 10-scenario A0 pipeline: persistent ASR → streaming Ollama plain text → exact-content sentence gate → Qwen TTS streaming worker. It records ASR, first token, first sentence, retry, validator, TTS model load, worker-internal first chunk, full HTTP response, RSS and system swap. The harness stores generated WAVs under `audio/voice-loop-qwen/<run-id>/`.
+
+For warm ASR measurements, start Kotoba's persistent server on port 8769:
+
+```bash
+/tmp/japanese-sensei-audio-lab/whisper.cpp/build/bin/whisper-server \
+  --host 127.0.0.1 --port 8769 \
+  --model /tmp/japanese-sensei-audio-lab/kotoba-whisper-v2.0-q5_0.bin \
+  --language ja --threads 4 --max-context 0
+```
+
+Then run the harness after Ollama and the universal Voice Lab API on port 8767 are available:
+
+```bash
+/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python tools/measure_voice_loop.py \
+  --ollama-model qwen3.5:4b \
+  --asr-url http://127.0.0.1:8769 \
+  --limit 10
+```
+
+Important: the current universal TTS HTTP endpoint still buffers the complete WAV before returning it. The worker's `first_chunk_seconds` is an internal generation timestamp, not proof that audio was already audible in the browser or speaker. The report keeps internal first-chunk and full HTTP-response latency separate.
+
+For the research streaming path, run the updated server from this package on a separate port (do not restart the existing 8767 service). The current low-latency candidate is Qwen3-TTS 0.6B CustomVoice 4-bit; the 1.7B checkpoint remains available by changing `SENSEI_QWEN_TTS_MODEL_ID`:
+
+```bash
+SENSEI_QWEN_TTS_MODEL_ID='mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit' \
+VOICE_LAB_PRELOAD_ENGINE=qwen VOICE_LAB_PORT=8770 \
+  /tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python \
+  experiments/tts/2026-12-04/ui/universal_server.py
+```
+
+`VOICE_LAB_PRELOAD_ENGINE=qwen` loads the model before the server starts accepting requests, so the first user turn does not pay the cold model-load cost. Open `http://127.0.0.1:8770/stream-player` for the low-level PCM player or `http://127.0.0.1:8774/` for the full-stack repeat drill (Qwen stream → browser playback → Kotoba content check → microphone → Kotoba → JapaneseValidator/JMdict).
+
+Live results on the M1 Pro are in `reports/qwen-streaming-model-selection-2026-12-05.json` and `reports/voice-loop-stream-qwen3.5-4b-qwen06b-20261205.json`. Three warm standalone `こんにちは` trials with the 0.6B model produced a median first PCM chunk in 0.131 s; generation median was 0.731 s for 1.60 s audio (RTF 0.457). In a 10-scenario synthetic ASR→Qwen3.5-4B→Qwen-TTS loop, median end-of-audio-file-to-first-network-chunk was 2.151 s and p95 was 2.229 s; all 10 closed-content checks passed. The previous 1.7B run measured 2.717 s median / 2.898 s p95 under different TTS settings. These are not microphone-to-audible-response measurements: the harness excludes capture/VAD and does not play audio through a physical speaker. System free memory fell to 14% during the combined LLM/ASR/TTS run, so memory pressure still needs attention.
+
+Four live voices on the actual 0.6B checkpoint were generated as a 40-clip blinded audition set: Ono Anna, Serena, Uncle Fu and Ryan. The user rated all 40 clips: Serena 4.6/5, Ryan 4.3/5, Ono Anna 3.7/5 and Uncle Fu 2.4/5. Serena is the selected default; Ryan remains the backup. The full-stack repeat drill on port 8774 exposes all four voices and defaults to Serena unless a prior browser selection is saved. Per-clip diagnostics are in `reports/qwen06b-speaker-sweep-2026-12-05.json`; see the main report for limitations.
+
+The 0.6B checkpoint does not support style instructions. It failed synthetic ASR content checks for isolated `あお` and `青です。`; the current browser drill therefore uses `こんにちは`, which passed. The ASR gate runs after streaming playback, so it blocks acceptance of a bad prompt but cannot prevent the learner hearing it. Keep Irodori as the provisional choice for prepared A0 audio; Qwen 0.6B / Serena is the user-selected live-dialogue candidate, pending longer-form prosody checks.
+
+For the longer-form Serena/Ryan regression corpus, run `tools/benchmark_qwen06b_longform.py` with the Qwen streaming server on 8770 and Kotoba on 8769. It creates up to 40 synthetic WAVs and writes JSON/CSV metrics under `reports/qwen06b-longform-serena-ryan-2026-12-05.*`; it does not record learner audio.
+
+The current 16-phrase / 38-clip corpus has a blind A/B listening page at `http://127.0.0.1:8770/longform-audition` (32 primary clips, Serena vs Ryan). Ratings are stored in browser localStorage and can be exported to CSV. The answer key is separate at `reports/qwen06b-longform-audition-key.json`; do not open it before rating if preserving the blind test matters. Per-clip diagnostics are in `reports/qwen06b-longform-serena-ryan-2026-12-05.json` / `.csv`.
+
+For the faster Parakeet CoreML ASR candidate, start its persistent server in another terminal:
+
+```bash
+/tmp/japanese-sensei-audio-lab/irodori-env/bin/python tools/parakeet_asr_server.py \
+  --host 127.0.0.1 --port 8771 --compute-units all
+```
+
+Then pass `--asr-url http://127.0.0.1:8771 --asr-label "Parakeet 0.6B CoreML (CPU+ANE)"`. Its model load is about 59.4 s; warm inference on synthetic A0 clips was about 48–50 ms, but exact-match accuracy was 40% on Irodori and 10.5% on Qwen. It is not selected for live use pending the 30 user-recorded clips.
+
+## ASR on real learner speech
+
+`scenarios/novice-asr-30-template.json` and `scenarios/novice-asr-recording-guide.md` prepare 30 separate recordings: 20 exact A0 lines and 10 short Russian/Japanese code-switch prompts. The browser recorder creates the ignored local manifest `scenarios/novice-asr-30.local.json` automatically. For manual recording, copy the template there and put WAVs in the ignored `audio/user-recorded/` folder.
+
+A local browser recorder is also included. Start it with:
+
+```bash
+/tmp/japanese-sensei-audio-lab/irodori-env/bin/python tools/record_novice_audio.py \
+  --host 127.0.0.1 --port 8772
+```
+
+Open `http://127.0.0.1:8772/`. It requests microphone access only after a record button is pressed, resamples locally to mono 16 kHz PCM16, stops at 15 seconds, and posts only to the loopback server. The server validates each WAV and writes it under the ignored `audio/user-recorded/` directory; the local manifest and ASR result reports are ignored too. No audio or transcript is sent to a cloud service.
+
+`tools/evaluate_novice_asr_30.py` runs one engine per process (`kotoba`, `parakeet` or `haas`) and compares the Japanese portion after the same hiragana normalization. The recordings do not exist yet, so the real-novice ASR comparison is pending.
+
+After all 30 clips are recorded, run each engine separately (outputs default to ignored `*.local.json` files):
+
+```bash
+# Kotoba Whisper: start whisper-server on 8769 first
+/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python tools/evaluate_novice_asr_30.py \
+  --engine kotoba --kotoba-url http://127.0.0.1:8769
+
+# Parakeet CoreML
+/tmp/japanese-sensei-audio-lab/irodori-env/bin/python tools/evaluate_novice_asr_30.py \
+  --engine parakeet --compute-units all
+
+# Haas-ja MLX
+/tmp/japanese-sensei-audio-lab/qwen-mlx/bin/python tools/evaluate_novice_asr_30.py \
+  --engine haas --model-dir /tmp/japanese-sensei-audio-lab/haas-mlx-model
+```
+
+## Reproducibility and boundaries
+
+- `tools/parakeet_coreml_asr.py`, `tools/parakeet_asr_server.py` and `scripts/evaluate_parakeet_a0.py` implement CoreML Parakeet inference, a persistent local HTTP service and the synthetic A0 evaluation. Full results are in `reports/parakeet-a0-evaluation-full2.json`; model weights stay outside Git under `/tmp/japanese-sensei-audio-lab/`.
+- `tools/run_model_benchmark.py` now supports `--max-retries 0` for one-shot diagnostics; this is separate from the proposed plain-text voice path.
+- No model checkpoints, virtual environments, credentials, learner databases, backups or personal recordings are included.
+- Irodori-TTS 500M v3 / 10 steps is the provisional choice for prepared A0 audio based on the user's blind ratings. Qwen3-TTS 0.6B / Serena is the provisional live-dialogue voice selected by the user's blind ratings; longer-form prosody evaluation remains outstanding. Real microphone/VAD latency and the 30 user-recorded novice ASR clips remain outstanding.
+- The repository is currently public. The expert recommends changing visibility to private; that setting could not be changed with the available GitHub access. Do not publish personal recordings or further private project material until visibility is resolved.

@@ -12,6 +12,7 @@ RTF is defined consistently here as **generation wall time / final audio duratio
 |---|---|---|---|
 | Style-Bert-VITS2 JVNV-F1 JP-Extra | Japanese | 7 trained styles, style weight, length, pitch, intonation, SDP/noise | PyTorch / Apple MPS |
 | Qwen3-TTS 1.7B CustomVoice 6-bit | Japanese, Russian, English + Chinese, German, Italian, Portuguese, Spanish, Korean, French | 9 built-in speakers, natural-language delivery instruction, sampling controls | MLX / Apple Silicon |
+| Qwen3-TTS 0.6B CustomVoice 4-bit | Japanese and other checkpoint-supported languages | 9 built-in speakers; no style-instruction control in this size | MLX / Apple Silicon |
 | Irodori-TTS 500M v3 | Japanese | reference-audio voice conditioning, sampling steps, duration scale, text CFG, schedule | PyTorch / Apple MPS |
 
 AivisSpeech Engine 1.3.1 and AIVMX `morioki` archives are present, but installation and inference were not verified. Irodori v4.1 MLX cache entries are incomplete and have not generated audio. Haas-ja is an ASR model, not TTS. Japanese LLMs such as Nemotron and Sarashina are not TTS engines.
@@ -47,11 +48,23 @@ Model: `mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-6bit`; speaker `serena`; 3
 
 This confirms that the installed Qwen checkpoint synthesizes both languages faster than real time on this Mac. Pronunciation quality, accent, stress, and naturalness still require listening. No independent RU/EN ASR validation was run.
 
-## Qwen chunked generation probe
+## Qwen 1.7B chunked generation probe (historical)
 
 The Qwen API was run with `stream=True`, `streaming_interval=0.5` on a Russian station phrase. It emitted 10 chunks. First chunk arrived in 0.690 s after the already-loaded worker accepted the request. The worker cold-start/model-load time was 3.503 s; cold click-to-first-chunk is therefore approximately 4.194 s in this run. Complete generation took 2.733 s for 4.48 s audio (RTF 0.610).
 
-**Important:** the model API emits chunks, but the current web panel collects them and returns one complete WAV after generation. Browser live playback of chunks is not implemented.
+This historical 1.7B probe measured worker-side chunk emission. The separate port-8770 streaming service and browser PCM playback path were implemented and tested later; see the 0.6B section below.
+
+## Qwen 0.6B low-latency streaming path
+
+The current real-time candidate is `mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit`, speaker `ono_anna`, PCM16 mono 24 kHz, streaming interval 0.25 s. The model is preloaded when the port-8770 server starts (measured preload 3.47 s), so a normal first turn does not pay model-load latency.
+
+Three warm standalone `こんにちは。` trials produced a median client-side first PCM chunk in **0.131 s** (range 0.129–0.246 s). Median generation was 0.731 s for 1.60 s audio (RTF 0.457), with about 2.21 GB model peak memory. This is a true incremental decoder stream: the worker emits decoded PCM chunks as the codec tokens are generated, and the browser schedules each chunk without waiting for the complete WAV.
+
+The browser full-stack drill is at `http://127.0.0.1:8774/`: Qwen stream → browser playback → post-stream Kotoba text gate → microphone → Kotoba → JapaneseValidator/JMdict. `こんにちは` passed the synthetic TTS-to-ASR gate and the synthetic WAV also passed the 16 kHz microphone-validation endpoint after resampling. `あお` was still misrecognized as `ああ`, and `青です。` as `せいです`; the drill therefore uses `こんにちは` rather than pretending short A0-word reliability is solved. The ASR gate runs after playback, so it blocks acceptance but cannot prevent an invalid prompt from being heard.
+
+The 10-scenario synthetic voice-loop run with Qwen3.5-4B + Kotoba + Qwen 0.6B completed 10/10 with exact content matches. Median end-of-audio-file-to-first-network-PCM-chunk was **2.151 s**, p95 **2.229 s**; median ASR 0.897 s, LLM first sentence 0.362 s, and TTS first network chunk 0.871 s. Compared with the prior 1.7B run (2.717 s median / 2.898 s p95), this configuration was 20.8% faster at the median and 23.1% faster at p95. The settings differed, so this is a practical configuration comparison, not a fully isolated model-only benchmark.
+
+These are not microphone-to-audible-response timings: the 10-scenario harness starts from completed synthetic WAVs and does not play audio through a physical speaker. During the combined LLM/ASR/TTS run system free memory reached 14%, and swap rose from 5.28 GB to 7.82 GB; the 0.6B TTS checkpoint itself is small, but the combined stack still needs memory-pressure work. Full results: `reports/qwen-streaming-model-selection-2026-12-05.json` and `reports/voice-loop-stream-qwen3.5-4b-qwen06b-20261205.json`.
 
 
 ## Qwen built-in speaker sweep
@@ -72,6 +85,46 @@ Nine built-in speakers were synthesized with the same Japanese phrase `次は、
 
 Mean RTF: 0.559. This is a timing comparison, not a voice-quality ranking. The worker was reloaded for some rows (see `model_load_seconds` in the CSV/JSON); the panel was also being accessed during this period, so treat these files primarily as a listening set rather than a clean benchmark of cold-start latency.
 
+### Qwen 0.6B live-speaker shortlist (2026-12-05)
+
+After the user identified Serena, Uncle Fu and Ryan as additional promising voices, the same four candidates were regenerated on the actual live-stream checkpoint (`mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-4bit`). The set contains 10 short Japanese phrases × 4 voices = 40 WAVs. Sampling settings and per-phrase seed were held constant; the listening page randomizes A–D labels independently for each phrase. Open `http://127.0.0.1:8770/speaker-audition` while the local streaming server is running. The answer key is `reports/qwen06b-speaker-audition-key.json`.
+
+Kotoba Whisper v2 Q5_0 was also run over the 40 synthetic clips as a diagnostic. Kana/kanji equivalents were explicitly accepted for 青です, 顔です and 机の上です. Exact accepted transcript counts were Ono Anna 9/10, Serena 9/10, Ryan 8/10 and Uncle Fu 5/10. Mean generated audio duration was 4.02 s, 3.12 s, 2.83 s and 6.74 s respectively; mean generation wall time was 1.65 s, 1.22 s, 1.22 s and 2.58 s. Uncle Fu's outputs were notably longer on several phrases, and Kotoba missed multiple Uncle Fu clips. Serena and Ryan are therefore strong candidates to listen to, but this synthetic ASR result is not a voice-quality score and does not establish correct native pronunciation. Full per-clip data: `reports/qwen06b-speaker-sweep-2026-12-05.json` and `.csv`.
+
+The full-stack repeat drill at `http://127.0.0.1:8774/` now has a speaker selector for Ono Anna, Serena, Uncle Fu and Ryan. The selected speaker is passed through to the streaming worker and appears in returned metadata; the post-stream Kotoba content gate remains active. A direct API smoke test confirmed Serena and Ryan each produced seven or more incremental PCM chunks and passed the `こんにちは` content gate.
+
+#### Human blind-listening results (40/40 clips rated)
+
+The user supplied `qwen06b-speaker-ratings.csv`; each A–D label was joined to the per-phrase answer key before aggregation. Results are one listener's subjective ratings on ten phrases per speaker:
+
+| Speaker | Mean / 5 | Median | Ratings 4–5 | Ratings 1–2 |
+|---|---:|---:|---:|---:|
+| **Serena** | **4.60** | 5.0 | 10/10 | 0/10 |
+| Ryan | 4.30 | 4.5 | 9/10 | 1/10 |
+| Ono Anna | 3.70 | 4.0 | 7/10 | 2/10 |
+| Uncle Fu | 2.40 | 2.0 | 2/10 | 6/10 |
+
+Serena was rated 4 or 5 on every phrase and is now the default live-streaming voice in the repeat drill. Ryan remains available as a strong alternative. The notes describe Uncle Fu's unwanted breaths/groans, roughness and incomplete phrases; the lower subjective score is consistent with the synthetic ASR/length warnings, though ASR itself is not a voice-quality measure. This selection is provisional for this user's listening preference and this short A0 sample; it is not native-speaker approval or proof of general Japanese pronunciation quality. The user-provided CSV attachment and randomized-label key should be retained together for auditability.
+
+The user subsequently confirmed that the full-stack voice trainer worked well and that all four voices passed their practical test: «Голосовой тренажер бомба, все справились.» This is qualitative acceptance of the trainer workflow and the tested repeat loop; it is not an independent native-speaker pronunciation review. The live default is Serena (`STREAM_SPEAKER = "serena"`); the browser still respects a previously saved speaker choice.
+
+#### Long-form Serena / Ryan streaming regression (2026-12-05)
+
+The 16-phrase A0–A2 corpus covers multi-sentence transitions, questions, polite requests, directions and short narrative passages. Three anchor phrases were repeated with identical seeds, yielding 38 WAVs total (19 per speaker). Primary clips are available in the blind A/B page at `http://127.0.0.1:8770/longform-audition`; the mapping is kept separately in `reports/qwen06b-longform-audition-key.json`.
+
+| Metric | Serena | Ryan |
+|---|---:|---:|
+| Primary / total clips | 16 / 19 | 16 / 19 |
+| Kotoba accepted text matches | 17/19 | 17/19 |
+| Median first network PCM chunk | 0.139 s | 0.139 s |
+| Median generation wall time | 2.892 s | 2.735 s |
+| Median audio duration | 6.64 s | 6.24 s |
+| Median RTF | 0.433 | 0.435 |
+
+The accepted counts include only explicit orthographic alternatives (for example `7時` vs `七時` and `朝ごはん` vs `朝ご飯`). Four rows remain non-accepted: Serena's `毎朝七時` was transcribed as `毎朝1時`, Serena's closing lost the particle `は`, Ryan's invitation question was partially misrecognized, and Ryan's `understanding` passage was partially misrecognized and unusually long at 16.96 s. No near-full-scale PCM samples were found. These are ASR/signal diagnostics, not proof of mispronunciation; listen to the blind set before making a prosody decision.
+
+The repeated anchor WAVs were byte-identical under the same seed. This confirms repeatability for identical inputs/settings, not variation across different seeds. Median first-network-chunk latency is not browser scheduling or physical audible onset. Full per-clip timings, ASR transcripts, CER and signal checks are in `reports/qwen06b-longform-serena-ryan-2026-12-05.json` and `.csv`; generator: `tools/benchmark_qwen06b_longform.py`.
+
 ## Irodori sampling-step sweep
 
 Same Japanese text, same seed, no reference audio. The sweep changes only `num_steps` and schedule:
@@ -89,14 +142,13 @@ Reducing Irodori v3 from 40 to 6 linear steps moved this one phrase from slower-
 
 ## SBV2JE style sweep
 
-Test phrase: `次は、池袋。池袋です。`. Seven trained styles at style_weight 0.65, plus four additional Neutral weights (0.25, 0.50, 0.85, 1.20) are recorded in the JSON metadata. **Only nine WAVs are present in the published audio directory:** seven styles plus Neutral weights 0.25 and 0.50. WAVs for Neutral weights 0.85 and 1.20 are missing from the package and cannot be auditioned from this artifact set.
+Test phrase: `次は、池袋。池袋です。`. Seven trained styles at style_weight 0.65 plus four Neutral weights (0.25, 0.50, 0.85, 1.20) now have **11/11 WAV files**. The previously missing Neutral 0.85 and 1.20 samples were regenerated; exact settings and fresh timings are in `reports/sbv2je-missing-weight-regeneration.json`.
 
-- RTF mean for the 9 WAVs actually present: approximately 0.424
-- RTF median for the 9 WAVs actually present: 0.462
-- RTF range for the 9 WAVs actually present: 0.311–0.635
-- The 11-row JSON metadata includes two additional runs (Neutral weights 0.85 and 1.20) whose WAV files are absent from the published audio directory.
+- RTF mean across all 11 WAV-backed rows: 0.559
+- RTF median: 0.462
+- RTF range: 0.311–2.023
 
-The user previously disliked the JVNV-F1 Neutral voice; the label `Neutral` is not a quality guarantee. No style is selected as the winner.
+The regenerated Neutral 1.20 row is a slow outlier. The user previously disliked the JVNV-F1 Neutral voice; the label `Neutral` is not a quality guarantee. No style is selected as the winner.
 
 ## Intelligibility / accuracy checks
 
@@ -104,24 +156,68 @@ Kotoba Whisper v2.0 Q5_0 transcribed the eight Japanese Qwen/Irodori station cli
 
 ## User listening feedback
 
-Previously supplied user feedback: Qwen3-TTS and Irodori-TTS sounded more pleasant/natural than SBV2JE Neutral; SBV2JE Neutral was described as unpleasant and later as sounding as if the female voice were dying. This is subjective feedback about the listened-to clips, not a generalized model benchmark. The user has not yet selected a preferred voice or style from the new comparison outputs.
+The user supplied blind ratings for 20 A0 strings (79 rated clips, one unrated). Irodori-TTS 500M v3 scored 3.45/5 at 6 steps and 3.42/5 at 10 steps; 10 steps was selected as the provisional prepared-audio profile because its measured generation was faster. Qwen 1.7B Ono Anna scored 1.95/5 in that blind set and had multiple content-integrity failures. A separate 40-clip blind listening test has now rated all four Qwen 0.6B streaming voices: Serena 4.60/5, Ryan 4.30/5, Ono Anna 3.70/5, Uncle Fu 2.40/5. Serena is the selected default for live streaming; Ryan remains selectable. These are one listener's subjective preferences on short Japanese clips, not a generalized native-speaker benchmark. See `reports/selected-voice-profile.json` and the user-provided ratings CSV attachment.
 
 ## Universal tuning UI
 
 The folder `../ui/` contains the universal local web panel and model-specific workers. A detailed expert handoff, limitations register, provenance notes and recommended validation plan are in [`EXPERT_HANDOFF_AUDIT_2026-12-04.md`](EXPERT_HANDOFF_AUDIT_2026-12-04.md). The panel exposes only real controls per checkpoint. It can compare SBV2JE styles and Qwen built-in speakers, accept reference WAV/FLAC for Irodori v3, play/download WAVs, and export/import JSON profiles. It does not modify Japanese Sensei source or learner data.
 
-Run instructions: see `../../README-UNIVERSAL.txt` in the lab root. The current lab server endpoints are local-only: SBV2JE backend `127.0.0.1:8766`, universal panel `127.0.0.1:8767`.
+Run instructions: see `../../README-UNIVERSAL.txt` in the lab root. The current lab server endpoints are local-only: SBV2JE backend `127.0.0.1:8766`, universal panel `127.0.0.1:8767`, Qwen PCM streaming `127.0.0.1:8770`, full-stack browser drill `127.0.0.1:8774`.
+
+## A0 curriculum strings: Qwen vs Irodori
+
+The 20 exact `tts` strings from A0 have been synthesized by both engines. WAVs are in `../audio/a0-qwen-ja/` and `../audio/a0-irodori-ja/`; the full per-row metadata is in `reports/a0-tts-asr-comparison.json`.
+
+| Engine | Mean generation | Mean WAV duration | Mean wall RTF |
+|---|---:|---:|---:|
+| Qwen3-TTS 1.7B 6-bit / Ono_Anna | 3.205 s | 5.248 s | 0.808 |
+| Irodori-TTS-500M-v3 / no reference | 1.766 s | 0.952 s | 1.939 |
+
+The output durations, sample rates (24 vs 48 kHz) and voice conditioning differ substantially. RTF alone is not a quality ranking and absolute generation time is not a matched comparison of equal-length audio.
+
+Kotoba Whisper and Haas were also run against these synthetic clips. Exact-match counts were 4/20 Qwen vs 13/20 Irodori for Kotoba, and 4/20 vs 12/20 for Haas. The high Qwen CER on very short targets is a reason to audition the samples carefully, not proof of a particular phonetic defect. ASR CER does not measure pitch accent, mora timing or naturalness.
+
+Parakeet-TDT-CTC 0.6B JA CoreML was then run on the same 40 synthetic WAVs. Warm median inference was 0.050 s for Qwen and 0.048 s for Irodori; CoreML model load was 59.42 s. Exact matches: 2/19 evaluable Qwen clips (10.5%) and 8/20 Irodori clips (40%). One Qwen clip (`き`) is 37.52 s and exceeds Parakeet's fixed 15 s window; it is marked unsupported, not truncated. The model is very fast once loaded, but these synthetic results do not support selecting it as the live ASR until the 30 user-recorded novice clips are tested.
+
+## Irodori A0 6/10-step sweep
+
+All 20 A0 strings have WAVs at 6 and 10 linear steps in `../audio/irodori-a0-steps/`. Nineteen rows per setting have recorded timing; the first smoke-run file in each setting predates metadata capture and is explicitly marked unmeasured.
+
+| Steps | Timed rows | Mean generation | Median generation | Mean wall RTF |
+|---|---:|---:|---:|---:|
+| 6 | 19/20 | 0.843 s | 0.630 s | 0.887 |
+| 10 | 19/20 | 0.617 s | 0.586 s | 0.682 |
+
+The 6-step and 10-step audio was included in the user's blind listening test. Mean ratings were 3.45/5 (6 steps) and 3.42/5 (10 steps); 10 steps was chosen as the provisional compromise because its measured mean generation time was lower (0.616 s vs 0.867 s). The 0.029-point rating difference is small and not evidence of a universal quality advantage.
+
+## LLM one-shot diagnostic and voice-loop harness
+
+Qwen3.5-9B completed a balanced 40-case v1.5 one-shot strict-JSON diagnostic with retries disabled: 10/40 total passed, including all 5 deterministic validator cases; 5/35 LLM tasks passed. The JSON contract was satisfied in 26/35 model outputs. Failures included 9 truncated outputs, 14 Japanese strings placed in the Russian field, 2 in `explanation_ru`, and 5 in feedback detail. Mean LLM response latency was 12.997 s; median first-content latency was 2.233 s. This is a diagnostic of the existing JSON contract, not the proposed plain-text voice path; see `reports/llm-voice-model-40-comparison.json`.
+
+The same one-shot diagnostic on Qwen3.5-4B produced 13/40 total passes, including all 5 deterministic validator cases; 8/35 LLM tasks passed. JSON was syntactically/structurally valid in 35/35, but only 8/35 passed the full gateway/content validation. Mean response latency was 6.068 s, median first-content latency 2.340 s, and throughput 36.45 tokens/s. Ollama held about 4.2 GB unified memory and reported 34% free memory. 4B is lighter and faster overall than 9B in this run, but its strict-JSON teacher pass rate remains low.
+
+`tools/measure_voice_loop.py` was run on 10 synthetic A0 scenarios with Qwen3.5-4B, Kotoba ASR and Qwen TTS. The first buffered run had median worker-internal first-chunk estimate 7.266 s and p95 10.892 s. After warmup, a constant system prefix, early exact-content matching and a 64-token TTS cap, the worker-internal metric fell to median 2.721 s and p95 3.281 s. However, the existing buffered HTTP endpoint still had median full-response latency 4.76 s and p95 6.96 s. Thus the 3/5-second target is not yet demonstrated as audible client playback. Kotoba re-transcription of the 10 optimized Qwen WAVs yielded only 2/10 exact matches; the short-token cap also produced several 5.12-second clips, so audio quality/truncation needs listening.
+
+A second 10-scenario run with the same optimized settings measured 2.610 s median / 2.889 s p95 to the worker-internal first chunk, and 3.781 s median / 4.984 s p95 to the end of the buffered HTTP WAV. The repeat confirms low internal chunk-generation latency, but the client still waits for the full WAV; median client-visible response remains above the 3-second goal. No memory sampler was attached to this repeat.
+
+An NDJSON/HTTP chunked PCM route, incremental Qwen worker events, startup preload, browser WebAudio playback and stream cancellation are implemented. The live 0.6B checkpoint has been tested on port 8770; the full-stack browser drill is served on port 8774. The existing 8767 service was not restarted. The persistent Kotoba `whisper-server` is available on port 8769.
+
+## Parakeet and real learner speech
+
+Parakeet-TDT-CTC 0.6B JA CoreML completed the 40-clip synthetic A0 run. Model load was 59.42 s; warm median inference was 0.050 s for Qwen WAVs and 0.048 s for Irodori WAVs. Exact matches were 2/19 evaluable Qwen clips (10.5%) and 8/20 Irodori clips (40%); one Qwen clip was 37.52 s, beyond Parakeet's fixed 15-second window, and was marked unsupported rather than truncated. The model is fast but not yet accurate enough on these synthetic short targets to select for live use. A persistent local Parakeet HTTP server is implemented but has not yet been started for voice-loop timing.
+
+A 30-clip private recording template and guide are ready (20 A0 targets plus 10 Russian/Japanese mixed prompts). The user's own recordings have not been supplied; Kotoba vs Parakeet vs Haas on real novice speech therefore remains pending. Personal recordings and the completed local manifest are excluded from Git.
 
 
 ## Publication boundary
 
-This package is being placed on the separate branch `tts-research-2026-12-04` at the repository owner's explicit request for expert review. It is not merged into `main` and does not change the existing source-only publication note, repository licence, or upstream model licences. Generated WAVs are included as research samples; review each upstream model's terms before any further redistribution. No model checkpoints, private reference recordings, credentials, learner databases, or virtual environments are included.
+This package is being maintained on the separate branch `tts-research-2026-12-04` at the repository owner's explicit request for expert review. It is not merged into `main` and does not change the existing source-only publication note, repository licence, or upstream model licences. The repository is still public; the expert recommends making it private before publishing further internal material. Generated WAVs are included as research samples; review each upstream model's terms before any further redistribution. No model checkpoints, private reference recordings, credentials, learner databases, or virtual environments are included.
 
 ## Known limitations and next work
 
-- Human listening ratings are pending; no model is declared best.
+- Irodori 500M v3 / 10 steps is the provisional prepared-A0 audio choice from the user's blind ratings; Qwen 0.6B / 4-bit with Serena is the provisional live-streaming voice selected from the user's 40-clip blind ratings. Longer multi-sentence and interrogative prosody tests remain pending.
 - RU/EN pronunciation and naturalness need independent review; CER was not run for these languages.
-- Qwen chunked API timing was measured, but the browser still receives a full WAV after generation.
+- Qwen 0.6B PCM chunks now play in the browser as they arrive; physical audible onset, microphone/VAD latency and barge-in are not yet measured or implemented.
 - Irodori 6/10/20-step outputs need listening before choosing a faster default.
 - AivisSpeech and Irodori v4.1 remain unverified locally.
 - No model checkpoints, virtual environments, caches, uploaded reference audio, secrets, or learner databases are included.
