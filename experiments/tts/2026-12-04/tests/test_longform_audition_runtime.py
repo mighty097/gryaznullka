@@ -29,7 +29,7 @@ function makeDocument() {
     }};
     items.push(item);
     for (const label of ['A','B']) {
-      const rating = {value:'',dataset:{rating:`${id}:${label}`}};
+      const rating = {value:'',dataset:{rating:`${id}:${label}`},focused:false,focus(){this.focused=true;}};
       const notes = {value:'',dataset:{notes:`${id}:${label}`}};
       fields.set(`rating|${id}:${label}`,rating);
       fields.set(`notes|${id}:${label}`,notes);
@@ -61,6 +61,14 @@ function boot() {
   return { ...dom, getDownload:()=>download, getBlob:()=>blob, getRevoked:()=>revoked };
 }
 const first=boot();
+first.button.onclick();
+if(first.getDownload()!=='')throw new Error('incomplete ratings must not export');
+if(!first.save.textContent.includes('32'))throw new Error('incomplete export reason was not shown');
+first.ratings[0].value='9';
+first.button.onclick();
+if(first.getDownload()!=='')throw new Error('out-of-range ratings must not export');
+if(!first.ratings[0].focused)throw new Error('first invalid rating was not focused');
+first.ratings[0].value='';
 for (const field of first.ratings) {
   field.value='4';
   first.listeners.input({target:field});
