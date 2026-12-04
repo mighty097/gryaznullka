@@ -2,7 +2,7 @@ id: vocab:kao
 type: vocabulary
 level: A0
 title_ru: かお — лицо
-explanation_ru: かお — лицо. На этом этапе слово записано только хираганой; значение дано в базовом словарном смысле.
+explanation_ru: かお — лицо. На этом этапе слово записано только хираганой; значение дано в базовом словарном смысле. В примере かおです。 форма-связка です делает именное высказывание вежливым; субъект понятен из ситуации.
 headword: かお
 meaning_ru: лицо
 kana: かお
@@ -21,37 +21,86 @@ common_mistakes:
 - wrong: голова
   why_ru: かお — это лицо, а не вся голова целиком.
   tag: vocab-confusion
+  match: [голова]
 patterns:
-- ja: かお
-  kana: かお
-  tts: かお
-  ru: лицо
+- ja: かおです。
+  kana: かおです。
+  tts: かおです。
+  ru: Вежливый именной ответ «Лицо» с помощью です.
+  grammar_pattern_id: grammar:noun-copula-desu
   checked:
     cloud: false
     native: false
 exercises:
 - id: vocab:kao:ex:meaning
   kind: ja_to_ru
+  skill: recall
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: かお
   hint_ru: Вспомни значение слова; пока оно записано только хираганой.
   accept:
   - лицо
 - id: vocab:kao:ex:reverse
   kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: 'Запиши по-японски: лицо.'
   accept:
   - かお
+- id: vocab:kao:ex:context-write
+  kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
+  prompt_ru: На семейной фотографии хорошо видны глаза, нос и рот человека; какую часть тела показывает снимок? Запиши японское слово.
+  accept: [かお]
 - id: vocab:kao:ex:recognize
-  kind: kana_to_ru
+  kind: choose_context
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
   prompt_ja: かお
-  prompt_ru: Назови значение этого слова.
-  accept:
-  - лицо
+  prompt_ru: Утром ты смотришь в зеркало и видишь своё かお. Что это?
+  choices:
+  - "лицо"
+  - "голова"
+  - "голос"
+  accept: [лицо]
 - id: vocab:kao:ex:spell
-  kind: meaning_to_kana
-  prompt_ru: Запиши хираганой слово со значением «лицо».
+  kind: choose_kana
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
+  prompt_ru: Выбери японскую запись для значения «лицо».
+  choices:
+  - "こえ"
+  - "いえ"
+  - "かお"
+  accept: ["かお"]
+- id: vocab:kao:ex:grammar-recognize
+  kind: ja_to_ru
+  skill: recognize
+  grammar_pattern_id: grammar:noun-copula-desu
+  mastery_eligible: true
+  schedule_eligible: true
+  prompt_ja: かおです。
+  prompt_ru: Какую роль выполняет です после существительного в этом выражении?
+  hint_ru: 'です — вежливая связка после существительного.'
   accept:
-  - かお
+  - вежливая связка после существительного
+  - делает именное высказывание вежливым
+- id: vocab:kao:ex:grammar-write
+  kind: ru_to_ja
+  skill: write
+  grammar_pattern_id: grammar:noun-copula-desu
+  mastery_eligible: true
+  schedule_eligible: true
+  prompt_ru: 'В ответ на вопрос «Что это?» скажи вежливо: «Лицо».'
+  hint_ru: После существительного поставь вежливую связку です.
+  accept:
+  - かおです。
 source:
   name: EDRDG JMdict, entry 1217730; русская формулировка авторская
   ref: https://www.edrdg.org/jmdict/j_jmdict.html

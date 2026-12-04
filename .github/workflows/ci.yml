@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.10"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked project and development dependencies
+        run: |
+          uv sync --frozen --extra dev --no-install-project
+          uv pip install --no-build-isolation --no-deps -e .
+
+      - name: Run source-only tests (withheld course and benchmark datasets excluded)
+        run: >-
+          uv run python -m pytest -p tools.pytest_no_skips -q -rs
+          --ignore=tests/test_a0_content.py
+          --ignore=tests/test_learning_journey_integration.py
+          --ignore=tests/test_benchmark.py
+          --ignore=tests/test_validator_eval.py
+          --ignore=tests/test_grammar_catalog.py
+          --deselect=tests/test_lesson_runner.py::test_runner_introduces_linked_grammar_and_records_grammar_card_separately
+          --deselect=tests/test_model_gateway.py::test_model_sentence_with_catalogued_noun_copula_is_labeled_as_limited_check
+          --deselect=tests/test_model_gateway.py::test_feedback_correction_confidence_uses_catalogued_noun_copula
+
+      - name: Check lint and formatting
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Compile application, tests and tools
+        run: uv run python -m compileall -q src tests tools
+
+      - name: Check patch whitespace
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          BEFORE_SHA: ${{ github.event.before || '' }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            git diff --check "$PR_BASE_SHA...$HEAD_SHA" -- . ':(exclude)licenses/EDRDG-GENERAL-DICTIONARY-LICENCE.html'
+          elif [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            git diff --check "$BEFORE_SHA...$HEAD_SHA" -- . ':(exclude)licenses/EDRDG-GENERAL-DICTIONARY-LICENCE.html'
+          else
+            # Preserve the upstream EDRDG licence text byte-for-byte, including its original spacing.
+            git show --check --oneline "$HEAD_SHA" -- . ':(exclude)licenses/EDRDG-GENERAL-DICTIONARY-LICENCE.html'
+          fi

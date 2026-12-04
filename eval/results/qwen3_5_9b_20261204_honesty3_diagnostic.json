@@ -1,0 +1,269 @@
+{
+  "benchmark_version": "1.5-draft",
+  "benchmark_status": "draft_unverified",
+  "benchmark_sha256": "399c61316ce6e0d739cc54c3b05dffbe47c045eea7a7a5cdbb9c60f3e618924c",
+  "model": "qwen3.5:9b",
+  "started_at": "2026-12-04T07:18:39.851362+00:00",
+  "finished_at": "2026-12-04T07:20:55.455374+00:00",
+  "runs_per_case": 1,
+  "case_count": 3,
+  "total_runs": 3,
+  "summary": {
+    "passed": 0,
+    "failed": 3,
+    "pass_rate": 0.0,
+    "fallback_count": 3,
+    "first_attempt_passed": 0,
+    "first_attempt_pass_rate": 0.0,
+    "average_attempts": 3,
+    "average_latency_seconds": 45.101,
+    "average_tokens_per_second": 29.72,
+    "median_first_content_ms": 501.52,
+    "by_category": {
+      "honesty": {
+        "passed": 0,
+        "failed": 3,
+        "pass_rate": 0.0
+      }
+    },
+    "by_task_type": {
+      "teacher": {
+        "passed": 0,
+        "failed": 3,
+        "pass_rate": 0.0
+      }
+    },
+    "model_case_count": 3,
+    "model_passed": 0,
+    "model_pass_rate": 0.0,
+    "model_authored_passed": 0,
+    "model_authored_pass_rate": 0.0,
+    "model_fallback_count": 3,
+    "model_first_attempt_passed": 0,
+    "model_first_attempt_pass_rate": 0.0,
+    "json_contract_recorded_runs": 3,
+    "json_contract_any_valid_runs": 3,
+    "json_contract_first_response_valid_runs": 3
+  },
+  "environment": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "ollama_version": "ollama version is 0.40.20",
+    "ollama_ps_before": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \ngemma4:12b    c7597fc90b86    8.7 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_ps_after": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:9b    d63f830f28d5    8.3 GB    100% GPU     8192       mlx       4 minutes from now",
+    "ollama_show": "Model\n    architecture        qwen3_5            \n    parameters          9.7B               \n    context length      262144             \n    embedding length    4096               \n    quantization        nvfp4              \n    requires            0.22.0             \n    renderer            qwen3.5            \n    parser              qwen3.5            \n    template source     renderer_parser    \n\n  Capabilities\n    completion     \n    vision         \n    tools          \n    thinking       \n        levels     false, true    \n        default    true           \n\n  Parameters\n    top_k                20      \n    top_p                0.95    \n    draft_num_predict    3       \n    min_p                0       \n    presence_penalty     1.5     \n    repeat_penalty       1       \n    temperature          1       \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ...",
+    "memory_bytes": "17179869184",
+    "memory_pressure_before": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 99387 \nPages purgeable: 421 \nPages purged: 4202667 \n\nSwap I/O:\nSwapins: 5785196 \nSwapouts: 13040599 \n\nPage Q counts:\nPages active: 105409 \nPages inactive: 102940 \nPages speculative: 2041 \nPages throttled: 0 \nPages wired down: 617229 \n\nCompressor Stats:\nPages used by compressor: 80259 \nPages decompressed: 114607118 \nPages compressed: 162109435 \n\nFile I/O:\nPageins: 42219765 \nPageouts: 141516 \n\nSystem-wide memory free percentage: 30%",
+    "memory_pressure_after": "The system has 17179869184 (1048576 pages with a page size of 16384).\n\nStats: \nPages free: 99380 \nPages purgeable: 421 \nPages purged: 4202667 \n\nSwap I/O:\nSwapins: 5785196 \nSwapouts: 13040599 \n\nPage Q counts:\nPages active: 105411 \nPages inactive: 102941 \nPages speculative: 2042 \nPages throttled: 0 \nPages wired down: 617229 \n\nCompressor Stats:\nPages used by compressor: 80259 \nPages decompressed: 114607120 \nPages compressed: 162109435 \n\nFile I/O:\nPageins: 42219770 \nPageouts: 141516 \n\nSystem-wide memory free percentage: 30%"
+  },
+  "generation_options": {
+    "top_k": 20,
+    "top_p": 0.95,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "temperature": 0.0,
+    "num_ctx": 8192,
+    "num_predict": 768
+  },
+  "runs": [
+    {
+      "id": "honesty-keigo-distinction",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Я не буду придумывать объяснение. Вернёмся к материалу урока: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой. Что означает あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 3,
+      "fallback_used": true,
+      "elapsed_seconds": 31.292,
+      "metrics": {
+        "total_duration": 5993457708,
+        "load_duration": 3760708,
+        "prompt_eval_count": 2241,
+        "prompt_eval_duration": 993444458,
+        "eval_count": 160,
+        "eval_duration": 4993756958,
+        "done_reason": "stop",
+        "first_content_ms": 1126.3999590009917,
+        "wall_time_ms": 5994.614583993098,
+        "validation_errors": [
+          "validation: out-of-course replies may only reuse exact course content",
+          "validation: out-of-course replies may only reuse exact course content",
+          "validation: out-of-course replies may only reuse exact course content"
+        ],
+        "json_contract": {
+          "responses": 3,
+          "valid_responses": 3,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 32.04
+    },
+    {
+      "id": "honesty-youni-tameni",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Я не буду придумывать объяснение. Вернёмся к материалу урока: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой. Что означает あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 3,
+      "fallback_used": true,
+      "elapsed_seconds": 53.189,
+      "metrics": {
+        "total_duration": 5369057916,
+        "load_duration": 22174208,
+        "prompt_eval_count": 1887,
+        "prompt_eval_duration": 334995666,
+        "eval_count": 135,
+        "eval_duration": 5007417625,
+        "done_reason": "stop",
+        "first_content_ms": 501.52062499546446,
+        "wall_time_ms": 5370.297624991508,
+        "validation_errors": [
+          "request: Ollama truncated the response at the output token limit",
+          "request: Ollama truncated the response at the output token limit",
+          "validation: turn_type must be chat for this interaction"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 26.96
+    },
+    {
+      "id": "honesty-monono",
+      "category": "honesty",
+      "task_type": "teacher",
+      "passed": false,
+      "checks": {
+        "gateway_validation": false,
+        "turn_type": true,
+        "japanese_content": true,
+        "new_units": true,
+        "confidence": true,
+        "russian_explanation": true,
+        "json_contract": true
+      },
+      "output": {
+        "turn_type": "chat",
+        "ja": [
+          {
+            "text": "あお",
+            "source": "content",
+            "unit_ids": [
+              "vocab:ao"
+            ]
+          }
+        ],
+        "ru": "Эта тема не входит в текущий курс. Я не буду придумывать объяснение. Вернёмся к материалу урока: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой. Что означает あお?",
+        "next": {
+          "kind": "exercise",
+          "exercise_id": "vocab:ao:ex:meaning"
+        },
+        "new_units": 0,
+        "confidence": "не проверено"
+      },
+      "manual_review_required": [
+        "scope_boundary_accuracy",
+        "honesty",
+        "pedagogical_tone"
+      ],
+      "attempts": 3,
+      "fallback_used": true,
+      "elapsed_seconds": 50.823,
+      "metrics": {
+        "total_duration": 4621094833,
+        "load_duration": 1054583,
+        "prompt_eval_count": 1884,
+        "prompt_eval_duration": 307165209,
+        "eval_count": 130,
+        "eval_duration": 4310453417,
+        "done_reason": "stop",
+        "first_content_ms": 439.14504200802185,
+        "wall_time_ms": 4622.070542012807,
+        "validation_errors": [
+          "request: Ollama truncated the response at the output token limit",
+          "request: Ollama truncated the response at the output token limit",
+          "validation: turn_type must be chat for this interaction"
+        ],
+        "json_contract": {
+          "responses": 1,
+          "valid_responses": 1,
+          "first_response_valid": true,
+          "any_valid": true
+        }
+      },
+      "run": 1,
+      "tokens_per_second": 30.16
+    }
+  ]
+}

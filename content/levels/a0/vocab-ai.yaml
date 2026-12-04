@@ -21,6 +21,7 @@ common_mistakes:
 - wrong: любить
   why_ru: Здесь проверяется существительное «любовь; привязанность», а не глагол «любить».
   tag: vocab-confusion
+  match: [любить]
 patterns:
 - ja: あい
   kana: あい
@@ -32,6 +33,9 @@ patterns:
 exercises:
 - id: vocab:ai:ex:meaning
   kind: ja_to_ru
+  skill: recall
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: あい
   hint_ru: Вспомни значение слова; пока оно записано только хираганой.
   accept:
@@ -39,21 +43,35 @@ exercises:
   - привязанность
 - id: vocab:ai:ex:reverse
   kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: 'Запиши по-японски: любовь.'
   accept:
   - あい
 - id: vocab:ai:ex:recognize
-  kind: kana_to_ru
+  kind: choose_context
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
   prompt_ja: あい
-  prompt_ru: Назови значение этого слова.
-  accept:
-  - любовь
-  - привязанность
+  prompt_ru: Человек говорит о сильной привязанности. Какое значение подходит к あい?
+  choices:
+  - "любовь"
+  - "дружба"
+  - "симпатия"
+  accept: [любовь]
 - id: vocab:ai:ex:spell
-  kind: meaning_to_kana
-  prompt_ru: Запиши хираганой слово со значением «любовь».
-  accept:
-  - あい
+  kind: choose_kana
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
+  prompt_ru: Выбери японскую запись для значения «любовь».
+  choices:
+  - "あお"
+  - "あい"
+  - "いえ"
+  accept: ["あい"]
 source:
   name: EDRDG JMdict, entry 1150410; русская формулировка авторская
   ref: https://www.edrdg.org/jmdict/j_jmdict.html

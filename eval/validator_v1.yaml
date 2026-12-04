@@ -4,8 +4,9 @@ source_status: technical_regression_draft
 dictionary_source_date: '2026-11-30'
 notes:
   - This set checks dictionary lookup, token coverage and the one-new-word i+1 limit.
+  - Katakana loanwords are covered both as isolated forms and in complete beginner sentences.
   - It is not a native-speaker review or a full grammar/naturalness benchmark.
-  - Positive cases are isolated dictionary forms, not complete pedagogical sentences.
+  - Sentence-level katakana cases override max_new_terms because they are regression tests for script normalization, not i+1 progression.
 max_new_terms: 1
 good:
   - id: good-01
@@ -48,6 +49,36 @@ good:
     text: がくせい
   - id: good-20
     text: せんせい
+  - id: good-kata-01
+    text: これはペンです。
+    max_new_terms: 99
+  - id: good-kata-02
+    text: これはペンですか。
+    max_new_terms: 99
+  - id: good-kata-03
+    text: コーヒーを飲みます。
+    max_new_terms: 99
+  - id: good-kata-04
+    text: テレビを見ます。
+    max_new_terms: 99
+  - id: good-kata-05
+    text: 私はパンを食べます。
+    max_new_terms: 99
+  - id: good-kata-06
+    text: これはカメラです。
+    max_new_terms: 99
+  - id: good-kata-07
+    text: バスで行きます。
+    max_new_terms: 99
+  - id: good-kata-08
+    text: ホテルです。
+    max_new_terms: 99
+  - id: good-kata-09
+    text: タクシーです。
+    max_new_terms: 99
+  - id: good-kata-10
+    text: レストランです。
+    max_new_terms: 99
 bad:
   - id: bad-01
     text: ぴゃぴゅぴょ
@@ -109,3 +140,15 @@ bad:
   - id: bad-20
     text: うえ ほん
     expected_issue: i_plus_one_exceeded
+  - id: bad-kata-01
+    text: これはペヌです。
+    expected_issue: unknown_word
+    max_new_terms: 99
+  - id: bad-kata-02
+    text: コーヒイを飲みます。
+    expected_issue: unknown_word
+    max_new_terms: 99
+  - id: bad-kata-03
+    text: テレビイを見ます。
+    expected_issue: unknown_word
+    max_new_terms: 99

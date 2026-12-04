@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from japanese_sensei.content_builder import CONTENT_SCHEMA_VERSION
+from japanese_sensei.skills import skill_for_exercise
 
 
 class ContentRepository:
@@ -19,15 +20,131 @@ class ContentRepository:
             raise FileNotFoundError(f"Content database does not exist: {database_path}")
         uri = f"{database_path.as_uri()}?mode=ro"
         self.connection = sqlite3.connect(uri, uri=True)
-        self.connection.row_factory = sqlite3.Row
-        self.connection.execute("PRAGMA query_only = ON")
-        version = self.connection.execute("PRAGMA user_version").fetchone()[0]
-        if version != CONTENT_SCHEMA_VERSION:
+        try:
+            self.connection.row_factory = sqlite3.Row
+            self.connection.execute("PRAGMA query_only = ON")
+            version = self.connection.execute("PRAGMA user_version").fetchone()[0]
+            if version != CONTENT_SCHEMA_VERSION:
+                raise RuntimeError(
+                    "Unsupported content database schema: "
+                    f"database={version}, application={CONTENT_SCHEMA_VERSION}"
+                )
+            required_tables = {
+                "content_meta",
+                "curriculum_modules",
+                "content_units",
+                "content_patterns",
+                "unit_prerequisites",
+                "exercises",
+                "exercise_accepts",
+                "common_mistakes",
+            }
+            existing_tables = {
+                row[0]
+                for row in self.connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table'"
+                ).fetchall()
+            }
+            missing_tables = required_tables - existing_tables
+            if missing_tables:
+                raise RuntimeError(
+                    "Content database is missing required tables: "
+                    + ", ".join(sorted(missing_tables))
+                )
+            required_columns = {
+                "content_meta": {"key", "value"},
+                "curriculum_modules": {
+                    "id",
+                    "title_ru",
+                    "level",
+                    "level_rank",
+                    "sequence",
+                    "description_ru",
+                },
+                "content_units": {
+                    "id",
+                    "unit_type",
+                    "level",
+                    "title_ru",
+                    "explanation_ru",
+                    "headword",
+                    "meaning_ru",
+                    "kana",
+                    "tts",
+                    "module_id",
+                    "position",
+                    "source_name",
+                    "source_ref",
+                    "source_license",
+                    "metadata_json",
+                    "payload_json",
+                },
+                "content_patterns": {
+                    "unit_id",
+                    "position",
+                    "ja",
+                    "kana",
+                    "tts",
+                    "ru",
+                    "checked_json",
+                    "grammar_pattern_id",
+                },
+                "unit_prerequisites": {"unit_id", "prerequisite_id", "position"},
+                "exercises": {
+                    "id",
+                    "unit_id",
+                    "position",
+                    "kind",
+                    "prompt_ru",
+                    "prompt_ja",
+                    "hint_ru",
+                    "data_json",
+                },
+                "exercise_accepts": {"exercise_id", "position", "answer"},
+                "common_mistakes": {
+                    "unit_id",
+                    "position",
+                    "wrong",
+                    "why_ru",
+                    "tag",
+                    "match_json",
+                },
+            }
+            for table, expected_columns in required_columns.items():
+                actual_columns = {
+                    row[1]
+                    for row in self.connection.execute(f"PRAGMA table_info({table})").fetchall()
+                }
+                missing_columns = expected_columns - actual_columns
+                if missing_columns:
+                    raise RuntimeError(
+                        f"Content database table {table} is missing required columns: "
+                        + ", ".join(sorted(missing_columns))
+                    )
+            metadata = {
+                row["key"]: row["value"]
+                for row in self.connection.execute("SELECT key, value FROM content_meta").fetchall()
+            }
+            if metadata.get("content_schema_version") != str(CONTENT_SCHEMA_VERSION):
+                raise RuntimeError(
+                    "Content database metadata schema version does not match "
+                    f"user_version {CONTENT_SCHEMA_VERSION}"
+                )
+            if not metadata.get("content_sha256"):
+                raise RuntimeError("Content database is missing content_sha256 provenance")
+            integrity = self.connection.execute("PRAGMA quick_check").fetchone()[0]
+            if integrity != "ok":
+                raise RuntimeError(f"Content database integrity check failed: {integrity}")
+            foreign_key_errors = self.connection.execute("PRAGMA foreign_key_check").fetchall()
+            if foreign_key_errors:
+                sample = [tuple(row) for row in foreign_key_errors[:5]]
+                raise RuntimeError(
+                    "Content database has foreign-key violations: "
+                    f"{len(foreign_key_errors)} violation(s), first rows={sample}"
+                )
+        except Exception:
             self.connection.close()
-            raise RuntimeError(
-                "Unsupported content database schema: "
-                f"database={version}, application={CONTENT_SCHEMA_VERSION}"
-            )
+            raise
 
     def close(self) -> None:
         self.connection.close()
@@ -52,6 +169,27 @@ class ContentRepository:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def get_metadata(self) -> dict[str, str]:
+        """Return immutable build provenance recorded by the YAML compiler."""
+        return {
+            row["key"]: row["value"]
+            for row in self.connection.execute(
+                "SELECT key, value FROM content_meta ORDER BY key"
+            ).fetchall()
+        }
+
+    def get_level_rank(self, level: str) -> int:
+        """Return the trusted curriculum rank for a level from its module rows."""
+        rows = self.connection.execute(
+            "SELECT DISTINCT level_rank FROM curriculum_modules WHERE level = ? COLLATE NOCASE",
+            (level.upper(),),
+        ).fetchall()
+        if not rows:
+            raise KeyError(f"Unknown curriculum level: {level}")
+        if len(rows) != 1:
+            raise RuntimeError(f"Curriculum level {level} has inconsistent level_rank values")
+        return int(rows[0]["level_rank"])
+
     def list_units(self, module_id: str) -> list[dict[str, Any]]:
         rows = self.connection.execute(
             """SELECT * FROM content_units WHERE module_id = ? ORDER BY position, id""",
@@ -74,6 +212,26 @@ class ContentRepository:
         for row in rows:
             exercise = dict(row)
             exercise["data"] = json.loads(exercise.pop("data_json"))
+            exercise["skill"] = skill_for_exercise(
+                {"kind": exercise["kind"], "skill": exercise["data"].get("skill")}
+            )
+            exercise["accept_partial"] = exercise["data"].get("accept_partial", [])
+            exercise["choices"] = exercise["data"].get("choices", [])
+            exercise["grammar_pattern_id"] = exercise["data"].get("grammar_pattern_id")
+            practice_only_kinds = {
+                "choose_meaning",
+                "choose_kana",
+                "identify_kana",
+                "copy_kana",
+            }
+            scheduled_practice_kinds = {"choose_meaning", "choose_kana", "identify_kana"}
+            exercise["mastery_eligible"] = exercise["data"].get(
+                "mastery_eligible", exercise["kind"] not in practice_only_kinds
+            )
+            exercise["schedule_eligible"] = exercise["data"].get(
+                "schedule_eligible",
+                exercise["kind"] in scheduled_practice_kinds or exercise["mastery_eligible"],
+            )
             exercise["accept"] = [
                 item["answer"]
                 for item in self.connection.execute(
@@ -101,20 +259,22 @@ class ContentRepository:
             {
                 **{key: item[key] for key in ("ja", "kana", "tts", "ru")},
                 "checked": json.loads(item["checked_json"]),
+                "grammar_pattern_id": item["grammar_pattern_id"],
             }
             for item in self.connection.execute(
-                """SELECT ja, kana, tts, ru, checked_json FROM content_patterns
+                """SELECT ja, kana, tts, ru, checked_json, grammar_pattern_id FROM content_patterns
                    WHERE unit_id = ? ORDER BY position""",
                 (unit["id"],),
             ).fetchall()
         ]
-        unit["common_mistakes"] = [
-            dict(item)
-            for item in self.connection.execute(
-                """SELECT wrong, why_ru, tag FROM common_mistakes
-                   WHERE unit_id = ? ORDER BY position""",
-                (unit["id"],),
-            ).fetchall()
-        ]
+        unit["common_mistakes"] = []
+        for item in self.connection.execute(
+            """SELECT wrong, why_ru, tag, match_json FROM common_mistakes
+               WHERE unit_id = ? ORDER BY position""",
+            (unit["id"],),
+        ).fetchall():
+            mistake = {key: item[key] for key in ("wrong", "why_ru", "tag")}
+            mistake["match"] = json.loads(item["match_json"])
+            unit["common_mistakes"].append(mistake)
         unit["exercises"] = self.list_exercises(unit["id"])
         return unit

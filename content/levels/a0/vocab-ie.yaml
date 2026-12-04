@@ -2,7 +2,7 @@ id: vocab:ie
 type: vocabulary
 level: A0
 title_ru: いえ — дом; жилище
-explanation_ru: いえ обозначает дом или жилище. На этом этапе слово записано только хираганой.
+explanation_ru: いえ здесь изучается как существительное «дом; жилище». В словаре есть также междометное いえ со значением «нет»; это отдельное значение, которое пока не изучаем. Не путай его с обычной записью いいえ.
 headword: いえ
 meaning_ru: дом; жилище
 kana: いえ
@@ -21,6 +21,11 @@ common_mistakes:
 - wrong: комната
   why_ru: いえ означает дом или жилище целиком, а не отдельную комнату.
   tag: vocab-confusion
+  match: [комната]
+- wrong: нет
+  why_ru: В этом уроке изучается существительное いえ «дом». Значение «нет» относится к отдельному междометию и пока не входит в урок.
+  tag: vocab-confusion
+  match: [нет]
 patterns:
 - ja: いえ
   kana: いえ
@@ -32,6 +37,9 @@ patterns:
 exercises:
 - id: vocab:ie:ex:meaning
   kind: ja_to_ru
+  skill: recall
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: いえ
   hint_ru: Вспомни значение слова; пока оно записано только хираганой.
   accept:
@@ -39,21 +47,35 @@ exercises:
   - жилище
 - id: vocab:ie:ex:reverse
   kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: 'Запиши по-японски: дом.'
   accept:
   - いえ
 - id: vocab:ie:ex:recognize
-  kind: kana_to_ru
+  kind: choose_context
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
   prompt_ja: いえ
-  prompt_ru: Назови значение этого слова.
-  accept:
-  - дом
-  - жилище
+  prompt_ru: Семья возвращается вечером туда, где живёт. Как назвать это место словом いえ?
+  choices:
+  - "дом"
+  - "комната"
+  - "пруд"
+  accept: [дом]
 - id: vocab:ie:ex:spell
-  kind: meaning_to_kana
-  prompt_ru: Запиши хираганой слово со значением «дом».
-  accept:
-  - いえ
+  kind: choose_kana
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
+  prompt_ru: Выбери японскую запись для значения «дом».
+  choices:
+  - "いけ"
+  - "いえ"
+  - "うえ"
+  accept: ["いえ"]
 source:
   name: EDRDG JMdict, entry 1191730; русская формулировка авторская
   ref: https://www.edrdg.org/jmdict/j_jmdict.html

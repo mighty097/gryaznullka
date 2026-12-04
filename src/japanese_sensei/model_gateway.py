@@ -6,6 +6,7 @@ import json
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
+from http.client import HTTPException
 from typing import Any, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -153,6 +154,7 @@ class ModelFeedback:
     attempts: int
     fallback_used: bool
     metrics: dict[str, Any]
+    correction_confidence: str = "не проверено"
 
 
 class OllamaChatClient:
@@ -200,23 +202,44 @@ class OllamaChatClient:
         first_content_ms: float | None = None
         content_chunks: list[str] = []
         result: dict[str, Any] = {}
+        stream_completed = False
         try:
             with urlopen(request, timeout=self.timeout) as response:
                 for line in response:
                     if not line.strip():
                         continue
                     event = json.loads(line)
+                    if not isinstance(event, dict):
+                        raise ModelGatewayError("Ollama stream returned a non-object event")
+                    if "done" in event and not isinstance(event["done"], bool):
+                        raise ModelGatewayError("Ollama stream event has a non-boolean done flag")
                     if event.get("error"):
                         raise ModelGatewayError(f"Ollama stream error: {event['error']}")
-                    chunk = event.get("message", {}).get("content", "")
+                    message = event.get("message", {})
+                    if not isinstance(message, dict):
+                        raise ModelGatewayError("Ollama stream event has a non-object message")
+                    chunk = message.get("content", "")
+                    if not isinstance(chunk, str):
+                        raise ModelGatewayError("Ollama stream content must be a string")
                     if chunk:
                         if first_content_ms is None:
                             first_content_ms = (time.perf_counter() - started) * 1000
                         content_chunks.append(chunk)
-                    if event.get("done"):
+                    if event.get("done") is True:
                         result = event
-        except (HTTPError, URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+                        stream_completed = True
+                        break
+        except (
+            HTTPError,
+            URLError,
+            TimeoutError,
+            OSError,
+            HTTPException,
+            json.JSONDecodeError,
+        ) as exc:
             raise ModelGatewayError(f"Ollama request failed: {exc}") from exc
+        if not stream_completed:
+            raise ModelGatewayError("Ollama stream ended before the completion event")
         content = "".join(content_chunks)
         if not isinstance(content, str) or not content.strip():
             raise ModelGatewayError("Ollama response has no non-empty message.content string")
@@ -334,6 +357,7 @@ class ModelGateway:
         metrics: dict[str, Any] = {}
         validation_errors: list[str] = []
         invalid_attempts: list[dict[str, Any]] = []
+        json_contract_results: list[bool] = []
         for attempt in range(1, self.max_retries + 2):
             try:
                 raw, metrics = self.client.chat(
@@ -345,6 +369,24 @@ class ModelGateway:
                 continue
             try:
                 payload = json.loads(raw)
+                _validate_teacher_json_contract(payload)
+                json_contract_results.append(True)
+            except (ValueError, TypeError, KeyError) as exc:
+                json_contract_results.append(False)
+                validation_errors.append(f"json_contract: {exc}")
+                if self.capture_invalid_attempts:
+                    invalid_attempts.append(_invalid_attempt_diagnostic(attempt, raw, exc))
+                messages.extend(
+                    [
+                        {"role": "assistant", "content": raw},
+                        {
+                            "role": "user",
+                            "content": f"Ответ не прошёл JSON-контракт: {exc}. Исправь JSON.",
+                        },
+                    ]
+                )
+                continue
+            try:
                 confidence = self._validate_teacher_payload(
                     payload,
                     allowed_unit_ids=allowed_unit_ids,
@@ -355,6 +397,8 @@ class ModelGateway:
                     terms_by_unit=terms_by_unit,
                     known_terms=known_terms,
                     level=str(context.get("level", "A0")),
+                    grammar_progress=context.get("grammar_progress", {}),
+                    course_level_rank=context.get("course_level_rank", 0),
                     expected_turn_type=context.get("requested_turn_type"),
                     scope_status=scope_status,
                     scope_anchor_unit_id=scope_anchor_unit_id,
@@ -368,7 +412,9 @@ class ModelGateway:
                     confidence=confidence,
                     attempts=attempt,
                     fallback_used=False,
-                    metrics=_metrics_with_errors(metrics, validation_errors, invalid_attempts),
+                    metrics=_metrics_with_errors(
+                        metrics, validation_errors, invalid_attempts, json_contract_results
+                    ),
                 )
             except (ValueError, TypeError, KeyError) as exc:
                 validation_errors.append(f"validation: {exc}")
@@ -386,7 +432,9 @@ class ModelGateway:
                         },
                     ]
                 )
-        fallback_metrics = _metrics_with_errors(metrics, validation_errors, invalid_attempts)
+        fallback_metrics = _metrics_with_errors(
+            metrics, validation_errors, invalid_attempts, json_contract_results
+        )
         if context.get("scope_status") == "outside_course":
             return self._fallback_out_of_course_turn(
                 fallback_unit,
@@ -415,6 +463,7 @@ class ModelGateway:
         metrics: dict[str, Any] = {}
         validation_errors: list[str] = []
         invalid_attempts: list[dict[str, Any]] = []
+        json_contract_results: list[bool] = []
         for attempt in range(1, self.max_retries + 2):
             try:
                 raw, metrics = self.client.chat(
@@ -426,11 +475,31 @@ class ModelGateway:
                 continue
             try:
                 payload = json.loads(raw)
-                self._validate_feedback_payload(
+                _validate_feedback_json_contract(payload)
+                json_contract_results.append(True)
+            except (ValueError, TypeError, KeyError) as exc:
+                json_contract_results.append(False)
+                validation_errors.append(f"json_contract: {exc}")
+                if self.capture_invalid_attempts:
+                    invalid_attempts.append(_invalid_attempt_diagnostic(attempt, raw, exc))
+                messages.extend(
+                    [
+                        {"role": "assistant", "content": raw},
+                        {
+                            "role": "user",
+                            "content": f"Ответ не прошёл JSON-контракт: {exc}. Исправь JSON.",
+                        },
+                    ]
+                )
+                continue
+            try:
+                correction_confidence = self._validate_feedback_payload(
                     payload,
                     known_terms,
                     allowed_corrections,
                     level=str(context.get("level", "A0")),
+                    grammar_progress=context.get("grammar_progress", {}),
+                    course_level_rank=context.get("course_level_rank", 0),
                 )
                 return ModelFeedback(
                     outcome=payload["outcome"],
@@ -440,7 +509,10 @@ class ModelGateway:
                     explanation_ru=payload["explanation_ru"],
                     attempts=attempt,
                     fallback_used=False,
-                    metrics=_metrics_with_errors(metrics, validation_errors, invalid_attempts),
+                    metrics=_metrics_with_errors(
+                        metrics, validation_errors, invalid_attempts, json_contract_results
+                    ),
+                    correction_confidence=correction_confidence,
                 )
             except (ValueError, TypeError, KeyError) as exc:
                 validation_errors.append(f"validation: {exc}")
@@ -463,7 +535,10 @@ class ModelGateway:
             explanation_ru=fallback.explanation_ru,
             attempts=self.max_retries + 1,
             fallback_used=True,
-            metrics=_metrics_with_errors(metrics, validation_errors, invalid_attempts),
+            metrics=_metrics_with_errors(
+                metrics, validation_errors, invalid_attempts, json_contract_results
+            ),
+            correction_confidence=fallback.correction_confidence,
         )
 
     def _validate_teacher_payload(
@@ -478,6 +553,8 @@ class ModelGateway:
         terms_by_unit: Mapping[str, set[str]],
         known_terms: set[str],
         level: str,
+        grammar_progress: Mapping[str, set[str]] | None,
+        course_level_rank: int,
         expected_turn_type: str | None,
         scope_status: str | None,
         scope_anchor_unit_id: str | None,
@@ -491,6 +568,8 @@ class ModelGateway:
             raise ValueError("ru must be a non-empty string")
         if len(payload["ru"].splitlines()) > 6:
             raise ValueError("ru exceeds the six-line limit")
+        if _contains_japanese_script(payload["ru"]):
+            raise ValueError("Japanese text must be returned in attributed ja segments, not ru")
         if type(payload["new_units"]) is not int or payload["new_units"] not in {0, 1}:
             raise ValueError("new_units must be 0 or 1")
         if not isinstance(payload["ja"], list) or not 1 <= len(payload["ja"]) <= 3:
@@ -521,6 +600,8 @@ class ModelGateway:
                 raise ValueError("out-of-course replies may only reuse exact course content")
             if not isinstance(unit_ids, list) or not unit_ids:
                 raise ValueError("each Japanese segment must reference unit_ids")
+            if len(unit_ids) != len(set(unit_ids)):
+                raise ValueError("Japanese segment unit_ids must be unique")
             if scope_status == "outside_course" and unit_ids != [scope_anchor_unit_id]:
                 raise ValueError("out-of-course replies must reference only the current unit")
             if any(
@@ -535,11 +616,11 @@ class ModelGateway:
                 raise ValueError("romaji/Latin letters are not allowed in A0 Japanese output")
 
             if source == "content":
-                if not any(
-                    text in content_text_by_unit.get(unit_id, set()) for unit_id in unit_ids
+                if any(
+                    text not in content_text_by_unit.get(unit_id, set()) for unit_id in unit_ids
                 ):
                     raise ValueError(
-                        "source=content text does not exactly match the content database"
+                        "source=content text does not exactly match every referenced content unit"
                     )
                 confidences.append(
                     "из курса"
@@ -552,19 +633,32 @@ class ModelGateway:
                     known_terms=known_terms | model_new_terms,
                     max_new_terms=1,
                     require_furigana=level == "A0",
+                    grammar_progress=grammar_progress,
+                    course_level_rank=course_level_rank,
                 )
                 if not validation.accepted:
                     raise ValueError(
-                        f"model Japanese failed validator: {'; '.join(validation.issues)}"
+                        "model Japanese failed deterministic lexical/reading/curriculum checks: "
+                        f"{' ; '.join(validation.issues)}"
                     )
                 referenced_terms = set().union(
                     *(terms_by_unit.get(unit_id, set()) for unit_id in unit_ids)
                 )
-                unreferenced = {
-                    token.lemma
-                    for token in validation.tokens
-                    if token.lemma not in referenced_terms
-                }
+                token_lemmas = {token.lemma for token in validation.tokens}
+                for unit_id in unit_ids:
+                    other_unit_terms = set().union(
+                        *(
+                            terms_by_unit.get(other_id, set())
+                            for other_id in unit_ids
+                            if other_id != unit_id
+                        )
+                    )
+                    uniquely_attributed_terms = terms_by_unit.get(unit_id, set()) - other_unit_terms
+                    if not token_lemmas.intersection(uniquely_attributed_terms):
+                        raise ValueError(
+                            "model Japanese references a unit without a uniquely attributable term"
+                        )
+                unreferenced = {lemma for lemma in token_lemmas if lemma not in referenced_terms}
                 if unreferenced:
                     raise ValueError(
                         "model Japanese uses words not covered by referenced units: "
@@ -573,7 +667,11 @@ class ModelGateway:
                 model_new_terms.update(
                     token.lemma for token in validation.tokens if not token.known
                 )
-                confidences.append("проверено кодом")
+                confidences.append(
+                    "не проверено"
+                    if validation.grammar_status in {"unclassified", "insufficient_confidence"}
+                    else "проверено ограниченным набором правил"
+                )
 
         if len(model_new_terms) > 1:
             raise ValueError("Japanese output introduces more than one new lexical item")
@@ -599,6 +697,8 @@ class ModelGateway:
 
         if "не проверено" in confidences:
             return "не проверено"
+        if "проверено ограниченным набором правил" in confidences:
+            return "проверено ограниченным набором правил"
         if "проверено кодом" in confidences:
             return "проверено кодом"
         return "из курса"
@@ -610,7 +710,9 @@ class ModelGateway:
         allowed_corrections: set[str],
         *,
         level: str,
-    ) -> None:
+        grammar_progress: Mapping[str, set[str]] | None = None,
+        course_level_rank: int = 0,
+    ) -> str:
         _require_exact_keys(
             payload,
             {"outcome", "tag", "detail", "corrected_ja", "explanation_ru"},
@@ -625,11 +727,16 @@ class ModelGateway:
             raise ValueError("correct feedback must not include an error tag")
         if not isinstance(payload["detail"], str) or len(payload["detail"]) > 100:
             raise ValueError("feedback detail is invalid")
+        if _contains_japanese_script(payload["detail"]):
+            raise ValueError("Japanese text is not allowed in feedback detail")
         if not isinstance(payload["explanation_ru"], str) or not payload["explanation_ru"].strip():
             raise ValueError("feedback explanation is empty")
         if len(payload["explanation_ru"].splitlines()) > 6:
             raise ValueError("feedback explanation exceeds six lines")
+        if _contains_japanese_script(payload["explanation_ru"]):
+            raise ValueError("Japanese text must be returned in corrected_ja, not explanation_ru")
         corrected = payload["corrected_ja"]
+        correction_confidence = "не проверено"
         if not isinstance(corrected, str):
             raise ValueError("corrected_ja must be a string")
         if payload["outcome"] != "correct" and not corrected:
@@ -642,9 +749,20 @@ class ModelGateway:
                 known_terms=known_terms,
                 max_new_terms=0,
                 require_furigana=level == "A0",
+                grammar_progress=grammar_progress,
+                course_level_rank=course_level_rank,
             )
             if not result.accepted:
-                raise ValueError(f"corrected Japanese failed validator: {'; '.join(result.issues)}")
+                raise ValueError(
+                    "corrected Japanese failed deterministic lexical/reading checks: "
+                    f"{' ; '.join(result.issues)}"
+                )
+            correction_confidence = (
+                "не проверено"
+                if result.grammar_status in {"unclassified", "insufficient_confidence"}
+                else "проверено ограниченным набором правил"
+            )
+        return correction_confidence
 
     @staticmethod
     def _fallback_out_of_course_turn(
@@ -700,6 +818,78 @@ def _require_exact_keys(value: Any, required: set[str]) -> None:
         raise ValueError(f"JSON object keys mismatch; missing={missing}, extra={extra}")
 
 
+def _contains_japanese_script(value: str) -> bool:
+    """Detect kana and CJK ideographs that must be attributed in a Japanese field."""
+    return any(
+        0x3040 <= ord(character) <= 0x30FF
+        or 0x31F0 <= ord(character) <= 0x31FF
+        or 0x3400 <= ord(character) <= 0x4DBF
+        or 0x4E00 <= ord(character) <= 0x9FFF
+        or 0xF900 <= ord(character) <= 0xFAFF
+        or 0xFF66 <= ord(character) <= 0xFF9D
+        or 0x20000 <= ord(character) <= 0x2FA1F
+        for character in value
+    )
+
+
+def _validate_teacher_json_contract(payload: Any) -> None:
+    """Validate JSON shape/types without judging Japanese or teaching quality."""
+    _require_exact_keys(payload, {"turn_type", "ja", "ru", "next", "new_units"})
+    if payload["turn_type"] not in {"teach", "practice", "feedback", "chat"}:
+        raise ValueError("invalid turn_type")
+    if not isinstance(payload["ru"], str) or not payload["ru"].strip() or len(payload["ru"]) > 1200:
+        raise ValueError("ru must be a non-empty string of at most 1200 characters")
+    if type(payload["new_units"]) is not int or payload["new_units"] not in {0, 1}:
+        raise ValueError("new_units must be 0 or 1")
+    segments = payload["ja"]
+    if not isinstance(segments, list) or not 1 <= len(segments) <= 3:
+        raise ValueError("ja must contain one to three Japanese segments")
+    for segment in segments:
+        _require_exact_keys(segment, {"text", "source", "unit_ids"})
+        if (
+            not isinstance(segment["text"], str)
+            or not segment["text"].strip()
+            or len(segment["text"]) > 160
+        ):
+            raise ValueError("Japanese segment text must contain 1–160 characters")
+        if segment["source"] not in {"content", "model"}:
+            raise ValueError("invalid Japanese segment source")
+        unit_ids = segment["unit_ids"]
+        if (
+            not isinstance(unit_ids, list)
+            or not unit_ids
+            or any(not isinstance(unit_id, str) or not unit_id.strip() for unit_id in unit_ids)
+        ):
+            raise ValueError("each Japanese segment must reference non-empty unit_ids")
+    next_action = payload["next"]
+    if not isinstance(next_action, dict) or set(next_action) - {"kind", "exercise_id"}:
+        raise ValueError("next must contain only kind and optional exercise_id")
+    if next_action.get("kind") not in {"exercise", "question"}:
+        raise ValueError("next.kind must be exercise or question")
+    exercise_id = next_action.get("exercise_id")
+    if exercise_id is not None and not isinstance(exercise_id, str):
+        raise ValueError("next.exercise_id must be a string or null")
+
+
+def _validate_feedback_json_contract(payload: Any) -> None:
+    """Validate feedback JSON shape/types separately from Japanese corrections."""
+    _require_exact_keys(payload, {"outcome", "tag", "detail", "corrected_ja", "explanation_ru"})
+    if payload["outcome"] not in {"correct", "partial", "incorrect"}:
+        raise ValueError("invalid feedback outcome")
+    if payload["tag"] is not None and payload["tag"] not in ERROR_TAGS:
+        raise ValueError("feedback tag is not in the closed error-tag vocabulary")
+    if not isinstance(payload["detail"], str) or len(payload["detail"]) > 100:
+        raise ValueError("feedback detail is invalid")
+    if not isinstance(payload["corrected_ja"], str) or len(payload["corrected_ja"]) > 160:
+        raise ValueError("corrected_ja must be a string of at most 160 characters")
+    if (
+        not isinstance(payload["explanation_ru"], str)
+        or not payload["explanation_ru"].strip()
+        or len(payload["explanation_ru"]) > 800
+    ):
+        raise ValueError("feedback explanation must contain 1–800 characters")
+
+
 def _invalid_attempt_diagnostic(attempt: int, raw: str, error: Exception) -> dict[str, Any]:
     max_raw_chars = 2000
     return {
@@ -714,10 +904,18 @@ def _metrics_with_errors(
     metrics: dict[str, Any],
     errors: list[str],
     invalid_attempts: list[dict[str, Any]] | None = None,
+    json_contract_results: list[bool] | None = None,
 ) -> dict[str, Any]:
     result = dict(metrics)
     if errors:
         result["validation_errors"] = list(errors)
     if invalid_attempts:
         result["invalid_attempts"] = list(invalid_attempts)
+    if json_contract_results is not None:
+        result["json_contract"] = {
+            "responses": len(json_contract_results),
+            "valid_responses": sum(json_contract_results),
+            "first_response_valid": (json_contract_results[0] if json_contract_results else None),
+            "any_valid": any(json_contract_results),
+        }
     return result

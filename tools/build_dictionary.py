@@ -25,6 +25,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         result = build_dictionary(args.source, args.output)
+    except KeyboardInterrupt:
+        print(
+            "Dictionary build interrupted; the previously published database is retained.",
+            file=sys.stderr,
+        )
+        return 130
     except (DictionaryBuildError, OSError, ValueError) as exc:
         print(f"Dictionary build failed: {exc}", file=sys.stderr)
         return 2

@@ -1,0 +1,161 @@
+version: 1
+patterns:
+  - id: grammar:polite-verb-masu
+    level: N5
+    level_rank: 10
+    classification: supported
+    matcher: polite_verb
+    title_ru: Вежливая форма глагола на ます
+    unit_id: null
+    required_skills: [recall, write]
+    notes_ru: Узкая структурная форма глагол + ます; не подтверждает корректность произвольного предложения.
+  - id: grammar:noun-copula-desu
+    level: A0
+    level_rank: 0
+    classification: supported
+    matcher: noun_copula
+    title_ru: Именное сказуемое с です
+    unit_id: vocab:kao
+    required_skills: [recognize, write]
+    notes_ru: Минимальная именная конструкция; более длинные фразы требуют отдельной проверки.
+  - id: grammar:noun-copula-question-ka
+    level: N5
+    level_rank: 10
+    classification: supported
+    matcher: copula_question
+    title_ru: Вопрос с конечной частицей か
+    unit_id: null
+    required_skills: [recall, write]
+    notes_ru: Минимальный вопрос на основе именного сказуемого с ですか.
+  - id: grammar:i-adjective-na-attributive
+    level: N5
+    level_rank: 10
+    classification: known_error
+    matcher: i_adjective_na_noun
+    title_ru: Ошибочное な после i-прилагательного перед существительным
+    unit_id: null
+    required_skills: []
+    notes_ru: Высокоуверенная локальная морфосинтаксическая ошибка, например 大きいな犬.
+  - id: grammar:polite-verb-copula
+    level: N5
+    level_rank: 10
+    classification: known_error
+    matcher: polite_verb_copula
+    title_ru: Нестандартное присоединение です к отрицательной форме ます
+    unit_id: null
+    required_skills: []
+    issue_prefixes: ["nonstandard_polite_verb_copula:"]
+    notes_ru: Сохраняет существующую узкую проверку 食べませんです; не распространяется на все сочетания です.
+  - id: grammar:invalid-masu-attachment
+    level: N5
+    level_rank: 10
+    classification: known_error
+    matcher: none
+    title_ru: Неправильное присоединение ます к словарной форме глагола
+    unit_id: null
+    required_skills: []
+    issue_prefixes: ["invalid_masu_attachment:"]
+    notes_ru: Узкая морфологическая ошибка, например 食べるます; проверяется анализатором форм.
+  - id: grammar:repeated-particle
+    level: N5
+    level_rank: 10
+    classification: known_error
+    matcher: none
+    title_ru: Непосредственный повтор одной и той же частицы
+    unit_id: null
+    required_skills: []
+    issue_prefixes: ["repeated_particle:"]
+    notes_ru: Локальная ошибка повторения одной и той же основной частицы подряд; не является общей оценкой структуры предложения.
+  - id: grammar:incompatible-case-particle-sequence
+    level: N5
+    level_rank: 10
+    classification: known_error
+    matcher: none
+    title_ru: Несовместимая последовательность падежных частиц
+    unit_id: null
+    required_skills: []
+    issue_prefixes: ["incompatible_case_particle_sequence:"]
+    notes_ru: Узкая проверка двух последовательных падежных частиц に/へ; не распространяется на все комбинации частиц.
+  - id: grammar:invalid-wo-stative-predicate
+    level: N5
+    level_rank: 10
+    classification: known_error
+    matcher: none
+    title_ru: Частица を перед ограниченным статальным предикатом
+    unit_id: null
+    required_skills: []
+    issue_prefixes: ["invalid_wo_stative_predicate:"]
+    notes_ru: Ограниченная локальная проверка を перед 好き/嫌い/上手/下手 с копулой; не является универсальной оценкой валентности.
+  - id: grammar:invalid-wo-verb-frame
+    level: N5
+    level_rank: 10
+    classification: known_error
+    matcher: none
+    title_ru: Частица を перед ограниченным набором глаголов
+    unit_id: null
+    required_skills: []
+    issue_prefixes: ["invalid_wo_verb_frame:"]
+    notes_ru: Явный локальный список глаголов; не обобщать на все переходные и непереходные конструкции.
+  - id: grammar:case-wo-iku
+    level: N5
+    level_rank: 10
+    classification: context_sensitive
+    matcher: case_wo_iku
+    title_ru: Частица を с 行く
+    unit_id: null
+    required_skills: []
+    notes_ru: Значение зависит от роли маршрута/пространства; не отклонять без контекста.
+  - id: grammar:case-de-iku
+    level: N5
+    level_rank: 10
+    classification: context_sensitive
+    matcher: case_de_iku
+    title_ru: Частица で с 行く
+    unit_id: null
+    required_skills: []
+    notes_ru: Может обозначать средство/способ; локальный пример без контекста недостаточен для вердикта.
+  - id: grammar:case-de-sumu
+    level: N5
+    level_rank: 10
+    classification: context_sensitive
+    matcher: case_de_sumu
+    title_ru: Частица で с 住む
+    unit_id: null
+    required_skills: []
+    notes_ru: Требует проверки значения и контекста; не является универсальным запретом.
+  - id: grammar:case-ni-benkyou
+    level: N5
+    level_rank: 10
+    classification: context_sensitive
+    matcher: case_ni_benkyou
+    title_ru: Частица に с 勉強する
+    unit_id: null
+    required_skills: []
+    notes_ru: Нужен анализ роли существительного и контекста; не блокировать одной соседней парой.
+  - id: grammar:i-adjective-ja-nai
+    level: N5
+    level_rank: 10
+    classification: context_sensitive
+    matcher: i_adjective_ja_nai
+    title_ru: Отрицание i-прилагательного
+    unit_id: null
+    required_skills: []
+    notes_ru: Разговорные формы и регистр требуют отдельной нормативной политики.
+  - id: grammar:no-before-verb
+    level: N5
+    level_rank: 10
+    classification: context_sensitive
+    matcher: no_before_verb
+    title_ru: Частица の перед глаголом
+    unit_id: null
+    required_skills: []
+    notes_ru: Может быть фрагментом или номинализованной конструкцией; не оценивать без контекста.
+  - id: grammar:past-time-present
+    level: N5
+    level_rank: 10
+    classification: context_sensitive
+    matcher: past_time_present
+    title_ru: Маркер прошлого времени с непрошедшим глаголом
+    unit_id: null
+    required_skills: []
+    notes_ru: Историческое настоящее и дискурс могут допускать форму; без контекста не отклонять.

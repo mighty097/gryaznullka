@@ -24,6 +24,7 @@ common_mistakes:
 - wrong: ко
   why_ru: Русская подсказка показывает приблизительное чтение, но задание просит знак хираганы.
   tag: script
+  match: [ко]
 patterns:
 - ja: こ
   kana: こ
@@ -35,23 +36,40 @@ patterns:
 exercises:
 - id: kana:ko:ex:write
   kind: sound_ru_to_kana
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: Запиши знак хираганы для звука «ко».
   accept:
   - こ
 - id: kana:ko:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: こ
   prompt_ru: Какой звук передаёт этот знак?
   accept:
   - ко
-- id: kana:ko:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для звука «ко».
-  accept:
-  - こ
+- id: kana:ko:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: こ
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "ко"
+  - "ку"
+  - "ка"
+  accept: ["ко"]
 - id: kana:ko:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает звук «ко».
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: こ
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - こ
 source:

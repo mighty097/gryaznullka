@@ -19,6 +19,7 @@ common_mistakes:
 - wrong: и
   why_ru: Русская буква помогает приблизительно вспомнить звук, но ответ нужно записать знаком хираганы.
   tag: script
+  match: [и]
 patterns:
 - ja: い
   kana: い
@@ -30,23 +31,40 @@ patterns:
 exercises:
 - id: kana:i:ex:write
   kind: sound_ru_to_kana
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: Запиши знак хираганы для звука «и».
   accept:
   - い
 - id: kana:i:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: い
   prompt_ru: Какой звук передаёт этот знак?
   accept:
   - и
-- id: kana:i:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для звука «и».
-  accept:
-  - い
+- id: kana:i:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: い
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "а"
+  - "и"
+  - "у"
+  accept: ["и"]
 - id: kana:i:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает звук «и».
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: い
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - い
 source:

@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
+import hashlib
 import json
 import math
 import os
+import re
 import sqlite3
 import sys
 import tempfile
@@ -17,12 +20,23 @@ from typing import Any
 import yaml
 
 from japanese_sensei.dictionary import DictionaryRepository
-from japanese_sensei.error_tags import ERROR_TAGS, mistake_tag_for_exercise
+from japanese_sensei.error_tags import ERROR_TAGS
+from japanese_sensei.grammar_catalog import load_grammar_catalog
 from japanese_sensei.japanese_validator import JapaneseValidator, strip_furigana
+from japanese_sensei.skills import skill_for_exercise
 
-CONTENT_SCHEMA_VERSION = 1
+CONTENT_SCHEMA_VERSION = 3
+_SUPPORTED_PREVIOUS_CONTENT_SCHEMA_VERSIONS = {2}
 SUPPORTED_LEVELS = {"A0", "A1", "A2", "B1", "N5", "N4", "N3", "N2"}
 UNIT_TYPES = {"kana", "vocabulary", "kanji", "grammar", "expression"}
+PRACTICE_ONLY_EXERCISE_KINDS = {
+    "choose_meaning",
+    "choose_kana",
+    "choose_context",
+    "choose_sound",
+    "identify_kana",
+    "copy_kana",
+}
 ROOT_REQUIRED = {
     "id",
     "type",
@@ -46,15 +60,21 @@ ROOT_ALLOWED = ROOT_REQUIRED | {
 MODULE_REQUIRED = {"id", "title_ru", "level_rank", "sequence", "position"}
 MODULE_ALLOWED = MODULE_REQUIRED | {"description_ru"}
 PATTERN_REQUIRED = {"ja", "kana", "tts", "ru", "checked"}
-PATTERN_ALLOWED = PATTERN_REQUIRED
+PATTERN_ALLOWED = PATTERN_REQUIRED | {"grammar_pattern_id"}
 MISTAKE_REQUIRED = {"wrong", "why_ru", "tag"}
-MISTAKE_ALLOWED = MISTAKE_REQUIRED
+MISTAKE_ALLOWED = MISTAKE_REQUIRED | {"match"}
 EXERCISE_REQUIRED = {"kind", "accept"}
 EXERCISE_ALLOWED = EXERCISE_REQUIRED | {
     "id",
+    "skill",
     "prompt_ru",
     "prompt_ja",
     "hint_ru",
+    "accept_partial",
+    "choices",
+    "mastery_eligible",
+    "schedule_eligible",
+    "grammar_pattern_id",
 }
 SOURCE_ALLOWED = {"name", "ref", "license"}
 CHECKED_REQUIRED = {"cloud", "native"}
@@ -115,11 +135,12 @@ class ContentBuildResult:
     modules: int
     patterns: int
     exercises: int
+    content_sha256: str
 
 
 _CONTENT_SCHEMA = """
 PRAGMA foreign_keys = ON;
-PRAGMA user_version = 1;
+PRAGMA user_version = 3;
 
 CREATE TABLE content_meta (
     key TEXT PRIMARY KEY,
@@ -176,6 +197,7 @@ CREATE TABLE content_patterns (
     tts TEXT NOT NULL,
     ru TEXT NOT NULL,
     checked_json TEXT NOT NULL,
+    grammar_pattern_id TEXT,
     PRIMARY KEY (unit_id, position)
 );
 
@@ -185,6 +207,7 @@ CREATE TABLE common_mistakes (
     wrong TEXT NOT NULL,
     why_ru TEXT NOT NULL,
     tag TEXT NOT NULL,
+    match_json TEXT NOT NULL DEFAULT '[]',
     PRIMARY KEY (unit_id, position)
 );
 
@@ -211,6 +234,12 @@ CREATE TABLE exercise_accepts (
 """
 
 
+_JAPANESE_SEGMENT_RE = re.compile(
+    r"[ぁ-ゖァ-ヺー\u31f0-\u31ff\u3400-\u9fff\uf900-\ufaff々]+"
+    r"(?:（[ぁ-ゖ]+）[ぁ-ゖ]*)?[。、「」『』？！・]*"
+)
+
+
 def _error(path: Path, message: str) -> ContentBuildError:
     return ContentBuildError(f"{path}: {message}")
 
@@ -222,6 +251,16 @@ def _mapping(value: Any, path: Path, field: str, allowed: set[str]) -> dict[str,
     if unknown:
         raise _error(path, f"unknown field(s) in '{field}': {', '.join(sorted(map(str, unknown)))}")
     return value
+
+
+def _contains_japanese(value: str) -> bool:
+    return any(
+        0x3040 <= ord(character) <= 0x30FF
+        or 0x31F0 <= ord(character) <= 0x31FF
+        or 0x3400 <= ord(character) <= 0x9FFF
+        or 0xF900 <= ord(character) <= 0xFAFF
+        for character in value
+    )
 
 
 def _required_keys(value: dict[str, Any], required: set[str], path: Path, field: str) -> None:
@@ -256,6 +295,42 @@ def _string_list(value: Any, path: Path, field: str, *, nonempty: bool) -> list[
     if len(result) != len(set(result)):
         raise _error(path, f"'{field}' cannot contain duplicate values")
     return result
+
+
+def _accepted_answers(
+    value: Any, path: Path, field: str, *, nonempty: bool
+) -> tuple[list[str], bool]:
+    """Flatten canonical answers and their explicitly authored variants.
+
+    The canonical `text` remains first so CLI feedback has a stable preferred
+    answer; variants are exact alternatives, never fuzzy matches.
+    """
+    if not isinstance(value, list):
+        raise _error(path, f"'{field}' must be a list")
+    answers: list[str] = []
+    has_structured_variant = False
+    for index, item in enumerate(value):
+        item_field = f"{field}[{index}]"
+        if isinstance(item, str):
+            answers.append(_text(item, path, item_field))
+            continue
+        answer = _mapping(item, path, item_field, {"text", "variants"})
+        _required_keys(answer, {"text"}, path, item_field)
+        canonical = _text(answer["text"], path, f"{item_field}.text")
+        variants = _string_list(
+            answer.get("variants", []),
+            path,
+            f"{item_field}.variants",
+            nonempty=False,
+        )
+        if variants:
+            has_structured_variant = True
+        answers.extend([canonical, *variants])
+    if len(answers) != len(set(answers)):
+        raise _error(path, f"'{field}' cannot contain duplicate values or variants")
+    if nonempty and not answers:
+        raise _error(path, f"'{field}' must not be empty; at least one item is required")
+    return answers, has_structured_variant
 
 
 def _json_value(value: Any, path: Path, field: str) -> Any:
@@ -347,6 +422,24 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
                     path,
                     f"'patterns[{index}].checked.{reviewer}' must be true or false",
                 )
+        grammar_pattern_id = pattern.get("grammar_pattern_id")
+        if grammar_pattern_id is not None:
+            grammar_pattern_id = _text(
+                grammar_pattern_id, path, f"patterns[{index}].grammar_pattern_id"
+            )
+            grammar_pattern = next(
+                (item for item in load_grammar_catalog() if item.id == grammar_pattern_id), None
+            )
+            if (
+                grammar_pattern is None
+                or grammar_pattern.classification != "supported"
+                or grammar_pattern.unit_id != unit_id
+            ):
+                raise _error(
+                    path,
+                    f"patterns[{index}].grammar_pattern_id must reference a supported "
+                    "pattern linked to this curriculum unit",
+                )
         patterns.append(
             {
                 "ja": _text(pattern["ja"], path, f"patterns[{index}].ja"),
@@ -354,21 +447,29 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
                 "tts": _text(pattern["tts"], path, f"patterns[{index}].tts"),
                 "ru": _text(pattern["ru"], path, f"patterns[{index}].ru"),
                 "checked": {reviewer: checked[reviewer] for reviewer in sorted(CHECKED_REQUIRED)},
+                "grammar_pattern_id": grammar_pattern_id,
             }
         )
 
     mistakes_raw = raw.get("common_mistakes", [])
     if not isinstance(mistakes_raw, list):
         raise _error(path, "'common_mistakes' must be a list")
-    mistakes: list[dict[str, str]] = []
+    mistakes: list[dict[str, Any]] = []
     for index, item in enumerate(mistakes_raw):
         mistake = _mapping(item, path, f"common_mistakes[{index}]", MISTAKE_ALLOWED)
         _required_keys(mistake, MISTAKE_REQUIRED, path, f"common_mistakes[{index}]")
+        match = _string_list(
+            mistake.get("match", []),
+            path,
+            f"common_mistakes[{index}].match",
+            nonempty=False,
+        )
         mistakes.append(
             {
                 "wrong": _text(mistake["wrong"], path, f"common_mistakes[{index}].wrong"),
                 "why_ru": _text(mistake["why_ru"], path, f"common_mistakes[{index}].why_ru"),
                 "tag": _text(mistake["tag"], path, f"common_mistakes[{index}].tag"),
+                "match": match,
             }
         )
 
@@ -397,21 +498,125 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
                 f"exercises[{index}] must provide either 'prompt_ru' or 'prompt_ja'",
             )
         exercise_kind = _text(exercise["kind"], path, f"exercises[{index}].kind")
-        accepts = _string_list(
+        declared_skill = _text(
+            exercise.get("skill", ""),
+            path,
+            f"exercises[{index}].skill",
+            allow_empty=True,
+        )
+        try:
+            exercise_skill = skill_for_exercise(
+                {"kind": exercise_kind, "skill": declared_skill or None}
+            )
+        except ValueError as exc:
+            raise _error(path, f"exercises[{index}].skill: {exc}") from exc
+        accepts, has_structured_variant = _accepted_answers(
             exercise["accept"],
             path,
             f"exercises[{index}].accept",
             nonempty=exercise_kind != "free_text",
         )
+        accept_partial = _string_list(
+            exercise.get("accept_partial", []),
+            path,
+            f"exercises[{index}].accept_partial",
+            nonempty=False,
+        )
+        choice_kinds = {
+            "choose_meaning",
+            "choose_kana",
+            "choose_context",
+            "choose_sound",
+        }
+        choice_kinds_with_optional_options = choice_kinds | {"identify_kana"}
+        choices = _string_list(
+            exercise.get("choices", []),
+            path,
+            f"exercises[{index}].choices",
+            nonempty=exercise_kind in choice_kinds,
+        )
+        if exercise_kind in choice_kinds_with_optional_options and choices:
+            if has_structured_variant:
+                raise _error(
+                    path,
+                    f"exercises[{index}].accept variants are not supported for choice exercises; "
+                    "every accepted choice must be displayed",
+                )
+            if not 2 <= len(choices) <= 4:
+                raise _error(path, f"exercises[{index}].choices must contain 2–4 options")
+            if len(set(choices)) != len(choices):
+                raise _error(path, f"exercises[{index}].choices must not contain duplicates")
+            if not set(accepts).issubset(choices):
+                raise _error(
+                    path,
+                    f"exercises[{index}].accept must match one of the displayed choices",
+                )
+        elif choices:
+            raise _error(path, f"exercises[{index}].choices is not valid for {exercise_kind}")
+        mastery_eligible = exercise.get(
+            "mastery_eligible", exercise_kind not in PRACTICE_ONLY_EXERCISE_KINDS
+        )
+        if not isinstance(mastery_eligible, bool):
+            raise _error(path, f"exercises[{index}].mastery_eligible must be a boolean")
+        if exercise_kind in PRACTICE_ONLY_EXERCISE_KINDS and mastery_eligible:
+            raise _error(
+                path,
+                f"exercises[{index}] kind {exercise_kind} cannot establish independent mastery",
+            )
+        default_schedule_eligible = mastery_eligible
+        schedule_eligible = exercise.get("schedule_eligible", default_schedule_eligible)
+        if not isinstance(schedule_eligible, bool):
+            raise _error(path, f"exercises[{index}].schedule_eligible must be a boolean")
+        if exercise_kind in PRACTICE_ONLY_EXERCISE_KINDS and schedule_eligible:
+            raise _error(
+                path,
+                f"exercises[{index}] kind {exercise_kind} is practice-only and cannot "
+                "receive an FSRS rating",
+            )
+        if mastery_eligible and not schedule_eligible:
+            raise _error(
+                path,
+                f"exercises[{index}] mastery_eligible requires schedule_eligible",
+            )
         exercise_id = _text(
             exercise.get("id", f"{unit_id}:ex:{index + 1}"),
             path,
             f"exercises[{index}].id",
         )
+        grammar_pattern_id = exercise.get("grammar_pattern_id")
+        if grammar_pattern_id is not None:
+            grammar_pattern_id = _text(
+                grammar_pattern_id, path, f"exercises[{index}].grammar_pattern_id"
+            )
+            grammar_pattern = next(
+                (item for item in load_grammar_catalog() if item.id == grammar_pattern_id), None
+            )
+            if (
+                grammar_pattern is None
+                or grammar_pattern.classification != "supported"
+                or grammar_pattern.unit_id != unit_id
+            ):
+                raise _error(
+                    path,
+                    f"exercises[{index}].grammar_pattern_id must reference a supported "
+                    "pattern linked to this curriculum unit",
+                )
+            if exercise_skill not in grammar_pattern.required_skills:
+                raise _error(
+                    path,
+                    f"exercises[{index}].skill is not required by {grammar_pattern_id}",
+                )
+            if not mastery_eligible or not schedule_eligible:
+                raise _error(
+                    path,
+                    f"exercises[{index}] linked to grammar must be independently mastery- and "
+                    "schedule-eligible",
+                )
         exercises.append(
             {
                 "id": exercise_id,
                 "kind": exercise_kind,
+                "skill": exercise_skill,
                 "prompt_ru": prompt_ru,
                 "prompt_ja": prompt_ja,
                 "hint_ru": _text(
@@ -421,20 +626,19 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
                     allow_empty=True,
                 ),
                 "accept": accepts,
+                "accept_partial": accept_partial,
+                "choices": choices,
+                "mastery_eligible": mastery_eligible,
+                "schedule_eligible": schedule_eligible,
+                "grammar_pattern_id": grammar_pattern_id,
             }
         )
 
-    exercise_mistake_tags = {mistake_tag_for_exercise(item["kind"]) for item in exercises}
     for index, mistake in enumerate(mistakes):
         if mistake["tag"] not in ERROR_TAGS:
             raise _error(
                 path,
                 f"common_mistakes[{index}].tag is not a supported error tag: {mistake['tag']}",
-            )
-        if mistake["tag"] not in exercise_mistake_tags:
-            raise _error(
-                path,
-                f"common_mistakes[{index}].tag has no exercise with a matching error tag",
             )
 
     source = _mapping(raw.get("source", {}), path, "source", SOURCE_ALLOWED)
@@ -446,6 +650,24 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
     if not isinstance(metadata, dict):
         raise _error(path, "'metadata' must be a mapping")
     metadata = _json_value(metadata, path, "metadata")
+    if "retired" in metadata and not isinstance(metadata["retired"], bool):
+        raise _error(path, "metadata.retired must be a boolean")
+    publication_status = metadata.get("publication_status", "draft_unverified")
+    if not isinstance(publication_status, str) or publication_status not in {
+        "draft_unverified",
+        "published",
+    }:
+        raise _error(
+            path,
+            "metadata.publication_status must be 'draft_unverified' or 'published'",
+        )
+    if publication_status == "published" and not all(
+        pattern["checked"]["native"] for pattern in patterns
+    ):
+        raise _error(
+            path,
+            "published content requires native review for every curriculum pattern",
+        )
 
     normalized = {
         "id": unit_id,
@@ -580,6 +802,61 @@ def load_content(source_root: str | Path) -> list[_Unit]:
                     unit.source_path,
                     f"prerequisite '{prerequisite_id}' must be introduced in an earlier module",
                 )
+            if prerequisite.data["metadata"].get("retired", False) and not unit.data[
+                "metadata"
+            ].get("retired", False):
+                raise _error(
+                    unit.source_path,
+                    f"active unit cannot depend on retired prerequisite '{prerequisite_id}'",
+                )
+
+    canonical_root = Path(__file__).resolve().parents[2] / "content" / "levels"
+    if root == canonical_root:
+        catalogue = load_grammar_catalog()
+        for grammar_pattern in catalogue:
+            if grammar_pattern.unit_id is None:
+                continue
+            linked_unit = ids.get(grammar_pattern.unit_id)
+            if linked_unit is None:
+                raise _error(
+                    units[0].source_path,
+                    f"grammar pattern {grammar_pattern.id} links to missing unit "
+                    f"{grammar_pattern.unit_id}",
+                )
+            if grammar_pattern.classification != "supported":
+                raise _error(
+                    linked_unit.source_path,
+                    f"only supported grammar patterns may link to curriculum units: "
+                    f"{grammar_pattern.id}",
+                )
+            if grammar_pattern.level_rank != linked_unit.module.level_rank:
+                raise _error(
+                    linked_unit.source_path,
+                    f"grammar pattern {grammar_pattern.id} level rank does not match its unit",
+                )
+            linked_exercises = [
+                exercise
+                for exercise in linked_unit.data["exercises"]
+                if exercise.get("grammar_pattern_id") == grammar_pattern.id
+            ]
+            linked_patterns = [
+                pattern
+                for pattern in linked_unit.data["patterns"]
+                if pattern.get("grammar_pattern_id") == grammar_pattern.id
+            ]
+            if not linked_patterns:
+                raise _error(
+                    linked_unit.source_path,
+                    f"grammar pattern {grammar_pattern.id} is missing a linked curriculum pattern",
+                )
+            linked_skills = {exercise["skill"] for exercise in linked_exercises}
+            missing_skills = set(grammar_pattern.required_skills) - linked_skills
+            if missing_skills:
+                raise _error(
+                    linked_unit.source_path,
+                    f"grammar pattern {grammar_pattern.id} is missing linked exercises for skills: "
+                    + ", ".join(sorted(missing_skills)),
+                )
 
     return sorted(
         units,
@@ -596,8 +873,103 @@ def _json_dumps(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+def _content_digest(units: list[_Unit]) -> str:
+    """Hash the normalized curriculum, independent of filesystem location/order."""
+    manifest = [
+        {
+            "unit": unit.data,
+            "module": {
+                "id": unit.module.id,
+                "title_ru": unit.module.title_ru,
+                "level": unit.module.level,
+                "level_rank": unit.module.level_rank,
+                "sequence": unit.module.sequence,
+                "description_ru": unit.module.description_ru,
+            },
+            "position": unit.position,
+            "prerequisites": list(unit.prerequisites),
+        }
+        for unit in units
+    ]
+    return hashlib.sha256(_json_dumps(manifest).encode("utf-8")).hexdigest()
+
+
+def _existing_content_unit_ids(destination: Path) -> set[str]:
+    """Read the previous artifact so learner-referenced IDs cannot disappear."""
+    if not destination.is_file():
+        return set()
+    uri = f"{destination.as_uri()}?mode=ro"
+    connection: sqlite3.Connection | None = None
+    try:
+        connection = sqlite3.connect(uri, uri=True)
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        if version not in {
+            CONTENT_SCHEMA_VERSION,
+            *_SUPPORTED_PREVIOUS_CONTENT_SCHEMA_VERSIONS,
+        }:
+            raise ContentBuildError(
+                "Cannot safely replace existing content database with unsupported schema "
+                f"{version}; supported versions are "
+                f"{sorted(_SUPPORTED_PREVIOUS_CONTENT_SCHEMA_VERSIONS | {CONTENT_SCHEMA_VERSION})}"
+            )
+        tables = {
+            row[0]
+            for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        if "content_units" not in tables:
+            raise ContentBuildError(
+                "Cannot safely replace existing database without content_units; move it aside "
+                "only after verifying its contents"
+            )
+        unit_columns = {
+            row[1] for row in connection.execute("PRAGMA table_info(content_units)").fetchall()
+        }
+        if "id" not in unit_columns:
+            raise ContentBuildError(
+                "Cannot safely replace existing content database without content_units.id"
+            )
+        integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
+        if integrity != "ok":
+            raise ContentBuildError(f"Cannot safely replace corrupt content database: {integrity}")
+        foreign_key_errors = connection.execute("PRAGMA foreign_key_check").fetchall()
+        if foreign_key_errors:
+            raise ContentBuildError(
+                "Cannot safely replace content database with foreign-key violations: "
+                f"{[tuple(row) for row in foreign_key_errors[:5]]}"
+            )
+        return {
+            str(row[0]) for row in connection.execute("SELECT id FROM content_units").fetchall()
+        }
+    except sqlite3.Error as exc:
+        raise ContentBuildError(
+            f"Cannot inspect existing content database before replacement: {exc}"
+        ) from exc
+    finally:
+        if connection is not None:
+            connection.close()
+
+
+def _cleanup_interrupted_builds(destination: Path) -> None:
+    """Remove only this builder's abandoned temp DBs while holding its directory lock."""
+    prefix = f".{destination.name}."
+    for candidate in destination.parent.glob(f"{prefix}*.tmp"):
+        candidate.unlink(missing_ok=True)
+        for suffix in ("-journal", "-wal", "-shm"):
+            Path(f"{candidate}{suffix}").unlink(missing_ok=True)
+
+
+def _fsync_directory(directory: Path) -> None:
+    """Persist a completed rename where the platform supports directory fsync."""
+    descriptor = os.open(directory, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 def _write_database(units: list[_Unit], destination: Path) -> ContentBuildResult:
     modules = {unit.module.id: unit.module for unit in units}
+    content_sha256 = _content_digest(units)
     destination.parent.mkdir(parents=True, exist_ok=True)
     temp_handle = tempfile.NamedTemporaryFile(
         prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent, delete=False
@@ -620,6 +992,7 @@ def _write_database(units: list[_Unit], destination: Path) -> ContentBuildResult
             "unit_count": str(len(units)),
             "module_count": str(len(modules)),
             "source": "yaml",
+            "content_sha256": content_sha256,
         }
         connection.executemany(
             "INSERT INTO content_meta(key, value) VALUES (?, ?)",
@@ -685,8 +1058,8 @@ def _write_database(units: list[_Unit], destination: Path) -> ContentBuildResult
             )
             connection.executemany(
                 """INSERT INTO content_patterns(
-                    unit_id, position, ja, kana, tts, ru, checked_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    unit_id, position, ja, kana, tts, ru, checked_json, grammar_pattern_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 [
                     (
                         data["id"],
@@ -696,6 +1069,7 @@ def _write_database(units: list[_Unit], destination: Path) -> ContentBuildResult
                         pattern["tts"],
                         pattern["ru"],
                         _json_dumps(pattern["checked"]),
+                        pattern["grammar_pattern_id"],
                     )
                     for index, pattern in enumerate(data["patterns"])
                 ],
@@ -704,10 +1078,17 @@ def _write_database(units: list[_Unit], destination: Path) -> ContentBuildResult
 
             connection.executemany(
                 """INSERT INTO common_mistakes(
-                    unit_id, position, wrong, why_ru, tag
-                ) VALUES (?, ?, ?, ?, ?)""",
+                    unit_id, position, wrong, why_ru, tag, match_json
+                ) VALUES (?, ?, ?, ?, ?, ?)""",
                 [
-                    (data["id"], index, mistake["wrong"], mistake["why_ru"], mistake["tag"])
+                    (
+                        data["id"],
+                        index,
+                        mistake["wrong"],
+                        mistake["why_ru"],
+                        mistake["tag"],
+                        _json_dumps(mistake["match"]),
+                    )
                     for index, mistake in enumerate(data["common_mistakes"])
                 ],
             )
@@ -741,14 +1122,31 @@ def _write_database(units: list[_Unit], destination: Path) -> ContentBuildResult
         integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
         if integrity != "ok":
             raise ContentBuildError(f"SQLite integrity check failed: {integrity}")
+        foreign_key_errors = connection.execute("PRAGMA foreign_key_check").fetchall()
+        if foreign_key_errors:
+            raise ContentBuildError(
+                "SQLite foreign-key check failed before publication: "
+                f"{[tuple(row) for row in foreign_key_errors[:5]]}"
+            )
         connection.close()
         connection = None
+        with temp_path.open("rb") as artifact:
+            os.fsync(artifact.fileno())
         os.replace(temp_path, destination)
-    except Exception:
+        try:
+            _fsync_directory(destination.parent)
+        except OSError as exc:
+            raise ContentBuildError(
+                "Content database was published, but syncing its parent directory failed; "
+                f"durability after sudden power loss is uncertain: {exc}"
+            ) from exc
+    except BaseException:
         if connection is not None:
             connection.rollback()
             connection.close()
         temp_path.unlink(missing_ok=True)
+        for suffix in ("-journal", "-wal", "-shm"):
+            Path(f"{temp_path}{suffix}").unlink(missing_ok=True)
         raise
 
     return ContentBuildResult(
@@ -757,6 +1155,7 @@ def _write_database(units: list[_Unit], destination: Path) -> ContentBuildResult
         modules=len(modules),
         patterns=pattern_count,
         exercises=exercise_count,
+        content_sha256=content_sha256,
     )
 
 
@@ -873,23 +1272,84 @@ def _validate_japanese_content(units: list[_Unit], dictionary_path: str | Path) 
                 for index, exercise in enumerate(data["exercises"])
                 if exercise["prompt_ja"]
             )
+            for field_name in ("title_ru", "explanation_ru", "meaning_ru"):
+                value = data[field_name]
+                if value and _contains_japanese(value):
+                    japanese_fields.extend(
+                        (f"{field_name}[{segment_index}]", segment)
+                        for segment_index, segment in enumerate(_JAPANESE_SEGMENT_RE.findall(value))
+                    )
+            for index, mistake in enumerate(data["common_mistakes"]):
+                for field_name in ("wrong", "why_ru"):
+                    value = mistake[field_name]
+                    if value and _contains_japanese(value):
+                        japanese_fields.extend(
+                            (
+                                f"common_mistakes[{index}].{field_name}[{segment_index}]",
+                                segment,
+                            )
+                            for segment_index, segment in enumerate(
+                                _JAPANESE_SEGMENT_RE.findall(value)
+                            )
+                        )
+                for match_index, match in enumerate(mistake["match"]):
+                    if _contains_japanese(match):
+                        japanese_fields.extend(
+                            (
+                                f"common_mistakes[{index}].match[{match_index}][{segment_index}]",
+                                segment,
+                            )
+                            for segment_index, segment in enumerate(
+                                _JAPANESE_SEGMENT_RE.findall(match)
+                            )
+                        )
+            for index, exercise in enumerate(data["exercises"]):
+                for field_name in ("prompt_ru", "hint_ru"):
+                    value = exercise[field_name]
+                    if value and _contains_japanese(value):
+                        japanese_fields.extend(
+                            (
+                                f"exercises[{index}].{field_name}[{segment_index}]",
+                                segment,
+                            )
+                            for segment_index, segment in enumerate(
+                                _JAPANESE_SEGMENT_RE.findall(value)
+                            )
+                        )
+                for option_index, option in enumerate(exercise["choices"]):
+                    if _contains_japanese(option):
+                        japanese_fields.append(
+                            (f"exercises[{index}].choices[{option_index}]", option)
+                        )
             japanese_fields.extend(
                 (f"exercises[{index}].accept[{answer_index}]", answer)
                 for index, exercise in enumerate(data["exercises"])
                 for answer_index, answer in enumerate(exercise["accept"])
-                if any(
-                    0x3040 <= ord(character) <= 0x30FF
-                    or 0x3400 <= ord(character) <= 0x9FFF
-                    or 0xF900 <= ord(character) <= 0xFAFF
-                    or 0x31F0 <= ord(character) <= 0x31FF
-                    for character in answer
-                )
+                if _contains_japanese(answer)
+            )
+            japanese_fields.extend(
+                (f"exercises[{index}].accept_partial[{answer_index}]", answer)
+                for index, exercise in enumerate(data["exercises"])
+                for answer_index, answer in enumerate(exercise["accept_partial"])
+                if _contains_japanese(answer)
             )
             for field_name, japanese_text in japanese_fields:
+                exercise_known_terms = known_terms
+                if (
+                    field_name.startswith(("patterns[", "exercises[", "explanation_ru"))
+                    and data["headword"]
+                ):
+                    exercise_known_terms = known_terms | {data["headword"]}
                 result = validator.validate(
                     japanese_text,
-                    known_terms=known_terms,
-                    max_new_terms=1,
+                    known_terms=exercise_known_terms,
+                    max_new_terms=(
+                        99
+                        if ".prompt_ru" in field_name
+                        or ".hint_ru" in field_name
+                        or ".choices[" in field_name
+                        else 1
+                    ),
                     require_furigana=data["level"] == "A0",
                 )
                 if not result.accepted:
@@ -906,6 +1366,7 @@ def build_content(
 ) -> ContentBuildResult:
     """Build a fresh SQLite content artifact atomically from validated YAML files."""
     units = load_content(source_root)
+    output_path = Path(destination).expanduser().resolve()
     has_dictionary_references = any(
         unit.data["metadata"].get("jmdict_entry_id") is not None for unit in units
     )
@@ -916,8 +1377,28 @@ def build_content(
         )
     if dictionary_path is not None:
         _validate_japanese_content(units, dictionary_path)
-    output_path = Path(destination).expanduser().resolve()
-    return _write_database(units, output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    # flock on the destination directory serializes builders across processes
+    # without creating a lock-file artifact that could survive a crash.
+    directory_fd = os.open(output_path.parent, os.O_RDONLY)
+    try:
+        fcntl.flock(directory_fd, fcntl.LOCK_EX)
+        _cleanup_interrupted_builds(output_path)
+        previous_ids = _existing_content_unit_ids(output_path)
+        current_ids = {unit.data["id"] for unit in units}
+        removed_ids = sorted(previous_ids - current_ids)
+        if removed_ids:
+            raise ContentBuildError(
+                "Content IDs cannot be deleted because learner cards reference them: "
+                + ", ".join(removed_ids)
+                + ". Keep each YAML unit and mark metadata.retired: true instead."
+            )
+        return _write_database(units, output_path)
+    finally:
+        try:
+            fcntl.flock(directory_fd, fcntl.LOCK_UN)
+        finally:
+            os.close(directory_fd)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -946,6 +1427,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         result = build_content(args.source, args.output, args.dictionary)
+    except KeyboardInterrupt:
+        print(
+            "Content build interrupted; the previously published database is retained.",
+            file=sys.stderr,
+        )
+        return 130
     except (ContentBuildError, OSError, sqlite3.Error) as exc:
         print(f"Content build failed: {exc}", file=sys.stderr)
         return 2
@@ -954,6 +1441,7 @@ def main(argv: list[str] | None = None) -> int:
         "Content database built: "
         f"{result.units} units, {result.modules} modules, "
         f"{result.patterns} patterns, {result.exercises} exercises\n"
+        f"Content SHA-256: {result.content_sha256}\n"
         f"Output: {result.destination}"
     )
     return 0

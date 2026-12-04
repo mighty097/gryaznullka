@@ -24,6 +24,7 @@ common_mistakes:
 - wrong: ка
   why_ru: Это русская запись чтения, а упражнение проверяет именно знак хираганы.
   tag: script
+  match: [ка]
 patterns:
 - ja: か
   kana: か
@@ -35,23 +36,40 @@ patterns:
 exercises:
 - id: kana:ka:ex:write
   kind: sound_ru_to_kana
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: Запиши знак хираганы для звука «ка».
   accept:
   - か
 - id: kana:ka:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: か
   prompt_ru: Какой звук передаёт этот знак?
   accept:
   - ка
-- id: kana:ka:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для звука «ка».
-  accept:
-  - か
+- id: kana:ka:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: か
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "ка"
+  - "ки"
+  - "ку"
+  accept: ["ка"]
 - id: kana:ka:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает звук «ка».
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: か
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - か
 source:

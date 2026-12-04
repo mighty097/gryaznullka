@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import io
 import json
+from http.client import IncompleteRead
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 import pytest
 
@@ -101,6 +103,121 @@ def test_ollama_chat_client_rejects_output_truncated_by_token_limit():
             )
 
 
+def test_ollama_chat_client_rejects_stream_ending_without_completion_event():
+    events = [
+        {"message": {"content": '{"answer":"ねこ"}'}, "done": False},
+    ]
+    response = io.BytesIO("\n".join(json.dumps(event) for event in events).encode())
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=response):
+        with pytest.raises(ModelGatewayError, match="ended before the completion event"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+def test_ollama_chat_client_rejects_non_object_stream_event():
+    response = io.BytesIO(b'"unexpected scalar event"\n')
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=response):
+        with pytest.raises(ModelGatewayError, match="non-object event"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        (b'{"message":"not-an-object","done":true}\n', "non-object message"),
+        (b'{"message":{"content":7},"done":true}\n', "content must be a string"),
+        (b'{"message":{"content":"partial"},"done":"true"}\n', "non-boolean done"),
+        (b'{"message":{"content":"partial"},"done":1}\n', "non-boolean done"),
+    ],
+)
+def test_ollama_chat_client_rejects_malformed_nested_event_shapes(payload, message):
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=io.BytesIO(payload)):
+        with pytest.raises(ModelGatewayError, match=message):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+def test_ollama_chat_client_rejects_empty_stream():
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=io.BytesIO(b"\n \n")):
+        with pytest.raises(ModelGatewayError, match="ended before the completion event"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+def test_ollama_chat_client_rejects_malformed_json_event():
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=io.BytesIO(b"{bad json}\n")):
+        with pytest.raises(ModelGatewayError, match="Ollama request failed"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+def test_ollama_chat_client_stops_reading_after_terminal_event():
+    response = io.BytesIO(
+        b'{"message":{"content":"{\\"answer\\":\\"ok\\"}"},"done":true}\n'
+        b"this trailing event must never be parsed\n"
+    )
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=response):
+        content, _ = OllamaChatClient().chat(
+            "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+        )
+
+    assert content == '{"answer":"ok"}'
+
+
+def test_ollama_chat_client_rejects_terminal_event_without_content():
+    response = io.BytesIO(b'{"done":true}\n')
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=response):
+        with pytest.raises(ModelGatewayError, match="no non-empty message.content"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+def test_ollama_chat_client_wraps_timeout():
+    with patch("japanese_sensei.model_gateway.urlopen", side_effect=TimeoutError("timed out")):
+        with pytest.raises(ModelGatewayError, match="timed out"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+def test_ollama_chat_client_reports_missing_local_ollama():
+    error = URLError(ConnectionRefusedError("connection refused"))
+    with patch("japanese_sensei.model_gateway.urlopen", side_effect=error):
+        with pytest.raises(ModelGatewayError, match="Ollama request failed"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+def test_ollama_chat_client_wraps_http_error():
+    error = HTTPError("http://127.0.0.1:11434/api/chat", 503, "unavailable", {}, io.BytesIO())
+    with patch("japanese_sensei.model_gateway.urlopen", side_effect=error):
+        with pytest.raises(ModelGatewayError, match="Ollama request failed"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
+def test_ollama_chat_client_wraps_incomplete_http_stream():
+    class IncompleteResponse(io.BytesIO):
+        def __iter__(self):
+            yield b'{"message":{"content":"partial"},"done":false}\n'
+            raise IncompleteRead(b"partial")
+
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=IncompleteResponse()):
+        with pytest.raises(ModelGatewayError, match="Ollama request failed"):
+            OllamaChatClient().chat(
+                "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+            )
+
+
 def _dictionary(tmp_path):
     source = tmp_path / "jmdict.json"
     source.write_text(
@@ -127,7 +244,25 @@ def _dictionary(tmp_path):
                                 "gloss": [{"lang": "eng", "text": "cat"}],
                             }
                         ],
-                    }
+                    },
+                    {
+                        "id": "2",
+                        "kanji": [],
+                        "kana": [
+                            {
+                                "text": "です",
+                                "common": True,
+                                "tags": [],
+                                "appliesToKanji": ["*"],
+                            }
+                        ],
+                        "sense": [
+                            {
+                                "partOfSpeech": ["cop"],
+                                "gloss": [{"lang": "eng", "text": "be"}],
+                            }
+                        ],
+                    },
                 ],
             },
             ensure_ascii=False,
@@ -154,7 +289,7 @@ def _turn(source="content", text="ねこ", **overrides):
     payload = {
         "turn_type": "teach",
         "ja": [{"text": text, "source": source, "unit_ids": ["vocab:neko"]}],
-        "ru": "ねこ значит «кот». Что означает это слово?",
+        "ru": "Это слово означает «кот». Что означает это слово?",
         "next": {"kind": "exercise", "exercise_id": "vocab:neko:ex:meaning"},
         "new_units": 1,
     }
@@ -204,6 +339,105 @@ def test_teacher_turn_accepts_exact_content_and_computes_draft_confidence(tmp_pa
     assert sent_context["unit"]["id"] == "vocab:neko"
 
 
+def test_teacher_turn_rejects_japanese_text_hidden_inside_russian_field(tmp_path):
+    invalid = _turn(ru="ねこはかわいいです。 Что означает это слово?")
+    client = FakeClient([invalid, invalid, invalid])
+    gateway, dictionary = _gateway(tmp_path, client)
+    try:
+        result = _generate(gateway)
+    finally:
+        dictionary.close()
+
+    assert result.fallback_used
+    assert any("attributed ja segments" in error for error in result.metrics["validation_errors"])
+
+
+@pytest.mark.parametrize("source", ["content", "model"])
+def test_teacher_turn_rejects_unit_ids_that_do_not_contribute_to_segment(tmp_path, source):
+    current_unit = {
+        **_unit(),
+        "id": "vocab:inu",
+        "headword": "いぬ",
+        "patterns": [{"ja": "いぬ", "ru": "собака"}],
+        "exercises": [{"id": "vocab:inu:ex:meaning"}],
+    }
+    invalid = _turn(
+        source=source,
+        text="ねこ",
+        ja=[
+            {
+                "text": "ねこ",
+                "source": source,
+                "unit_ids": ["vocab:neko", "vocab:inu"],
+            }
+        ],
+        new_units=1,
+        **{"next": {"kind": "exercise", "exercise_id": "vocab:inu:ex:meaning"}},
+    )
+    client = FakeClient([invalid, invalid, invalid])
+    gateway, dictionary = _gateway(tmp_path, client)
+    try:
+        result = gateway.generate_teacher_turn(
+            model="test-model",
+            context={"level": "A0", "unit": current_unit},
+            allowed_unit_ids={"vocab:neko", "vocab:inu"},
+            new_unit_ids={"vocab:inu"},
+            published_unit_ids=set(),
+            allowed_exercise_ids={"vocab:inu:ex:meaning"},
+            content_text_by_unit={"vocab:neko": {"ねこ"}, "vocab:inu": {"いぬ"}},
+            terms_by_unit={"vocab:neko": {"ねこ"}, "vocab:inu": {"いぬ"}},
+            known_terms={"ねこ"},
+            fallback_unit=current_unit,
+        )
+    finally:
+        dictionary.close()
+
+    assert result.fallback_used
+    assert any(
+        "referenced content unit" in error or "uniquely attributable term" in error
+        for error in result.metrics["validation_errors"]
+    )
+
+
+def test_teacher_turn_rejects_ambiguous_unit_attribution_when_terms_overlap(tmp_path):
+    current_unit = {
+        **_unit(),
+        "id": "vocab:inu",
+        "headword": "いぬ",
+        "patterns": [{"ja": "いぬ", "ru": "собака"}],
+        "exercises": [{"id": "vocab:inu:ex:meaning"}],
+    }
+    invalid = _turn(
+        source="model",
+        text="ねこ",
+        ja=[{"text": "ねこ", "source": "model", "unit_ids": ["vocab:neko", "vocab:inu"]}],
+        new_units=1,
+        **{"next": {"kind": "exercise", "exercise_id": "vocab:inu:ex:meaning"}},
+    )
+    client = FakeClient([invalid, invalid, invalid])
+    gateway, dictionary = _gateway(tmp_path, client)
+    try:
+        result = gateway.generate_teacher_turn(
+            model="test-model",
+            context={"level": "A0", "unit": current_unit},
+            allowed_unit_ids={"vocab:neko", "vocab:inu"},
+            new_unit_ids={"vocab:inu"},
+            published_unit_ids=set(),
+            allowed_exercise_ids={"vocab:inu:ex:meaning"},
+            content_text_by_unit={"vocab:neko": {"ねこ"}, "vocab:inu": {"いぬ"}},
+            terms_by_unit={"vocab:neko": {"ねこ"}, "vocab:inu": {"ねこ"}},
+            known_terms={"ねこ"},
+            fallback_unit=current_unit,
+        )
+    finally:
+        dictionary.close()
+
+    assert result.fallback_used
+    assert any(
+        "uniquely attributable term" in error for error in result.metrics["validation_errors"]
+    )
+
+
 def test_teacher_turn_accepts_model_text_only_when_dictionary_and_unit_allow_it(tmp_path):
     client = FakeClient([_turn(source="model")])
     gateway, dictionary = _gateway(tmp_path, client)
@@ -212,8 +446,39 @@ def test_teacher_turn_accepts_model_text_only_when_dictionary_and_unit_allow_it(
     finally:
         dictionary.close()
 
-    assert result.confidence == "проверено кодом"
+    assert result.confidence == "не проверено"
     assert not result.fallback_used
+    assert result.metrics["json_contract"] == {
+        "responses": 1,
+        "valid_responses": 1,
+        "first_response_valid": True,
+        "any_valid": True,
+    }
+
+
+def test_model_sentence_with_catalogued_noun_copula_is_labeled_as_limited_check(tmp_path):
+    client = FakeClient([_turn(source="model", text="ねこです")])
+    gateway, dictionary = _gateway(tmp_path, client)
+    unit = _unit()
+    try:
+        result = gateway.generate_teacher_turn(
+            model="test-model",
+            context={"level": "A0", "unit": unit},
+            allowed_unit_ids={"vocab:neko"},
+            new_unit_ids={"vocab:neko"},
+            published_unit_ids=set(),
+            allowed_exercise_ids={"vocab:neko:ex:meaning"},
+            content_text_by_unit={"vocab:neko": {"ねこ"}},
+            terms_by_unit={"vocab:neko": {"ねこ", "です"}},
+            known_terms={"です"},
+            fallback_unit=unit,
+        )
+    finally:
+        dictionary.close()
+
+    assert not result.fallback_used
+    assert result.ja[0]["text"] == "ねこです"
+    assert result.confidence == "проверено ограниченным набором правил"
 
 
 def test_teacher_turn_retries_twice_then_uses_content_fallback(tmp_path):
@@ -231,6 +496,8 @@ def test_teacher_turn_retries_twice_then_uses_content_fallback(tmp_path):
     assert result.confidence == "не проверено"
     assert len(client.calls) == 3
     assert len(result.metrics["validation_errors"]) == 3
+    assert result.metrics["json_contract"]["any_valid"] is True
+    assert result.metrics["json_contract"]["valid_responses"] == 3
 
 
 def test_invalid_attempt_capture_is_disabled_by_default(tmp_path):
@@ -245,6 +512,7 @@ def test_invalid_attempt_capture_is_disabled_by_default(tmp_path):
     assert not result.fallback_used
     assert "validation_errors" in result.metrics
     assert "invalid_attempts" not in result.metrics
+    assert result.metrics["json_contract"]["first_response_valid"] is True
 
 
 def test_invalid_attempt_capture_is_bounded_and_kept_in_local_metrics(tmp_path):
@@ -264,6 +532,7 @@ def test_invalid_attempt_capture_is_bounded_and_kept_in_local_metrics(tmp_path):
     assert all(len(item["raw"]) == 2000 for item in diagnostics)
     assert all(item["raw_truncated"] for item in diagnostics)
     assert all(item["error"] for item in diagnostics)
+    assert result.metrics["json_contract"]["valid_responses"] == 0
 
 
 def test_out_of_course_fallback_returns_chat_refusal_without_teaching_unrelated_unit(tmp_path):
@@ -333,6 +602,7 @@ def test_out_of_course_model_reply_can_only_reuse_exact_course_content(tmp_path)
         dictionary.close()
 
     assert not result.fallback_used
+    assert result.metrics["json_contract"]["any_valid"] is True
     assert result.turn_type == "chat"
     assert result.new_units == 0
     assert result.ja[0]["text"] == "ねこ"
@@ -615,6 +885,7 @@ def test_feedback_uses_closed_error_tag_dictionary(tmp_path):
         dictionary.close()
     assert result.tag == "conjugation"
     assert not result.fallback_used
+    assert result.metrics["json_contract"]["any_valid"] is True
 
 
 def test_feedback_rejects_tags_outside_the_closed_vocabulary(tmp_path):
@@ -656,6 +927,27 @@ def test_feedback_rejects_tags_outside_the_closed_vocabulary(tmp_path):
     assert len(client.calls) == 3
     assert len(result.metrics["invalid_attempts"]) == 3
     assert result.metrics["invalid_attempts"][0]["raw"] == invalid
+
+
+def test_feedback_rejects_japanese_hidden_inside_russian_explanation(tmp_path):
+    gateway, dictionary = _gateway(tmp_path, FakeClient([]))
+    payload = {
+        "outcome": "incorrect",
+        "tag": "vocab-confusion",
+        "detail": "wrong-word",
+        "corrected_ja": "ねこ",
+        "explanation_ru": "Используй ねこ, а не другое слово.",
+    }
+    try:
+        with pytest.raises(ValueError, match="corrected_ja, not explanation_ru"):
+            gateway._validate_feedback_payload(
+                payload,
+                known_terms={"ねこ"},
+                allowed_corrections={"ねこ"},
+                level="A0",
+            )
+    finally:
+        dictionary.close()
 
 
 def test_feedback_correction_must_be_present_in_current_course_content(tmp_path):
@@ -896,14 +1188,37 @@ metadata:
                FROM attempts a LEFT JOIN mistakes m ON m.attempt_id = a.id
                ORDER BY a.id"""
         ).fetchall()
-        assert [tuple(row) for row in attempts] == [
-            ("incorrect", "model", "vocab-confusion"),
-            ("correct", "model", None),
-        ]
+        assert [tuple(row) for row in attempts] == [("incorrect", "model", "vocab-confusion")]
         assert learner.connection.execute("SELECT COUNT(*) FROM reviews").fetchone()[0] == 1
+        stored = learner.connection.execute(
+            "SELECT revealed, hint_level FROM attempts ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        assert tuple(stored) == (1, 0)
     finally:
         learner.close()
         dictionary.close()
 
-    assert any("Исправленный вариант: ねこ" in line for line in output)
-    assert "Верно. Записал успешную попытку." in output
+    assert any("грамматика не подтверждена" in line for line in output)
+    assert any("Вернёмся к этому позже" in line for line in output)
+
+
+def test_feedback_correction_confidence_uses_catalogued_noun_copula(tmp_path):
+    gateway, dictionary = _gateway(tmp_path, FakeClient([]))
+    payload = {
+        "outcome": "incorrect",
+        "tag": "conjugation",
+        "detail": "wrong-form",
+        "corrected_ja": "ねこです",
+        "explanation_ru": "Проверь связку.",
+    }
+    try:
+        confidence = gateway._validate_feedback_payload(
+            payload,
+            known_terms={"ねこ", "です"},
+            allowed_corrections={"ねこです"},
+            level="A0",
+        )
+    finally:
+        dictionary.close()
+
+    assert confidence == "проверено ограниченным набором правил"

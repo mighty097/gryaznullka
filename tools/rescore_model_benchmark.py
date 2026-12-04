@@ -121,6 +121,11 @@ def rescore_report(
         }
     model_results = [result for result in report["runs"] if result["task_type"] != "validator"]
     model_first_attempts = [result for result in model_results if result.get("attempts") == 1]
+    json_contract_records = [
+        result.get("metrics", {}).get("json_contract")
+        for result in model_results
+        if isinstance(result.get("metrics", {}).get("json_contract"), dict)
+    ]
     model_authored_passed = sum(
         bool(result["passed"]) and not result.get("fallback_used") for result in model_results
     )
@@ -163,6 +168,13 @@ def rescore_report(
         )
         if model_results
         else 0.0,
+        "json_contract_recorded_runs": len(json_contract_records),
+        "json_contract_any_valid_runs": sum(
+            bool(item.get("any_valid")) for item in json_contract_records
+        ),
+        "json_contract_first_response_valid_runs": sum(
+            item.get("first_response_valid") is True for item in json_contract_records
+        ),
     }
     report["rescored_with"] = "current benchmark rubric"
     report["rescored_benchmark_sha256"] = benchmark_sha256

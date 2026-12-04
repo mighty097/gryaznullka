@@ -2,9 +2,9 @@ id: kana:u
 type: kana
 level: A0
 title_ru: Хирагана う
-explanation_ru: Знак う передаёт японский гласный [ɯ̟], который лишь приблизительно похож на русское «у». Не округляй губы так сильно, как при русском «у».
+explanation_ru: Знак う передаёт японский гласный, который лишь приблизительно похож на русское «у». Губы обычно менее округлены, чем при произнесении русского «у».
 headword: う
-meaning_ru: Японский гласный [ɯ̟] (приблизительно)
+meaning_ru: Японский гласный (приблизительно «у»)
 kana: う
 tts: う
 module:
@@ -19,37 +19,52 @@ common_mistakes:
 - wrong: у
   why_ru: Русская запись звука приблизительна; в упражнении требуется японский знак, а не кириллическая буква.
   tag: script
-- wrong: сильно округлённое русское «у»
-  why_ru: Японское う произносится с меньшим округлением губ, чем обычное русское «у».
-  tag: reading
+  match: [у]
 patterns:
 - ja: う
   kana: う
   tts: う
-  ru: Знак хираганы для японского гласного [ɯ̟], приблизительно похожего на «у».
+  ru: Знак хираганы для японского гласного, приблизительно похожего на «у».
   checked:
     cloud: false
     native: false
 exercises:
 - id: kana:u:ex:write
   kind: sound_ru_to_kana
-  prompt_ru: Запиши знак хираганы для японского гласного, приблизительно похожего на русское «у», но с менее округлёнными губами.
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
+  prompt_ru: Запиши знак хираганы для приблизительного звука «у».
   accept:
   - う
 - id: kana:u:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: う
   prompt_ru: Как приблизительно передать этот японский гласный по-русски?
   accept:
   - у
-- id: kana:u:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для звука, приблизительно похожего на «у».
-  accept:
-  - う
+- id: kana:u:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: う
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "у"
+  - "о"
+  - "и"
+  accept: ["у"]
 - id: kana:u:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает звук, приблизительно похожий на «у».
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: う
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - う
 source:
@@ -59,4 +74,5 @@ source:
 metadata:
   publication_status: draft_unverified
   script: hiragana
-  sound_ru_approximation: неогублённый звук, близкий к «у»
+  sound_ru_approximation: приблизительно «у»; губы менее округлены, чем в русском «у»
+  phonetic_reference: '[ɯ̟] (губы менее округлены, чем при русском «у»)'

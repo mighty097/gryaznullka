@@ -47,6 +47,12 @@ def _json_loads(value: str, default: Any) -> Any:
         return default
 
 
+def _literal_like_pattern(value: str) -> str:
+    """Build a LIKE contains-pattern without treating user text as wildcards."""
+    escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 def _validate_fsrs_state(state: dict[str, Any], version: int) -> str:
     """Validate the versioned JSON envelope without pretending FSRS is implemented."""
     if not isinstance(state, dict):
@@ -571,16 +577,27 @@ class LearningStore:
                     (f'"{escaped_query}"', now, now, limit),
                 ).fetchall()
                 if rows:
-                    return [self._note_from_row(row) for row in rows]
+                    # FTS indexes title/content only. Merge literal tag matches
+                    # to avoid silently omitting notes found through metadata.
+                    tag_rows = self.connection.execute(
+                        f"""SELECT * FROM memory_notes
+                            WHERE tags_json LIKE ? ESCAPE '\\' AND {validity}
+                            ORDER BY importance DESC, updated_at DESC LIMIT ?""",
+                        (_literal_like_pattern(query), now, now, limit),
+                    ).fetchall()
+                    merged = {row["id"]: row for row in rows}
+                    merged.update({row["id"]: row for row in tag_rows if row["id"] not in merged})
+                    return [self._note_from_row(row) for row in list(merged.values())[:limit]]
             except sqlite3.OperationalError:
                 pass
 
-        pattern = f"%{query}%"
+        pattern = _literal_like_pattern(query)
         rows = self.connection.execute(
             f"""SELECT * FROM memory_notes
-               WHERE (title LIKE ? OR content LIKE ?) AND {validity}
+               WHERE (title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\'
+                      OR tags_json LIKE ? ESCAPE '\\') AND {validity}
                ORDER BY importance DESC, updated_at DESC LIMIT ?""",
-            (pattern, pattern, now, now, limit),
+            (pattern, pattern, pattern, now, now, limit),
         ).fetchall()
         return [self._note_from_row(row) for row in rows]
 

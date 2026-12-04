@@ -10,6 +10,7 @@ ERROR_TAGS = frozenset(
         "word-order",
         "politeness",
         "listening",
+        "unclassified",
     }
 )
 
@@ -19,8 +20,15 @@ def mistake_tag_for_exercise(kind: str) -> str:
         return "script"
     if kind in {"kana_to_sound_ru", "kana_to_reading"}:
         return "reading"
-    if kind in {"ja_to_ru", "kana_to_ru", "ru_to_ja", "translate_ru_ja"}:
+    if kind in {
+        "ja_to_ru",
+        "kana_to_ru",
+        "ru_to_ja",
+        "translate_ru_ja",
+        "choose_meaning",
+        "choose_kana",
+    }:
         return "vocab-confusion"
     if kind in {"particle", "particle_choice"}:
         return "particle"
-    return "vocab-confusion"
+    return "unclassified"

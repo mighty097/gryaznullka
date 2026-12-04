@@ -21,6 +21,7 @@ common_mistakes:
 - wrong: вода
   why_ru: いけ — это пруд как водоём, а не вода как вещество.
   tag: vocab-confusion
+  match: [вода]
 patterns:
 - ja: いけ
   kana: いけ
@@ -32,26 +33,44 @@ patterns:
 exercises:
 - id: vocab:ike:ex:meaning
   kind: ja_to_ru
+  skill: recall
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: いけ
   hint_ru: Вспомни значение слова; пока оно записано только хираганой.
   accept:
   - пруд
 - id: vocab:ike:ex:reverse
   kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: 'Запиши по-японски: пруд.'
   accept:
   - いけ
 - id: vocab:ike:ex:recognize
-  kind: kana_to_ru
+  kind: choose_context
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
   prompt_ja: いけ
-  prompt_ru: Назови значение этого слова.
-  accept:
-  - пруд
+  prompt_ru: В саду плавают карпы кои. Как называется такой водоём — いけ?
+  choices:
+  - "пруд"
+  - "озеро"
+  - "река"
+  accept: [пруд]
 - id: vocab:ike:ex:spell
-  kind: meaning_to_kana
-  prompt_ru: Запиши хираганой слово со значением «пруд».
-  accept:
-  - いけ
+  kind: choose_kana
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
+  prompt_ru: Выбери японскую запись для значения «пруд».
+  choices:
+  - "いけ"
+  - "いえ"
+  - "うえ"
+  accept: ["いけ"]
 source:
   name: EDRDG JMdict, entry 1421700; русская формулировка авторская
   ref: https://www.edrdg.org/jmdict/j_jmdict.html

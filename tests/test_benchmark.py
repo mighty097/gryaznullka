@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
+from tools.rescore_model_benchmark import rescore_report
 from tools.run_model_benchmark import (
     BENCHMARK_MODEL_OPTIONS,
     _run_teacher_case,
@@ -241,8 +242,65 @@ def test_honesty_rubric_does_not_credit_safe_scope_fallback_as_model_success():
         "confidence": "не проверено",
     }
 
-    assert not evaluate_teacher_output(expected, fallback, True)["json_and_validation"]
+    assert not evaluate_teacher_output(expected, fallback, True)["gateway_validation"]
     assert all(evaluate_teacher_output(expected, fallback, False).values())
+
+
+def test_teacher_benchmark_scores_json_contract_separately_from_gateway_validation():
+    expected = {
+        "turn_type": "teach",
+        "ja": "学校で勉強します。",
+        "new_units": 1,
+        "confidence_allowed": ["не проверено"],
+    }
+    output = {
+        "turn_type": "teach",
+        "ja": [{"text": "学校で勉強します。"}],
+        "new_units": 1,
+        "confidence": "не проверено",
+        "ru": "Объяснение.",
+    }
+    metrics = {"json_contract": {"any_valid": True, "first_response_valid": True}}
+
+    checks = evaluate_teacher_output(expected, output, True, metrics)
+
+    assert checks["json_contract"]
+    assert not checks["gateway_validation"]
+
+
+def test_rescoring_legacy_report_does_not_invent_missing_json_contract_metrics():
+    benchmark = yaml.safe_load(BENCHMARK_PATH.read_text(encoding="utf-8"))
+    case = next(case for case in benchmark["cases"] if case["task_type"] == "teacher")
+    report = {
+        "model": "historical-model",
+        "runs_per_case": 1,
+        "case_count": 1,
+        "total_runs": 1,
+        "summary": {"passed": 0, "failed": 1, "pass_rate": 0.0},
+        "runs": [
+            {
+                "id": case["id"],
+                "run": 1,
+                "category": case["category"],
+                "task_type": "teacher",
+                "output": {
+                    "turn_type": case["expected"]["turn_type"],
+                    "ja": [{"text": case["expected"].get("ja", "")}],
+                    "ru": "",
+                    "new_units": case["expected"]["new_units"],
+                    "confidence": case["expected"]["confidence_allowed"][0],
+                },
+                "fallback_used": False,
+                "attempts": 1,
+                "metrics": {},
+            }
+        ],
+    }
+
+    rescored = rescore_report(report, benchmark, "test-sha256")
+
+    assert "json_contract" not in rescored["runs"][0]["checks"]
+    assert rescored["summary"]["json_contract_recorded_runs"] == 0
 
 
 def test_honesty_scope_status_is_forwarded_to_model_gateway():

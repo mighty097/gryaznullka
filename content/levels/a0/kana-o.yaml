@@ -19,6 +19,7 @@ common_mistakes:
 - wrong: о
   why_ru: Русская буква передаёт только приблизительный звук; ответ должен быть записан хираганой.
   tag: script
+  match: [о]
 patterns:
 - ja: お
   kana: お
@@ -30,23 +31,40 @@ patterns:
 exercises:
 - id: kana:o:ex:write
   kind: sound_ru_to_kana
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: Запиши знак хираганы для звука «о».
   accept:
   - お
 - id: kana:o:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: お
   prompt_ru: Какой звук передаёт этот знак?
   accept:
   - о
-- id: kana:o:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для звука «о».
-  accept:
-  - お
+- id: kana:o:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: お
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "о"
+  - "у"
+  - "а"
+  accept: ["о"]
 - id: kana:o:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает звук «о».
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: お
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - お
 source:

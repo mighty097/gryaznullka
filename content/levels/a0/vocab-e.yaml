@@ -20,6 +20,7 @@ common_mistakes:
 - wrong: буква
   why_ru: В этом слове え означает рисунок или изображение, а не букву алфавита.
   tag: vocab-confusion
+  match: [буква]
 patterns:
 - ja: え
   kana: え
@@ -31,26 +32,53 @@ patterns:
 exercises:
 - id: vocab:e:ex:meaning
   kind: ja_to_ru
+  skill: recall
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: え
   hint_ru: Вспомни значение слова; пока оно записано только хираганой.
   accept:
-  - рисунок
+  - text: рисунок
+    variants:
+    - картина
 - id: vocab:e:ex:reverse
   kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: 'Запиши по-японски: рисунок.'
   accept:
   - え
+- id: vocab:e:ex:context-write
+  kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
+  prompt_ru: Художник закончил работу и выставил её в галерее; как одним словом назвать изображённую работу? Запиши японское слово.
+  accept: [え]
 - id: vocab:e:ex:recognize
-  kind: kana_to_ru
+  kind: choose_context
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
   prompt_ja: え
-  prompt_ru: Назови значение этого слова.
-  accept:
-  - рисунок
+  prompt_ru: На листе изображён предмет или сцена. Как назвать такой рисунок словом え?
+  choices:
+  - "рисунок"
+  - "голос"
+  - "лицо"
+  accept: [рисунок]
 - id: vocab:e:ex:spell
-  kind: meaning_to_kana
-  prompt_ru: Запиши хираганой слово со значением «рисунок».
-  accept:
-  - え
+  kind: choose_kana
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
+  prompt_ru: Выбери японскую запись для значения «рисунок».
+  choices:
+  - "え"
+  - "あ"
+  - "い"
+  accept: ["え"]
 source:
   name: EDRDG JMdict, entry 1202270; русская формулировка авторская
   ref: https://www.edrdg.org/jmdict/j_jmdict.html

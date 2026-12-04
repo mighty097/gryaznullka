@@ -2,10 +2,31 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
+import time
 from pathlib import Path
+from uuid import uuid4
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 11
+
+
+def _execute_sql_script(connection: sqlite3.Connection, script: str) -> None:
+    """Execute a migration statement-by-statement inside the caller's transaction."""
+    statement = ""
+    for character in script:
+        statement += character
+        if character == ";" and sqlite3.complete_statement(statement):
+            if statement.strip():
+                connection.execute(statement)
+            statement = ""
+    if statement.strip():
+        raise sqlite3.ProgrammingError("Migration ended with an incomplete SQL statement")
+
+
+def _remove_sqlite_sidecars(path: Path) -> None:
+    for suffix in ("-wal", "-shm", "-journal"):
+        Path(f"{path}{suffix}").unlink(missing_ok=True)
 
 
 _MIGRATION_1 = """
@@ -301,6 +322,92 @@ CREATE INDEX idx_attempts_exercise_success
 """
 
 
+_MIGRATION_6 = """
+-- Record whether an answer was assisted or shown to the learner. Existing
+-- history is retained as legacy unassisted data; new runner attempts set these
+-- fields explicitly.
+ALTER TABLE attempts ADD COLUMN hint_level INTEGER NOT NULL DEFAULT 0
+    CHECK (hint_level BETWEEN 0 AND 2);
+ALTER TABLE attempts ADD COLUMN revealed INTEGER NOT NULL DEFAULT 0
+    CHECK (revealed IN (0, 1));
+CREATE INDEX idx_attempts_mastery
+    ON attempts(content_id, outcome, hint_level, revealed, created_at);
+"""
+
+
+_MIGRATION_7 = """
+-- Unknown or unclassified mistakes must remain explicitly unclassified instead
+-- of being guessed from the exercise kind.
+DROP INDEX idx_mistakes_tag;
+ALTER TABLE mistakes RENAME TO mistakes_v6;
+CREATE TABLE mistakes (
+    id INTEGER PRIMARY KEY,
+    attempt_id INTEGER NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+    tag TEXT NOT NULL CHECK (
+        tag IN (
+            'particle', 'conjugation', 'reading', 'script',
+            'vocab-confusion', 'word-order', 'politeness', 'listening',
+            'unclassified'
+        )
+    ),
+    detail TEXT NOT NULL DEFAULT ''
+);
+INSERT INTO mistakes(id, attempt_id, tag, detail)
+SELECT id, attempt_id, tag, detail FROM mistakes_v6;
+DROP TABLE mistakes_v6;
+CREATE INDEX idx_mistakes_tag ON mistakes(tag);
+"""
+
+
+_MIGRATION_8 = """
+-- Preserve response-time telemetry for every attempt, not only attempts that
+-- happened to produce an FSRS review row.
+ALTER TABLE attempts ADD COLUMN duration_ms INTEGER
+    CHECK (duration_ms IS NULL OR duration_ms >= 0);
+CREATE INDEX idx_attempts_duration ON attempts(created_at, duration_ms);
+"""
+
+
+_MIGRATION_9 = """
+-- Distinguish mastery evidence from useful but assisted/recognition-only practice.
+ALTER TABLE attempts ADD COLUMN mastery_eligible INTEGER NOT NULL DEFAULT 1
+    CHECK (mastery_eligible IN (0, 1));
+CREATE INDEX idx_attempts_mastery_eligible
+    ON attempts(content_id, mastery_eligible, created_at);
+"""
+
+
+_MIGRATION_10 = """
+-- Practice-only attempts may have a learner card for history/skill grouping,
+-- but must not create phantom due reviews. Existing cards remain schedulable.
+ALTER TABLE cards ADD COLUMN schedule_enabled INTEGER NOT NULL DEFAULT 1
+    CHECK (schedule_enabled IN (0, 1));
+CREATE INDEX idx_cards_due_enabled ON cards(schedule_enabled, due, id);
+"""
+
+
+_MIGRATION_11 = """
+-- Grammar learning is tracked separately from lexical exercise cards.
+-- Content IDs remain opaque because content.sqlite is a separate read-only DB.
+CREATE TABLE grammar_pattern_progress (
+    pattern_id TEXT NOT NULL,
+    unit_id TEXT NOT NULL,
+    skill TEXT NOT NULL CHECK (
+        skill IN ('recognize', 'recall', 'listen', 'speak', 'write')
+    ),
+    status TEXT NOT NULL CHECK (status IN ('introduced', 'mastered')),
+    introduced_at TEXT NOT NULL,
+    mastered_at TEXT,
+    evidence_json TEXT NOT NULL DEFAULT '{}',
+    PRIMARY KEY(pattern_id, unit_id, skill),
+    CHECK ((status = 'introduced' AND mastered_at IS NULL)
+        OR (status = 'mastered' AND mastered_at IS NOT NULL))
+);
+CREATE INDEX idx_grammar_pattern_progress_status
+    ON grammar_pattern_progress(pattern_id, status, skill);
+"""
+
+
 class Database:
     """Owns one SQLite connection and applies schema migrations on initialization.
 
@@ -322,12 +429,27 @@ class Database:
             Path(self.path).expanduser().resolve().parent.mkdir(parents=True, exist_ok=True)
 
         connection = sqlite3.connect(self.path, timeout=10.0)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys = ON")
-        connection.execute("PRAGMA busy_timeout = 10000")
-        if self.path != ":memory:":
-            connection.execute("PRAGMA journal_mode = WAL")
-            connection.execute("PRAGMA synchronous = NORMAL")
+        try:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("PRAGMA busy_timeout = 10000")
+            if self.path != ":memory:":
+                # journal_mode is a database-level change. SQLite may return
+                # SQLITE_BUSY immediately when two processes enable WAL at
+                # the same time, even with busy_timeout configured.
+                deadline = time.monotonic() + 10.0
+                while True:
+                    try:
+                        connection.execute("PRAGMA journal_mode = WAL")
+                        break
+                    except sqlite3.OperationalError as exc:
+                        if "locked" not in str(exc).casefold() or time.monotonic() >= deadline:
+                            raise
+                        time.sleep(0.025)
+                connection.execute("PRAGMA synchronous = NORMAL")
+        except Exception:
+            connection.close()
+            raise
         self.connection = connection
 
     def initialize(self) -> None:
@@ -355,9 +477,17 @@ class Database:
             3: _MIGRATION_3,
             4: _MIGRATION_4,
             5: _MIGRATION_5,
+            6: _MIGRATION_6,
+            7: _MIGRATION_7,
+            8: _MIGRATION_8,
+            9: _MIGRATION_9,
+            10: _MIGRATION_10,
+            11: _MIGRATION_11,
         }
         from datetime import UTC, datetime
 
+        if applied and sorted(applied) != list(range(1, max(applied) + 1)):
+            raise RuntimeError(f"Database migration history has gaps: {sorted(applied)}")
         pending_versions = [version for version in migrations if version not in applied]
         if applied and pending_versions and self.path != ":memory:":
             stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S.%fZ")
@@ -366,19 +496,33 @@ class Database:
             )
             self.backup_to(backup)
 
-        for version in range(1, SCHEMA_VERSION + 1):
-            if version in applied:
-                continue
-            applied_at = datetime.now(UTC).isoformat().replace("'", "''")
-            migration = (
-                "BEGIN IMMEDIATE;\n"
-                + migrations[version]
-                + "\nINSERT INTO schema_migrations(version, applied_at) VALUES ("
-                + f"{version}, '{applied_at}');\nCOMMIT;"
-            )
+        for migration_version in range(1, SCHEMA_VERSION + 1):
+            connection.execute("BEGIN IMMEDIATE")
             try:
-                connection.executescript(migration)
-            except sqlite3.Error:
+                current = {
+                    row["version"]
+                    for row in connection.execute(
+                        "SELECT version FROM schema_migrations"
+                    ).fetchall()
+                }
+                if migration_version in current:
+                    connection.commit()
+                    continue
+                expected_previous = migration_version - 1
+                if max(current, default=0) != expected_previous:
+                    raise RuntimeError(
+                        "Database migration sequence changed unexpectedly: "
+                        f"expected {expected_previous} before {migration_version}, "
+                        f"found {sorted(current)}"
+                    )
+                _execute_sql_script(connection, migrations[migration_version])
+                applied_at = datetime.now(UTC).isoformat()
+                connection.execute(
+                    "INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)",
+                    (migration_version, applied_at),
+                )
+                connection.commit()
+            except Exception:
                 connection.rollback()
                 raise
 
@@ -450,19 +594,55 @@ class Database:
             self.connection = None
 
     def backup_to(self, destination: str | Path) -> Path:
-        """Create a consistent SQLite backup, including committed WAL content."""
-        self.connect()
+        """Create an atomic, integrity-checked backup including committed WAL content."""
         output = Path(destination).expanduser().resolve()
         source = Path(self.path).expanduser().resolve() if self.path != ":memory:" else None
         if source is not None and source == output:
             raise ValueError("Backup destination must differ from the source database")
+        if source is not None and not source.is_file():
+            raise FileNotFoundError(source)
+        if output.exists():
+            raise FileExistsError(output)
         output.parent.mkdir(parents=True, exist_ok=True)
-        target = sqlite3.connect(output)
+        temporary = output.with_name(f".{output.name.lstrip('.')}.{uuid4().hex}.tmp")
+        source_connection = (
+            self._connection()
+            if source is None
+            else sqlite3.connect(f"{source.as_uri()}?mode=rw", uri=True)
+        )
         try:
-            self._connection().backup(target)
-            target.commit()
+            target = sqlite3.connect(temporary)
+            try:
+                source_connection.backup(target)
+                integrity = target.execute("PRAGMA integrity_check").fetchone()[0]
+                if integrity != "ok":
+                    raise sqlite3.DatabaseError(f"Backup integrity check failed: {integrity}")
+            finally:
+                target.close()
+            with temporary.open("rb") as stream:
+                os.fsync(stream.fileno())
+            # A hard link publishes a complete file without replacing a backup
+            # that another caller may have created for the same destination.
+            os.link(temporary, output)
+            temporary.unlink()
+            directory_fd = os.open(output.parent, os.O_RDONLY)
+            try:
+                try:
+                    os.fsync(directory_fd)
+                except OSError as exc:
+                    raise OSError(
+                        f"Backup was published at {output}, but directory fsync failed: {exc}"
+                    ) from exc
+            finally:
+                os.close(directory_fd)
+        except BaseException:
+            temporary.unlink(missing_ok=True)
+            _remove_sqlite_sidecars(temporary)
+            raise
         finally:
-            target.close()
+            if source is not None:
+                source_connection.close()
+        _remove_sqlite_sidecars(temporary)
         return output
 
     def _connection(self) -> sqlite3.Connection:

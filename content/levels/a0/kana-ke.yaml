@@ -2,9 +2,9 @@ id: kana:ke
 type: kana
 level: A0
 title_ru: Хирагана け
-explanation_ru: 'Знак け передаёт сочетание японского согласного /k/ и гласного /e/, приблизительно «кэ». Не смягчай /k/ по русской модели и не добавляй после него отдельный гласный звук: это один слоговой знак.'
+explanation_ru: 'Знак け передаёт сочетание японского согласного /k/ и гласного /e/, приблизительно «кэ». Русская запись служит только подсказкой; это один слоговой знак.'
 headword: け
-meaning_ru: Сочетание /k/ + /e/ (приблизительно «кэ»; не смягчай согласный)
+meaning_ru: Сочетание /k/ + /e/ (приблизительно «кэ»)
 kana: け
 tts: け
 module:
@@ -24,37 +24,52 @@ common_mistakes:
 - wrong: кириллическая запись «ке»
   why_ru: Не записывай русскую подсказку вместо японского символа.
   tag: script
-- wrong: ке
-  why_ru: Русское «ке» обычно смягчает /k/, а в японском け согласный остаётся твёрдым.
-  tag: reading
+  match: [ке]
 patterns:
 - ja: け
   kana: け
   tts: け
-  ru: Знак хираганы для сочетания /k/ + /e/; согласный не смягчай по-русски.
+  ru: Знак хираганы для сочетания /k/ + /e/.
   checked:
     cloud: false
     native: false
 exercises:
 - id: kana:ke:ex:write
   kind: sound_ru_to_kana
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: Запиши знак хираганы для сочетания /k/ + /e/ (приблизительно «кэ»).
   accept:
   - け
 - id: kana:ke:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: け
-  prompt_ru: Как приблизительно передать сочетание /k/ + /e/ по-русски? Не смягчай /k/.
+  prompt_ru: Как приблизительно передать сочетание /k/ + /e/ по-русски?
   accept:
   - кэ
-- id: kana:ke:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для сочетания /k/ + /e/.
-  accept:
-  - け
+- id: kana:ke:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: け
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "кэ"
+  - "ки"
+  - "ку"
+  accept: ["кэ"]
 - id: kana:ke:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает сочетание /k/ + /e/.
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: け
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - け
 source:
@@ -64,4 +79,4 @@ source:
 metadata:
   publication_status: draft_unverified
   script: hiragana
-  sound_ru_approximation: кэ (с твёрдым японским /k/)
+  sound_ru_approximation: приблизительно «кэ»

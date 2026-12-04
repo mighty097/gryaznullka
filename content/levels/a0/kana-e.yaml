@@ -19,6 +19,7 @@ common_mistakes:
 - wrong: э
   why_ru: Русская подсказка не заменяет знак хираганы. Запиши японский символ.
   tag: script
+  match: [э]
 patterns:
 - ja: え
   kana: え
@@ -30,23 +31,40 @@ patterns:
 exercises:
 - id: kana:e:ex:write
   kind: sound_ru_to_kana
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: Запиши знак хираганы для звука «э».
   accept:
   - え
 - id: kana:e:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: え
   prompt_ru: Какой звук передаёт этот знак?
   accept:
   - э
-- id: kana:e:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для звука «э».
-  accept:
-  - え
+- id: kana:e:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: え
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "э"
+  - "и"
+  - "о"
+  accept: ["э"]
 - id: kana:e:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает звук «э».
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: え
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - え
 source:

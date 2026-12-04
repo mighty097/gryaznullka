@@ -31,11 +31,11 @@ def test_database_initialization_is_idempotent(tmp_path):
     database.initialize()
     database.initialize()
     versions = database._connection().execute("SELECT version FROM schema_migrations").fetchall()
-    assert [row["version"] for row in versions] == [1, 2, 3, 4, 5]
+    assert [row["version"] for row in versions] == list(range(1, 12))
     database.close()
 
 
-def test_schema_v1_database_upgrades_to_v5_without_losing_legacy_state(tmp_path):
+def test_schema_v1_database_upgrades_to_v11_without_losing_legacy_state(tmp_path):
     path = tmp_path / "legacy-v1.sqlite3"
     connection = sqlite3.connect(path)
     connection.executescript(
@@ -87,7 +87,7 @@ def test_schema_v1_database_upgrades_to_v5_without_losing_legacy_state(tmp_path)
         )
     }
 
-    assert [row["version"] for row in versions] == [1, 2, 3, 4, 5]
+    assert [row["version"] for row in versions] == list(range(1, 12))
     assert {"learning_cards", "learning_attempts", "learning_reviews"} <= tables
     assert {"cards", "attempts", "reviews", "mistakes"} <= tables
     legacy_state = (
@@ -104,8 +104,60 @@ def test_schema_v1_database_upgrades_to_v5_without_losing_legacy_state(tmp_path)
         row["name"] for row in database._connection().execute("PRAGMA table_info(attempts)")
     }
     assert "exercise_id" in attempt_columns
+    assert "duration_ms" in attempt_columns
+    assert "mastery_eligible" in attempt_columns
+    card_columns = {
+        row["name"] for row in database._connection().execute("PRAGMA table_info(cards)")
+    }
+    assert "schedule_enabled" in card_columns
+    assert "grammar_pattern_progress" in tables
     assert not list(database._connection().execute("PRAGMA foreign_key_list(cards)"))
     database.close()
+
+
+def test_concurrent_initialization_applies_each_migration_once(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from japanese_sensei.database import _MIGRATION_1
+
+    path = tmp_path / "concurrent-v1.sqlite"
+    connection = sqlite3.connect(path)
+    connection.execute(
+        "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"
+    )
+    connection.executescript(_MIGRATION_1)
+    connection.execute(
+        "INSERT INTO schema_migrations(version, applied_at) VALUES (1, '2026-01-01')"
+    )
+    connection.commit()
+    connection.close()
+
+    def initialize() -> list[int]:
+        database = Database(path)
+        try:
+            database.initialize()
+            return [
+                row["version"]
+                for row in database._connection().execute(
+                    "SELECT version FROM schema_migrations ORDER BY version"
+                )
+            ]
+        finally:
+            database.close()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: initialize(), range(2)))
+
+    assert results == [list(range(1, 12)), list(range(1, 12))]
+    check = sqlite3.connect(path)
+    try:
+        assert check.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 11
+        assert "duration_ms" in {row[1] for row in check.execute("PRAGMA table_info(attempts)")}
+        assert "mastery_eligible" in {
+            row[1] for row in check.execute("PRAGMA table_info(attempts)")
+        }
+    finally:
+        check.close()
 
 
 def test_student_profile_round_trip(store):
@@ -205,6 +257,27 @@ def test_memory_search_finds_japanese_substrings_and_honors_validity(store):
 
     assert [note.title for note in store.search_memory_notes("学生")] == ["Японский"]
     assert [note.title for note in store.search_memory_notes("学生です")] == ["Японский"]
+
+
+@pytest.mark.parametrize("query", ["%", "_", "\\", "100%", "a_b"])
+def test_legacy_memory_search_treats_like_metacharacters_as_literal_text(store, query):
+    store.add_memory_note(
+        MemoryNote(title=f"literal {query} marker", content="Текст без специальных символов.")
+    )
+    store.add_memory_note(MemoryNote(title="unrelated note", content="Обычный текст."))
+
+    results = store.search_memory_notes(query)
+
+    assert [note.title for note in results] == [f"literal {query} marker"]
+
+
+def test_legacy_memory_search_includes_tag_only_matches_with_fts_matches(store):
+    store.add_memory_note(MemoryNote(title="needle in title", content="other", tags=[]))
+    store.add_memory_note(MemoryNote(title="unrelated title", content="other", tags=["needle"]))
+
+    results = store.search_memory_notes("needle")
+
+    assert {note.title for note in results} == {"needle in title", "unrelated title"}
 
 
 def test_memory_note_validity_round_trips(store):
@@ -459,6 +532,46 @@ def test_concurrent_review_writes_preserve_both_reviews(store):
         list(executor.map(write_review, attempts))
 
     assert store.count_reviews(card.id) == 2
+
+
+def test_wal_reader_observes_committed_snapshot_during_writer_transaction(tmp_path):
+    path = tmp_path / "reader-writer.sqlite"
+    writer_database = Database(path)
+    writer = LearningStore(writer_database)
+    session = LearningSession(focus="before")
+    writer.start_session(session)
+    session_id = session.id
+    reader_database = Database(path)
+    reader = LearningStore(reader_database)
+    try:
+        writer.connection.execute("BEGIN IMMEDIATE")
+        writer.connection.execute(
+            "UPDATE learning_sessions SET focus = 'after' WHERE id = ?", (session_id,)
+        )
+
+        # WAL readers do not block behind an uncommitted writer and cannot see
+        # the writer's uncommitted value.
+        assert (
+            reader.connection.execute(
+                "SELECT focus FROM learning_sessions WHERE id = ?", (session_id,)
+            ).fetchone()["focus"]
+            == "before"
+        )
+
+        reader.connection.execute("PRAGMA busy_timeout = 50")
+        with pytest.raises(sqlite3.OperationalError, match="locked"):
+            reader.connection.execute("BEGIN IMMEDIATE")
+
+        writer.connection.commit()
+        assert (
+            reader.connection.execute(
+                "SELECT focus FROM learning_sessions WHERE id = ?", (session_id,)
+            ).fetchone()["focus"]
+            == "after"
+        )
+    finally:
+        reader_database.close()
+        writer_database.close()
 
 
 def test_v3_migration_preserves_historical_reviews_without_attempts(tmp_path):

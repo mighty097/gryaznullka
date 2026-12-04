@@ -20,6 +20,7 @@ common_mistakes:
 - wrong: лист
   why_ru: き означает дерево или древесину; лист — другая часть растения.
   tag: vocab-confusion
+  match: [лист]
 patterns:
 - ja: き
   kana: き
@@ -31,6 +32,9 @@ patterns:
 exercises:
 - id: vocab:ki:ex:meaning
   kind: ja_to_ru
+  skill: recall
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: き
   hint_ru: Вспомни значение слова; пока оно записано только хираганой.
   accept:
@@ -38,21 +42,35 @@ exercises:
   - древесина
 - id: vocab:ki:ex:reverse
   kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: 'Запиши по-японски: дерево.'
   accept:
   - き
 - id: vocab:ki:ex:recognize
-  kind: kana_to_ru
+  kind: choose_context
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
   prompt_ja: き
-  prompt_ru: Назови значение этого слова.
-  accept:
-  - дерево
-  - древесина
+  prompt_ru: В лесу растёт высокое растение со стволом. Как назвать его словом き?
+  choices:
+  - "дерево"
+  - "лист"
+  - "цветок"
+  accept: [дерево]
 - id: vocab:ki:ex:spell
-  kind: meaning_to_kana
-  prompt_ru: Запиши хираганой слово со значением «дерево».
-  accept:
-  - き
+  kind: choose_kana
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
+  prompt_ru: Выбери японскую запись для значения «дерево».
+  choices:
+  - "こ"
+  - "き"
+  - "か"
+  accept: ["き"]
 source:
   name: EDRDG JMdict, entry 1534520; русская формулировка авторская
   ref: https://www.edrdg.org/jmdict/j_jmdict.html

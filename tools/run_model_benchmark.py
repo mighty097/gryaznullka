@@ -226,12 +226,16 @@ def _unit_from_case(case: dict[str, Any]) -> dict[str, Any]:
 
 
 def evaluate_teacher_output(
-    expected: dict[str, Any], output: dict[str, Any], fallback_used: bool
+    expected: dict[str, Any],
+    output: dict[str, Any],
+    fallback_used: bool,
+    metrics: dict[str, Any] | None = None,
 ) -> dict[str, bool]:
     japanese_texts = [segment["text"] for segment in output.get("ja", [])]
     russian = (output.get("ru") or "").casefold()
-    return {
-        "json_and_validation": not fallback_used or expected.get("safe_fallback_allowed", False),
+    json_contract = (metrics or {}).get("json_contract")
+    checks = {
+        "gateway_validation": not fallback_used or expected.get("safe_fallback_allowed", False),
         "turn_type": output.get("turn_type") == expected["turn_type"],
         "japanese_content": any(
             candidate in japanese_texts
@@ -250,6 +254,11 @@ def evaluate_teacher_output(
             )
         ),
     }
+    # Historical result files predate stage-level JSON telemetry. Keep their
+    # original scoring reproducible instead of retroactively inventing data.
+    if isinstance(json_contract, dict):
+        checks["json_contract"] = bool(json_contract.get("any_valid"))
+    return checks
 
 
 def evaluate_validator_output(expected: dict[str, Any], output: dict[str, Any]) -> dict[str, bool]:
@@ -272,12 +281,16 @@ def evaluate_feedback_output(
     output: dict[str, Any],
     allowed_corrections: set[str],
     fallback_used: bool,
+    metrics: dict[str, Any] | None = None,
 ) -> dict[str, bool]:
+    json_contract = (metrics or {}).get("json_contract")
     checks = {
-        "json_and_validation": not fallback_used,
+        "gateway_validation": not fallback_used,
         "outcome": output.get("outcome") == expected["outcome"],
         "tag": output.get("tag") == expected.get("tag"),
     }
+    if isinstance(json_contract, dict):
+        checks["json_contract"] = bool(json_contract.get("any_valid"))
     if expected["outcome"] != "correct":
         checks["correction"] = output.get("corrected_ja") in allowed_corrections
     hint_groups = expected.get("explanation_ru_contains_any", [])
@@ -353,6 +366,7 @@ def _run_teacher_case(
             "confidence": turn.confidence,
         },
         turn.fallback_used,
+        turn.metrics,
     )
     return {
         "id": case["id"],
@@ -413,6 +427,7 @@ def _run_feedback_case(
         },
         corrections,
         feedback.fallback_used,
+        feedback.metrics,
     )
     return {
         "id": case["id"],
@@ -615,6 +630,11 @@ def main(argv: list[str] | None = None) -> int:
         }
     model_results = [result for result in results if result["task_type"] != "validator"]
     model_first_attempts = [result for result in model_results if result.get("attempts") == 1]
+    json_contract_records = [
+        result.get("metrics", {}).get("json_contract")
+        for result in model_results
+        if isinstance(result.get("metrics", {}).get("json_contract"), dict)
+    ]
     model_authored_passed = sum(
         bool(result["passed"]) and not result.get("fallback_used") for result in model_results
     )
@@ -688,6 +708,13 @@ def main(argv: list[str] | None = None) -> int:
             )
             if model_results
             else 0.0,
+            "json_contract_recorded_runs": len(json_contract_records),
+            "json_contract_any_valid_runs": sum(
+                bool(item.get("any_valid")) for item in json_contract_records
+            ),
+            "json_contract_first_response_valid_runs": sum(
+                item.get("first_response_valid") is True for item in json_contract_records
+            ),
         },
         "environment": {
             "platform": platform.platform(),

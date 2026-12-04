@@ -14,8 +14,9 @@ from fsrs import Card, Rating, Scheduler
 
 from japanese_sensei.database import Database
 from japanese_sensei.error_tags import ERROR_TAGS
+from japanese_sensei.grammar_catalog import load_grammar_catalog
+from japanese_sensei.skills import LEARNER_SKILLS
 
-LEARNER_SKILLS = {"recognize", "recall", "listen", "speak", "write"}
 ATTEMPT_OUTCOMES = {"correct", "partial", "incorrect"}
 CHECKERS = {"code", "model"}
 PROFILE_LEVELS = {"A0", "A1", "A2", "B1", "N5", "N4", "N3", "N2"}
@@ -43,6 +44,12 @@ def _iso(value: datetime) -> str:
 
 def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False)
+
+
+def _literal_like_pattern(value: str) -> str:
+    """Build a LIKE contains-pattern without treating user text as wildcards."""
+    escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
 
 
 def _serialize_fsrs_card(card: Card) -> str:
@@ -261,15 +268,31 @@ class LearnerStore:
                     (match, now, now, limit),
                 ).fetchall()
                 if rows:
-                    return [self._memory_note_from_row(row) for row in rows]
+                    # Tags are intentionally not part of the external-content FTS
+                    # table. Merge their literal matches so a title/content hit
+                    # cannot hide a separate note that matches only by tag.
+                    tag_rows = self.connection.execute(
+                        """SELECT * FROM memory_notes
+                           WHERE (valid_from IS NULL OR valid_from <= ?)
+                             AND (valid_until IS NULL OR valid_until > ?)
+                             AND tags_json LIKE ? ESCAPE '\\'
+                           ORDER BY importance DESC, updated_at DESC LIMIT ?""",
+                        (now, now, _literal_like_pattern(query), limit),
+                    ).fetchall()
+                    merged = {row["id"]: row for row in rows}
+                    merged.update({row["id"]: row for row in tag_rows if row["id"] not in merged})
+                    return [
+                        self._memory_note_from_row(row) for row in list(merged.values())[:limit]
+                    ]
             except sqlite3.OperationalError:
                 pass
-        pattern = f"%{query}%"
+        pattern = _literal_like_pattern(query)
         rows = self.connection.execute(
             """SELECT * FROM memory_notes
                WHERE (valid_from IS NULL OR valid_from <= ?)
                  AND (valid_until IS NULL OR valid_until > ?)
-                 AND (title LIKE ? OR content LIKE ? OR tags_json LIKE ?)
+                 AND (title LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\'
+                      OR tags_json LIKE ? ESCAPE '\\')
                ORDER BY importance DESC, updated_at DESC LIMIT ?""",
             (now, now, pattern, pattern, pattern, limit),
         ).fetchall()
@@ -343,12 +366,41 @@ class LearnerStore:
         ).fetchone()
         return dict(row) if row is not None else None
 
+    def last_exercise_id_for_card(self, card_id: int) -> str | None:
+        row = self.connection.execute(
+            """SELECT exercise_id FROM attempts
+               WHERE card_id = ? AND exercise_id IS NOT NULL
+               ORDER BY id DESC LIMIT 1""",
+            (card_id,),
+        ).fetchone()
+        return row["exercise_id"] if row is not None else None
+
+    def exercise_attempt_counts_for_card(self, card_id: int) -> dict[str, int]:
+        """Return per-exercise usage counts for deterministic review rotation."""
+        rows = self.connection.execute(
+            """SELECT exercise_id, COUNT(*) AS attempts
+               FROM attempts
+               WHERE card_id = ? AND exercise_id IS NOT NULL
+               GROUP BY exercise_id""",
+            (card_id,),
+        ).fetchall()
+        return {row["exercise_id"]: int(row["attempts"]) for row in rows}
+
+    def review_count_for_card(self, card_id: int) -> int:
+        row = self.connection.execute(
+            "SELECT COUNT(*) AS reviews FROM reviews WHERE card_id = ?", (card_id,)
+        ).fetchone()
+        return int(row["reviews"])
+
     def list_due_cards(self, now: datetime | None = None, limit: int = 50) -> list[dict[str, Any]]:
         if limit < 1:
             raise ValueError("limit must be at least 1")
         cutoff = _iso(now or _now())
         rows = self.connection.execute(
-            "SELECT * FROM cards WHERE due <= ? ORDER BY due, id LIMIT ?", (cutoff, limit)
+            """SELECT * FROM cards
+               WHERE schedule_enabled = 1 AND due <= ?
+               ORDER BY due, id LIMIT ?""",
+            (cutoff, limit),
         ).fetchall()
         return [dict(row) for row in rows]
 
@@ -365,6 +417,9 @@ class LearnerStore:
         checked_by: str = "code",
         schedule_rating: int | None = None,
         duration_ms: int | None = None,
+        hint_level: int = 0,
+        revealed: bool = False,
+        mastery_eligible: bool = True,
         mistake_tag: str | None = None,
         mistake_detail: str = "",
     ) -> dict[str, Any]:
@@ -378,6 +433,12 @@ class LearnerStore:
             raise ValueError("FSRS rating must be between 1 and 4")
         if duration_ms is not None and duration_ms < 0:
             raise ValueError("duration_ms cannot be negative")
+        if hint_level not in {0, 1, 2}:
+            raise ValueError("hint_level must be 0, 1 or 2")
+        if not isinstance(revealed, bool):
+            raise ValueError("revealed must be a boolean")
+        if not isinstance(mastery_eligible, bool):
+            raise ValueError("mastery_eligible must be a boolean")
         if mistake_tag is not None and mistake_tag not in ERROR_TAGS:
             raise ValueError(f"Unsupported mistake tag: {mistake_tag}")
 
@@ -398,14 +459,16 @@ class LearnerStore:
                     raise ValueError(f"Unsupported learner skill: {skill}")
                 fsrs_card = Card()
                 cursor = self.connection.execute(
-                    """INSERT INTO cards(content_id, skill, fsrs_json, due, introduced_at)
-                       VALUES (?, ?, ?, ?, ?)""",
+                    """INSERT INTO cards(
+                           content_id, skill, fsrs_json, due, introduced_at, schedule_enabled
+                       ) VALUES (?, ?, ?, ?, ?, ?)""",
                     (
                         content_id,
                         skill,
                         _serialize_fsrs_card(fsrs_card),
                         _iso(fsrs_card.due),
                         _iso(now),
+                        int(schedule_rating is not None),
                     ),
                 )
                 card_row = self.connection.execute(
@@ -415,8 +478,9 @@ class LearnerStore:
             self.connection.execute(
                 """INSERT INTO attempts(
                     session_id, card_id, content_id, exercise_id, prompt, answer,
-                    outcome, checked_by, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    outcome, checked_by, created_at, hint_level, revealed, duration_ms,
+                    mastery_eligible
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     session_id,
                     card_row["id"],
@@ -427,6 +491,10 @@ class LearnerStore:
                     outcome,
                     checked_by,
                     _iso(now),
+                    hint_level,
+                    int(revealed),
+                    duration_ms,
+                    int(mastery_eligible),
                 ),
             )
             attempt_id = int(self.connection.execute("SELECT last_insert_rowid()").fetchone()[0])
@@ -438,6 +506,10 @@ class LearnerStore:
 
             review_result = None
             if schedule_rating is not None:
+                self.connection.execute(
+                    "UPDATE cards SET schedule_enabled = 1 WHERE id = ?",
+                    (card_row["id"],),
+                )
                 review_result = self._record_review_in_transaction(
                     card_row,
                     attempt_id,
@@ -446,6 +518,14 @@ class LearnerStore:
                     now,
                     duration_ms,
                 )
+
+            self._record_grammar_mastery_if_eligible_in_transaction(
+                content_id=content_id,
+                skill=skill,
+                mastery_eligible=mastery_eligible,
+                schedule_eligible=schedule_rating is not None,
+                attempt_id=attempt_id,
+            )
             self.connection.commit()
         except Exception:
             self.connection.rollback()
@@ -459,6 +539,8 @@ class LearnerStore:
         row = self.connection.execute(
             """SELECT 1 FROM attempts
                WHERE content_id = ? AND exercise_id = ? AND outcome = 'correct'
+                 AND checked_by IN ('code', 'model')
+                 AND hint_level = 0 AND revealed = 0
                LIMIT 1""",
             (content_id, exercise_id),
         ).fetchone()
@@ -472,31 +554,64 @@ class LearnerStore:
             """SELECT 1 FROM attempts AS a
                JOIN cards AS c ON c.id = a.card_id
                WHERE a.content_id = ? AND a.exercise_id IS NULL
-                 AND a.outcome = 'correct' AND c.skill = ?
+                 AND a.outcome = 'correct' AND a.checked_by = 'code' AND c.skill = ?
+                 AND a.hint_level = 0 AND a.revealed = 0
                LIMIT 1""",
             (content_id, skill),
         ).fetchone()
         return legacy_row is not None
 
     def has_successful_skill(self, content_id: str, skill: str) -> bool:
-        """Return whether any exercise for this content/skill was answered correctly."""
+        """Return whether the latest unassisted success is stable in FSRS review."""
         row = self.connection.execute(
-            """SELECT 1 FROM attempts AS a
+            """SELECT a.outcome, a.checked_by, a.hint_level, a.revealed,
+                      a.mastery_eligible, a.card_id, c.fsrs_json
+               FROM attempts AS a
                JOIN cards AS c ON c.id = a.card_id
-               WHERE a.content_id = ? AND c.skill = ? AND a.outcome = 'correct'
-               LIMIT 1""",
+               WHERE a.content_id = ? AND c.skill = ? AND a.mastery_eligible = 1
+               ORDER BY a.created_at DESC, a.id DESC LIMIT 1""",
             (content_id, skill),
         ).fetchone()
-        return row is not None
+        if (
+            row is None
+            or row["outcome"] != "correct"
+            or row["checked_by"] != "code"
+            or row["hint_level"] != 0
+            or row["revealed"]
+            or not row["mastery_eligible"]
+        ):
+            return False
+        try:
+            card = json.loads(row["fsrs_json"])["card"]
+            due = datetime.fromisoformat(card["due"])
+            last_review = datetime.fromisoformat(card["last_review"])
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+            return False
+        if card.get("state") != 2 or due - last_review < timedelta(days=1):
+            return False
+        reviews = self.connection.execute(
+            """SELECT reviewed_at FROM reviews WHERE card_id = ?
+               ORDER BY reviewed_at DESC, id DESC LIMIT 2""",
+            (row["card_id"],),
+        ).fetchall()
+        if len(reviews) < 2:
+            return False
+        try:
+            latest_review = datetime.fromisoformat(reviews[0]["reviewed_at"])
+            previous_review = datetime.fromisoformat(reviews[1]["reviewed_at"])
+        except ValueError:
+            return False
+        return latest_review - previous_review >= timedelta(days=1)
 
     def get_recent_skill_performance(self, limit: int = 50) -> dict[str, tuple[int, int]]:
         """Return (correct, total) for each skill across the most recent attempts."""
         if limit < 1:
             raise ValueError("limit must be at least 1")
         rows = self.connection.execute(
-            """SELECT c.skill, a.outcome
+            """SELECT c.skill, a.outcome, a.checked_by, a.hint_level, a.revealed
                FROM attempts AS a
                JOIN cards AS c ON c.id = a.card_id
+               WHERE a.mastery_eligible = 1
                ORDER BY a.created_at DESC, a.id DESC
                LIMIT ?""",
             (limit,),
@@ -505,7 +620,12 @@ class LearnerStore:
         for row in rows:
             counts = performance.setdefault(row["skill"], [0, 0])
             counts[1] += 1
-            if row["outcome"] == "correct":
+            if (
+                row["outcome"] == "correct"
+                and row["checked_by"] == "code"
+                and row["hint_level"] == 0
+                and not row["revealed"]
+            ):
                 counts[0] += 1
         return {skill: (counts[0], counts[1]) for skill, counts in performance.items()}
 
@@ -533,7 +653,8 @@ class LearnerStore:
     def get_session_performance(self, session_id: str) -> dict[str, Any]:
         """Summarize attempts, skills and mistake tags recorded in one session."""
         rows = self.connection.execute(
-            """SELECT c.skill, a.outcome, m.tag
+            """SELECT c.skill, a.outcome, a.checked_by, a.hint_level, a.revealed,
+                      a.mastery_eligible, m.tag
                FROM attempts AS a
                JOIN cards AS c ON c.id = a.card_id
                LEFT JOIN mistakes AS m ON m.attempt_id = a.id
@@ -544,20 +665,62 @@ class LearnerStore:
         by_skill: dict[str, dict[str, int]] = {}
         mistake_tags: dict[str, int] = {}
         correct = 0
+        partial = 0
+        assisted_correct = 0
+        model_correct = 0
+        practice_correct = 0
+        practice_partial = 0
+        practice_incorrect = 0
         for row in rows:
-            counts = by_skill.setdefault(row["skill"], {"correct": 0, "incorrect": 0})
+            counts = (
+                by_skill.setdefault(row["skill"], {"correct": 0, "partial": 0, "incorrect": 0})
+                if row["mastery_eligible"]
+                else None
+            )
             if row["outcome"] == "correct":
-                correct += 1
-                counts["correct"] += 1
+                if not row["mastery_eligible"]:
+                    practice_correct += 1
+                elif row["checked_by"] == "model":
+                    model_correct += 1
+                elif row["hint_level"] == 0 and not row["revealed"]:
+                    correct += 1
+                    assert counts is not None
+                    counts["correct"] += 1
+                else:
+                    assisted_correct += 1
+            elif row["outcome"] == "partial":
+                if not row["mastery_eligible"]:
+                    practice_partial += 1
+                else:
+                    partial += 1
+                    assert counts is not None
+                    counts["partial"] += 1
             else:
-                counts["incorrect"] += 1
+                if not row["mastery_eligible"]:
+                    practice_incorrect += 1
+                else:
+                    assert counts is not None
+                    counts["incorrect"] += 1
             if row["tag"]:
                 mistake_tags[row["tag"]] = mistake_tags.get(row["tag"], 0) + 1
         total = len(rows)
         return {
             "attempts": total,
             "correct": correct,
-            "incorrect": total - correct,
+            "partial": partial,
+            "assisted_correct": assisted_correct,
+            "model_correct": model_correct,
+            "practice_correct": practice_correct,
+            "practice_partial": practice_partial,
+            "practice_incorrect": practice_incorrect,
+            "incorrect": total
+            - correct
+            - partial
+            - assisted_correct
+            - model_correct
+            - practice_correct
+            - practice_partial
+            - practice_incorrect,
             "by_skill": by_skill,
             "mistake_tags": mistake_tags,
         }
@@ -596,6 +759,13 @@ class LearnerStore:
                 now,
                 duration_ms,
             )
+            self._record_grammar_mastery_if_eligible_in_transaction(
+                content_id=attempt_row["content_id"],
+                skill=card_row["skill"],
+                mastery_eligible=bool(attempt_row["mastery_eligible"]),
+                schedule_eligible=True,
+                attempt_id=attempt_id,
+            )
             self.connection.commit()
             return result
         except Exception:
@@ -620,8 +790,21 @@ class LearnerStore:
         ).fetchone()
         return int(row["count"])
 
+    def last_attempt_hint_level(self, content_id: str, exercise_id: str) -> int:
+        row = self.connection.execute(
+            """SELECT hint_level FROM attempts
+               WHERE content_id = ? AND exercise_id = ?
+               ORDER BY id DESC LIMIT 1""",
+            (content_id, exercise_id),
+        ).fetchone()
+        return int(row["hint_level"]) if row is not None else 0
+
     def get_progress_summary(self, now: datetime | None = None) -> dict[str, int]:
-        due_count = len(self.list_due_cards(now=now, limit=100000))
+        due_count = self.connection.execute(
+            """SELECT COUNT(*) FROM cards
+               WHERE schedule_enabled = 1 AND due <= ?""",
+            (_iso(now or _now()),),
+        ).fetchone()[0]
         card_count = self.connection.execute("SELECT COUNT(*) FROM cards").fetchone()[0]
         attempt_count = self.connection.execute("SELECT COUNT(*) FROM attempts").fetchone()[0]
         review_count = self.connection.execute("SELECT COUNT(*) FROM reviews").fetchone()[0]
@@ -633,6 +816,177 @@ class LearnerStore:
             "reviews": int(review_count),
             "mistakes": int(mistake_count),
         }
+
+    def record_grammar_pattern_progress(
+        self,
+        *,
+        pattern_id: str,
+        unit_id: str,
+        skill: str,
+        status: str,
+        evidence: dict[str, Any] | None = None,
+    ) -> None:
+        """Record one grammar-skill state; mastery must already be proven by FSRS."""
+        pattern = next((item for item in load_grammar_catalog() if item.id == pattern_id), None)
+        if pattern is None or pattern.classification != "supported":
+            raise ValueError("pattern_id must reference a supported catalogue pattern")
+        if not unit_id.strip():
+            raise ValueError("unit_id cannot be empty")
+        if pattern.unit_id is None or pattern.unit_id != unit_id:
+            raise ValueError("Grammar pattern is not linked to the supplied curriculum unit")
+        if skill not in LEARNER_SKILLS:
+            raise ValueError(f"Unsupported learner skill: {skill}")
+        if skill not in pattern.required_skills:
+            raise ValueError(f"Skill {skill} is not required by grammar pattern {pattern_id}")
+        if status not in {"introduced", "mastered"}:
+            raise ValueError("Grammar progress status must be introduced or mastered")
+        # Grammar has its own FSRS identity: its card is keyed by the stable
+        # grammar pattern ID, never by the vocabulary/kana curriculum unit.
+        # Reusing unit_id here would let a mastered word falsely master a
+        # grammatical construction that happened to be taught alongside it.
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            if status == "mastered" and not self.has_successful_skill(pattern_id, skill):
+                raise ValueError(
+                    "Grammar mastery requires independently mastered grammar-skill evidence"
+                )
+            self._upsert_grammar_pattern_progress_in_transaction(
+                pattern_id=pattern_id,
+                unit_id=unit_id,
+                skill=skill,
+                status=status,
+                evidence=evidence,
+            )
+            self.connection.commit()
+        except Exception:
+            self.connection.rollback()
+            raise
+
+    def _record_grammar_mastery_if_eligible_in_transaction(
+        self,
+        *,
+        content_id: str,
+        skill: str,
+        mastery_eligible: bool,
+        schedule_eligible: bool,
+        attempt_id: int,
+    ) -> None:
+        """Persist newly proven grammar mastery inside the current write transaction."""
+        if not (content_id.startswith("grammar:") and mastery_eligible and schedule_eligible):
+            return
+        pattern = next((item for item in load_grammar_catalog() if item.id == content_id), None)
+        if (
+            pattern is None
+            or pattern.classification != "supported"
+            or pattern.unit_id is None
+            or skill not in pattern.required_skills
+            or not self.has_successful_skill(content_id, skill)
+        ):
+            return
+        self._upsert_grammar_pattern_progress_in_transaction(
+            pattern_id=content_id,
+            unit_id=pattern.unit_id,
+            skill=skill,
+            status="mastered",
+            evidence={"last_attempt_id": attempt_id},
+        )
+
+    def _upsert_grammar_pattern_progress_in_transaction(
+        self,
+        *,
+        pattern_id: str,
+        unit_id: str,
+        skill: str,
+        status: str,
+        evidence: dict[str, Any] | None = None,
+    ) -> None:
+        """Upsert grammar progress inside the caller's active transaction."""
+        now = _iso(_now())
+        mastered_at = now if status == "mastered" else None
+        evidence_json = _json(evidence or {})
+        self.connection.execute(
+            """INSERT INTO grammar_pattern_progress(
+                   pattern_id, unit_id, skill, status, introduced_at, mastered_at,
+                   evidence_json
+               ) VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(pattern_id, unit_id, skill) DO UPDATE SET
+                   status = CASE
+                       WHEN grammar_pattern_progress.status = 'mastered' THEN 'mastered'
+                       ELSE excluded.status
+                   END,
+                   mastered_at = COALESCE(
+                       grammar_pattern_progress.mastered_at, excluded.mastered_at
+                   ),
+                   evidence_json = excluded.evidence_json""",
+            (pattern_id, unit_id, skill, status, now, mastered_at, evidence_json),
+        )
+
+    def introduce_grammar_patterns_for_unit(self, unit_id: str) -> list[str]:
+        """Persist introduction of catalogue patterns explicitly linked to a unit."""
+        if not unit_id.strip():
+            raise ValueError("unit_id cannot be empty")
+        patterns = [
+            pattern
+            for pattern in load_grammar_catalog()
+            if pattern.classification == "supported" and pattern.unit_id == unit_id
+        ]
+        introduced = [pattern.id for pattern in patterns]
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            for pattern in patterns:
+                for skill in pattern.required_skills:
+                    self._upsert_grammar_pattern_progress_in_transaction(
+                        pattern_id=pattern.id,
+                        unit_id=unit_id,
+                        skill=skill,
+                        status="introduced",
+                        evidence={"source": "curriculum_unit_started"},
+                    )
+            self.connection.commit()
+        except Exception:
+            self.connection.rollback()
+            raise
+        return introduced
+
+    def get_grammar_pattern_progress(self) -> dict[str, set[str]]:
+        """Return only skill evidence that has passed the normal mastery gate."""
+        rows = self.connection.execute(
+            """SELECT pattern_id, unit_id, skill FROM grammar_pattern_progress
+               WHERE status = 'mastered' ORDER BY pattern_id, skill"""
+        ).fetchall()
+        catalog = {pattern.id: pattern for pattern in load_grammar_catalog()}
+        result: dict[str, set[str]] = {}
+        for row in rows:
+            pattern = catalog.get(row["pattern_id"])
+            if (
+                pattern is None
+                or pattern.classification != "supported"
+                or pattern.unit_id != row["unit_id"]
+                or row["skill"] not in pattern.required_skills
+            ):
+                continue
+            result.setdefault(row["pattern_id"], set()).add(row["skill"])
+        return result
+
+    def get_grammar_pattern_states(self) -> dict[str, dict[str, str]]:
+        """Return persisted introduced/mastered states, filtered by the live catalogue."""
+        rows = self.connection.execute(
+            """SELECT pattern_id, unit_id, skill, status FROM grammar_pattern_progress
+               ORDER BY pattern_id, skill"""
+        ).fetchall()
+        catalog = {pattern.id: pattern for pattern in load_grammar_catalog()}
+        result: dict[str, dict[str, str]] = {}
+        for row in rows:
+            pattern = catalog.get(row["pattern_id"])
+            if (
+                pattern is None
+                or pattern.classification != "supported"
+                or pattern.unit_id != row["unit_id"]
+                or row["skill"] not in pattern.required_skills
+            ):
+                continue
+            result.setdefault(row["pattern_id"], {})[row["skill"]] = row["status"]
+        return result
 
     def backup_to(self, destination: str | Path) -> Path:
         return self.database.backup_to(destination)
@@ -664,7 +1018,7 @@ class LearnerStore:
             (card_row["id"], attempt_id, rating, reviewed_at, duration_ms, session_id),
         )
         self.connection.execute(
-            "UPDATE cards SET fsrs_json = ?, due = ? WHERE id = ?",
+            "UPDATE cards SET fsrs_json = ?, due = ?, schedule_enabled = 1 WHERE id = ?",
             (_serialize_fsrs_card(next_card), due, card_row["id"]),
         )
         return {"review_id": cursor.lastrowid, "due": due, "fsrs_state": int(next_card.state)}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
@@ -153,51 +154,89 @@ def build_dictionary(source: str | Path, destination: str | Path) -> dict[str, A
         raise DictionaryBuildError("Expected jmdict-simplified JSON with a 'words' array")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    handle = tempfile.NamedTemporaryFile(
-        prefix=f".{output_path.name}.", suffix=".tmp", dir=output_path.parent, delete=False
-    )
-    temp_path = Path(handle.name)
-    handle.close()
-    connection: sqlite3.Connection | None = None
-    form_count = 0
-    gloss_count = 0
+    directory_fd = os.open(output_path.parent, os.O_RDONLY)
     try:
-        connection = sqlite3.connect(temp_path)
-        connection.executescript(_SCHEMA)
-        metadata = {
-            "source": "JMdict / EDRDG via jmdict-simplified JSON export",
-            "source_version": str(data.get("version", "unknown")),
-            "source_release": str(source_manifest.get("tag_name", data.get("version", "unknown"))),
-            "dictionary_date": str(data.get("dictDate", "unknown")),
-            "source_file": source_path.name,
-            "source_sha256": source_digest,
-            "source_url": str(source_manifest.get("source_url", "")),
-            "source_languages_available": json.dumps(data.get("languages", []), ensure_ascii=False),
-            "source_languages_included": json.dumps(["eng"], ensure_ascii=False),
-            "entry_count": str(len(data["words"])),
-        }
-        connection.executemany(
-            "INSERT INTO dictionary_meta(key, value) VALUES (?, ?)", sorted(metadata.items())
+        fcntl.flock(directory_fd, fcntl.LOCK_EX)
+        prefix = f".{output_path.name}."
+        for abandoned in output_path.parent.glob(f"{prefix}*.tmp"):
+            abandoned.unlink(missing_ok=True)
+            for suffix in ("-journal", "-wal", "-shm"):
+                Path(f"{abandoned}{suffix}").unlink(missing_ok=True)
+
+        handle = tempfile.NamedTemporaryFile(
+            prefix=prefix, suffix=".tmp", dir=output_path.parent, delete=False
         )
-        for index, word in enumerate(data["words"], start=1):
-            forms, glosses = _insert_word(connection, word)
-            form_count += forms
-            gloss_count += glosses
-            if index % 5000 == 0:
-                connection.commit()
-        connection.commit()
-        integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
-        if integrity != "ok":
-            raise DictionaryBuildError(f"SQLite integrity check failed: {integrity}")
-        connection.close()
-        connection = None
-        os.replace(temp_path, output_path)
-    except Exception:
-        if connection is not None:
-            connection.rollback()
+        temp_path = Path(handle.name)
+        handle.close()
+        connection: sqlite3.Connection | None = None
+        form_count = 0
+        gloss_count = 0
+        try:
+            connection = sqlite3.connect(temp_path)
+            connection.executescript(_SCHEMA)
+            metadata = {
+                "source": "JMdict / EDRDG via jmdict-simplified JSON export",
+                "source_version": str(data.get("version", "unknown")),
+                "source_release": str(
+                    source_manifest.get("tag_name", data.get("version", "unknown"))
+                ),
+                "dictionary_date": str(data.get("dictDate", "unknown")),
+                "source_file": source_path.name,
+                "source_sha256": source_digest,
+                "source_url": str(source_manifest.get("source_url", "")),
+                "source_languages_available": json.dumps(
+                    data.get("languages", []), ensure_ascii=False
+                ),
+                "source_languages_included": json.dumps(["eng"], ensure_ascii=False),
+                "entry_count": str(len(data["words"])),
+            }
+            connection.executemany(
+                "INSERT INTO dictionary_meta(key, value) VALUES (?, ?)", sorted(metadata.items())
+            )
+            for index, word in enumerate(data["words"], start=1):
+                forms, glosses = _insert_word(connection, word)
+                form_count += forms
+                gloss_count += glosses
+                if index % 5000 == 0:
+                    connection.commit()
+            connection.commit()
+            integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
+            if integrity != "ok":
+                raise DictionaryBuildError(f"SQLite integrity check failed: {integrity}")
+            foreign_key_errors = connection.execute("PRAGMA foreign_key_check").fetchall()
+            if foreign_key_errors:
+                raise DictionaryBuildError(
+                    f"SQLite foreign-key check failed before publication: {foreign_key_errors[:5]}"
+                )
             connection.close()
-        temp_path.unlink(missing_ok=True)
-        raise
+            connection = None
+            with temp_path.open("rb") as artifact:
+                os.fsync(artifact.fileno())
+            os.replace(temp_path, output_path)
+            directory_descriptor = os.open(output_path.parent, os.O_RDONLY)
+            try:
+                try:
+                    os.fsync(directory_descriptor)
+                except OSError as exc:
+                    raise DictionaryBuildError(
+                        "Dictionary database was published, but syncing its parent directory "
+                        f"failed; durability after sudden power loss is uncertain: {exc}"
+                    ) from exc
+            finally:
+                os.close(directory_descriptor)
+        except BaseException:
+            if connection is not None:
+                connection.rollback()
+                connection.close()
+            temp_path.unlink(missing_ok=True)
+            for suffix in ("-journal", "-wal", "-shm"):
+                Path(f"{temp_path}{suffix}").unlink(missing_ok=True)
+            raise
+    finally:
+        try:
+            fcntl.flock(directory_fd, fcntl.LOCK_UN)
+        finally:
+            os.close(directory_fd)
 
     return {
         "destination": output_path,
@@ -223,6 +262,7 @@ class DictionaryRepository:
         self.connection.execute("PRAGMA query_only = ON")
         self._contains_cache: dict[str, bool] = {}
         self._readings_cache: dict[str, set[str]] = {}
+        self._common_readings_cache: dict[str, set[str]] = {}
         self._forms_cache: dict[str, set[str]] = {}
         version = self.connection.execute("PRAGMA user_version").fetchone()[0]
         if version != 1:
@@ -248,6 +288,26 @@ class DictionaryRepository:
         result = {row["reading"] for row in rows}
         self._readings_cache[form] = result
         return set(result)
+
+    def common_readings_for(self, form: str) -> set[str]:
+        """Return JMdict readings marked common, without discarding rare variants."""
+        cached = self._common_readings_cache.get(form)
+        if cached is not None:
+            return set(cached)
+        rows = self.connection.execute(
+            "SELECT DISTINCT reading FROM lexical_forms WHERE form = ? AND common = 1",
+            (form,),
+        ).fetchall()
+        result = {row["reading"] for row in rows}
+        self._common_readings_cache[form] = result
+        return set(result)
+
+    def entry_ids_for(self, form: str) -> set[str]:
+        """Return exact JMdict entry IDs for a written or kana form."""
+        rows = self.connection.execute(
+            "SELECT DISTINCT entry_id FROM lexical_forms WHERE form = ?", (form,)
+        ).fetchall()
+        return {row["entry_id"] for row in rows}
 
     def contains(self, form: str) -> bool:
         cached = self._contains_cache.get(form)

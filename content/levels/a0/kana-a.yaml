@@ -19,6 +19,7 @@ common_mistakes:
 - wrong: а
   why_ru: Русская буква — только подсказка к звучанию; в задании требуется знак хираганы.
   tag: script
+  match: [а]
 patterns:
 - ja: あ
   kana: あ
@@ -30,23 +31,40 @@ patterns:
 exercises:
 - id: kana:a:ex:write
   kind: sound_ru_to_kana
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: Запиши знак хираганы для звука «а».
   accept:
   - あ
 - id: kana:a:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: あ
   prompt_ru: Какой звук передаёт этот знак?
   accept:
   - а
-- id: kana:a:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для звука «а».
-  accept:
-  - あ
+- id: kana:a:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: あ
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "а"
+  - "и"
+  - "у"
+  accept: ["а"]
 - id: kana:a:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает звук «а».
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: あ
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - あ
 source:

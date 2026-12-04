@@ -6,17 +6,17 @@
     <string>com.japanese-sensei.backup</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/Users/mighty093/Projects/japanese-sensei/.venv/bin/sensei</string>
+        <string>@SENSEI_EXECUTABLE@</string>
         <string>backup</string>
         <string>--learner-db</string>
-        <string>/Users/mighty093/Projects/japanese-sensei/data/learner.sqlite</string>
+        <string>@LEARNER_DB@</string>
         <string>--backup-dir</string>
-        <string>/Users/mighty093/Projects/japanese-sensei/data/backups</string>
+        <string>@BACKUP_DIR@</string>
         <string>--keep-days</string>
         <string>30</string>
     </array>
     <key>WorkingDirectory</key>
-    <string>/Users/mighty093/Projects/japanese-sensei</string>
+    <string>@PROJECT_ROOT@</string>
     <key>StartCalendarInterval</key>
     <dict>
         <key>Hour</key>
@@ -27,8 +27,8 @@
     <key>RunAtLoad</key>
     <false/>
     <key>StandardOutPath</key>
-    <string>/Users/mighty093/Library/Logs/com.japanese-sensei.backup.log</string>
+    <string>@LOG_DIR@/com.japanese-sensei.backup.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/mighty093/Library/Logs/com.japanese-sensei.backup.error.log</string>
+    <string>@LOG_DIR@/com.japanese-sensei.backup.error.log</string>
 </dict>
 </plist>

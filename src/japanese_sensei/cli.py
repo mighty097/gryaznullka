@@ -5,31 +5,50 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+import subprocess
+import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from japanese_sensei.backup import create_learner_backup
+from japanese_sensei.backup import create_learner_backup, restore_learner_backup
 from japanese_sensei.content_reader import ContentRepository
 from japanese_sensei.database import Database
 from japanese_sensei.dictionary import DictionaryRepository
 from japanese_sensei.japanese_validator import JapaneseValidator
 from japanese_sensei.learner_store import MEMORY_CATEGORIES, LearnerStore
 from japanese_sensei.lesson_engine import ContentCurriculumEngine
-from japanese_sensei.lesson_runner import LessonRunner
+from japanese_sensei.lesson_runner import LessonExit, LessonRunner
 from japanese_sensei.model_gateway import ModelGateway, OllamaChatClient
+from japanese_sensei.paths import default_data_dir
+
+
+def _validate_database_paths(*named_paths: tuple[str, Path]) -> None:
+    """Prevent a caller from opening one SQLite file as two different resources."""
+    resolved: list[tuple[str, Path]] = []
+    for label, raw_path in named_paths:
+        path = raw_path.expanduser().resolve()
+        for other_label, other_path in resolved:
+            same_path = path == other_path
+            if not same_path and path.exists() and other_path.exists():
+                same_path = path.samefile(other_path)
+            if same_path:
+                raise ValueError(
+                    f"Базы {label} и {other_label} должны быть разными файлами: {path}"
+                )
+        resolved.append((label, path))
 
 
 def _lesson_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--content-db",
         type=Path,
-        default=Path("data/content.sqlite"),
+        default=default_data_dir() / "content.sqlite",
         help="путь к read-only базе учебного контента",
     )
     parser.add_argument(
         "--learner-db",
         type=Path,
-        default=Path("data/learner.sqlite"),
+        default=default_data_dir() / "learner.sqlite",
         help="путь к отдельной базе прогресса ученика",
     )
     parser.add_argument(
@@ -63,7 +82,7 @@ def _lesson_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--dictionary-db",
         type=Path,
-        default=Path("data/dictionaries/jmdict.sqlite"),
+        default=default_data_dir() / "dictionaries/jmdict.sqlite",
         help="локальная база JMdict для проверки ответов модели",
     )
     parser.add_argument(
@@ -77,13 +96,13 @@ def _backup_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--learner-db",
         type=Path,
-        default=Path("data/learner.sqlite"),
+        default=default_data_dir() / "learner.sqlite",
         help="путь к базе прогресса ученика",
     )
     parser.add_argument(
         "--backup-dir",
         type=Path,
-        default=Path("data/backups"),
+        default=default_data_dir() / "backups",
         help="каталог резервных копий (по умолчанию: data/backups)",
     )
     parser.add_argument(
@@ -94,12 +113,34 @@ def _backup_parser(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _restore_parser(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--from", dest="source", type=Path, required=True)
+    parser.add_argument(
+        "--learner-db",
+        type=Path,
+        default=default_data_dir() / "learner.sqlite",
+        help="путь к восстанавливаемой базе ученика",
+    )
+    parser.add_argument(
+        "--backup-dir",
+        type=Path,
+        default=default_data_dir() / "backups",
+        help="каталог для обязательной копии текущей базы перед восстановлением",
+    )
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        required=True,
+        help="подтвердить замену базы после создания защитной копии",
+    )
+
+
 def _profile_parser(parser: argparse.ArgumentParser) -> None:
     actions = parser.add_subparsers(dest="profile_action", required=True)
     show = actions.add_parser("show", help="показать профиль ученика")
-    show.add_argument("--learner-db", type=Path, default=Path("data/learner.sqlite"))
+    show.add_argument("--learner-db", type=Path, default=default_data_dir() / "learner.sqlite")
     update = actions.add_parser("set", help="создать или обновить профиль ученика")
-    update.add_argument("--learner-db", type=Path, default=Path("data/learner.sqlite"))
+    update.add_argument("--learner-db", type=Path, default=default_data_dir() / "learner.sqlite")
     update.add_argument("--name", dest="display_name")
     update.add_argument("--native-language")
     update.add_argument("--target-language")
@@ -114,7 +155,7 @@ def _profile_parser(parser: argparse.ArgumentParser) -> None:
 def _note_parser(parser: argparse.ArgumentParser) -> None:
     actions = parser.add_subparsers(dest="note_action", required=True)
     add = actions.add_parser("add", help="сохранить заметку для учителя")
-    add.add_argument("--learner-db", type=Path, default=Path("data/learner.sqlite"))
+    add.add_argument("--learner-db", type=Path, default=default_data_dir() / "learner.sqlite")
     add.add_argument("--category", required=True, choices=sorted(MEMORY_CATEGORIES))
     add.add_argument("--title", required=True)
     add.add_argument("--content", required=True)
@@ -122,12 +163,14 @@ def _note_parser(parser: argparse.ArgumentParser) -> None:
     add.add_argument("--tag", action="append", default=[])
 
     list_notes = actions.add_parser("list", help="показать активные заметки")
-    list_notes.add_argument("--learner-db", type=Path, default=Path("data/learner.sqlite"))
+    list_notes.add_argument(
+        "--learner-db", type=Path, default=default_data_dir() / "learner.sqlite"
+    )
     list_notes.add_argument("--limit", type=int, default=5)
     list_notes.add_argument("--category", choices=sorted(MEMORY_CATEGORIES))
 
     search = actions.add_parser("search", help="найти заметки по тексту")
-    search.add_argument("--learner-db", type=Path, default=Path("data/learner.sqlite"))
+    search.add_argument("--learner-db", type=Path, default=default_data_dir() / "learner.sqlite")
     search.add_argument("--query", required=True)
     search.add_argument("--limit", type=int, default=5)
 
@@ -136,13 +179,13 @@ def _error_review_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--content-db",
         type=Path,
-        default=Path("data/content.sqlite"),
+        default=default_data_dir() / "content.sqlite",
         help="путь к read-only базе учебного контента",
     )
     parser.add_argument(
         "--learner-db",
         type=Path,
-        default=Path("data/learner.sqlite"),
+        default=default_data_dir() / "learner.sqlite",
         help="путь к отдельной базе прогресса ученика",
     )
     parser.add_argument(
@@ -173,16 +216,152 @@ def main(
     _error_review_parser(error_parser)
     backup_parser = subparsers.add_parser("backup", help="создать резервную копию прогресса")
     _backup_parser(backup_parser)
+    restore_parser = subparsers.add_parser(
+        "restore", help="восстановить прогресс из проверенной резервной копии"
+    )
+    _restore_parser(restore_parser)
     profile_parser = subparsers.add_parser("profile", help="настроить профиль ученика")
     _profile_parser(profile_parser)
     note_parser = subparsers.add_parser("note", help="управлять заметками для учителя")
     _note_parser(note_parser)
-    args = parser.parse_args(argv)
+    status_parser = subparsers.add_parser("status", help="показать состояние обучения")
+    status_parser.add_argument(
+        "--learner-db", type=Path, default=default_data_dir() / "learner.sqlite"
+    )
+    subparsers.add_parser("init", help="показать и создать каталог локальных данных")
+    subparsers.add_parser("build", help="собрать словарь и учебный контент")
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(raw_argv)
 
-    if args.command in {"profile", "note"}:
-        database = Database(args.learner_db)
-        learner = LearnerStore(database)
+    if args.command == "init":
         try:
+            data_dir = default_data_dir()
+            data_dir.mkdir(parents=True, exist_ok=True)
+            (data_dir / "dictionaries").mkdir(exist_ok=True)
+            (data_dir / "backups").mkdir(exist_ok=True)
+            database = Database(data_dir / "learner.sqlite")
+            try:
+                database.initialize()
+            finally:
+                database.close()
+        except (OSError, sqlite3.Error, RuntimeError, ValueError) as exc:
+            output_fn(f"Ошибка инициализации: {exc}")
+            return 2
+        except KeyboardInterrupt:
+            output_fn("Инициализация прервана. Повторный запуск `sensei init` безопасен.")
+            return 130
+        output_fn(f"Каталог данных: {data_dir}")
+        output_fn(f"База ученика: {data_dir / 'learner.sqlite'}")
+        output_fn(f"База контента: {data_dir / 'content.sqlite'}")
+        output_fn(f"JMdict: {data_dir / 'dictionaries' / 'jmdict.sqlite'}")
+        return 0
+
+    if args.command == "build":
+        try:
+            project_root = Path(__file__).resolve().parents[2]
+            data_dir = default_data_dir()
+            dictionary_dir = data_dir / "dictionaries"
+            dictionary_dir.mkdir(parents=True, exist_ok=True)
+            archive = dictionary_dir / "JMdict-current.json.tgz"
+            dictionary_db = dictionary_dir / "jmdict.sqlite"
+            content_db = data_dir / "content.sqlite"
+            commands = []
+            if not archive.is_file():
+                commands.append(
+                    [
+                        sys.executable,
+                        str(project_root / "tools/download_dictionary.py"),
+                        "--output",
+                        str(archive),
+                    ]
+                )
+            commands.extend(
+                [
+                    [
+                        sys.executable,
+                        str(project_root / "tools/build_dictionary.py"),
+                        "--source",
+                        str(archive),
+                        "--output",
+                        str(dictionary_db),
+                    ],
+                    [
+                        sys.executable,
+                        str(project_root / "tools/build_content.py"),
+                        "--source",
+                        str(project_root / "content/levels"),
+                        "--output",
+                        str(content_db),
+                        "--dictionary",
+                        str(dictionary_db),
+                    ],
+                ]
+            )
+            for command in commands:
+                result = subprocess.run(command, capture_output=True, text=True, check=False)
+                if result.stdout:
+                    for line in result.stdout.splitlines():
+                        output_fn(line)
+                if result.returncode != 0:
+                    if result.stderr:
+                        for line in result.stderr.splitlines():
+                            output_fn(line)
+                    return result.returncode
+        except KeyboardInterrupt:
+            output_fn("Сборка прервана. Проверьте состояние словаря и повторите команду.")
+            return 130
+        except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as exc:
+            output_fn(f"Ошибка сборки: {exc}")
+            return 2
+        return 0
+
+    if args.command == "restore":
+        try:
+            result = restore_learner_backup(args.source, args.learner_db, args.backup_dir)
+        except KeyboardInterrupt:
+            output_fn(
+                "Восстановление прервано. Проверьте состояние базы и сохранённую safety-копию."
+            )
+            return 130
+        except (FileNotFoundError, OSError, sqlite3.Error, RuntimeError, ValueError) as exc:
+            output_fn(f"Ошибка восстановления: {exc}")
+            return 2
+        if result.safety_backup is not None:
+            output_fn(f"Текущая база сохранена: {result.safety_backup}")
+        output_fn(f"База восстановлена: {result.path}")
+        output_fn(
+            "При следующем запуске Sensei недостающие миграции будут применены автоматически."
+        )
+        return 0
+
+    learner_db_option = any(
+        argument == "--learner-db" or argument.startswith("--learner-db=") for argument in raw_argv
+    )
+    if (
+        args.command != "backup"
+        and hasattr(args, "learner_db")
+        and not args.learner_db.exists()
+        and not learner_db_option
+    ):
+        output_fn(
+            f"База ученика не найдена: {args.learner_db}. "
+            "Выполни `sensei init` или укажи `--learner-db` явно."
+        )
+        return 2
+
+    if args.command in {"profile", "note", "status"}:
+        database = None
+        learner = None
+        try:
+            database = Database(args.learner_db)
+            learner = LearnerStore(database)
+            if args.command == "status":
+                summary = learner.get_progress_summary()
+                output_fn(
+                    "Карточки: {cards}; к повторению: {due_cards}; попытки: {attempts}; "
+                    "повторения: {reviews}; ошибки: {mistakes}.".format(**summary)
+                )
+                return 0
             if args.command == "profile" and args.profile_action == "show":
                 profile = learner.get_profile()
                 if profile is None:
@@ -247,11 +426,14 @@ def main(
                 output_fn(f"[{note['category']} · {note['importance']}/5] {note['title']}")
                 output_fn(note["content"])
             return 0
-        except (sqlite3.Error, RuntimeError, ValueError, KeyError) as exc:
+        except (OSError, sqlite3.Error, RuntimeError, ValueError, KeyError) as exc:
             output_fn(f"Ошибка: {exc}")
             return 2
         finally:
-            learner.close()
+            if learner is not None:
+                learner.close()
+            elif database is not None:
+                database.close()
 
     if args.command == "backup":
         try:
@@ -260,6 +442,9 @@ def main(
                 args.backup_dir,
                 keep_days=args.keep_days,
             )
+        except KeyboardInterrupt:
+            output_fn("Резервное копирование прервано. Повторный запуск безопасен.")
+            return 130
         except (OSError, sqlite3.Error, RuntimeError, ValueError) as exc:
             output_fn(f"Ошибка резервного копирования: {exc}")
             return 2
@@ -273,9 +458,17 @@ def main(
     if args.command not in {"lesson", "review-errors"}:
         return 2
 
-    database = Database(args.learner_db)
+    database = None
     dictionary = None
     try:
+        database_paths = [
+            ("учебного контента", args.content_db),
+            ("ученика", args.learner_db),
+        ]
+        if getattr(args, "model", None):
+            database_paths.append(("словаря", args.dictionary_db))
+        _validate_database_paths(*database_paths)
+        database = Database(args.learner_db)
         with ContentRepository(args.content_db) as content:
             learner = LearnerStore(database)
             try:
@@ -313,9 +506,19 @@ def main(
             finally:
                 learner.close()
         return 0
-    except (FileNotFoundError, RuntimeError, sqlite3.Error, ValueError, KeyError) as exc:
+    except LessonExit:
+        output_fn("Сессия завершена по команде /выход. Прогресс сохранён.")
+        return 0
+    except EOFError:
+        output_fn("Ввод завершён. Прогресс сохранён.")
+        return 0
+    except KeyboardInterrupt:
+        output_fn("Сессия прервана. Прогресс сохранён.")
+        return 130
+    except (OSError, RuntimeError, sqlite3.Error, ValueError, KeyError) as exc:
         output_fn(f"Ошибка: {exc}")
-        database.close()
+        if database is not None:
+            database.close()
         return 2
     finally:
         if dictionary is not None:

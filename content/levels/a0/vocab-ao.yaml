@@ -2,7 +2,7 @@ id: vocab:ao
 type: vocabulary
 level: A0
 title_ru: あお — синий; голубой цвет (базовое значение)
-explanation_ru: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青 может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой.
+explanation_ru: あお — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское 青（あお） может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой.
 headword: あお
 meaning_ru: синий; голубой цвет (базовое значение)
 kana: あお
@@ -21,6 +21,7 @@ common_mistakes:
 - wrong: цвет
   why_ru: あお называет конкретную цветовую категорию, а не является общим словом для любого цвета.
   tag: vocab-confusion
+  match: [цвет]
 patterns:
 - ja: あお
   kana: あお
@@ -32,28 +33,47 @@ patterns:
 exercises:
 - id: vocab:ao:ex:meaning
   kind: ja_to_ru
+  skill: recall
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: あお
   hint_ru: Вспомни значение слова; пока оно записано только хираганой.
   accept:
   - синий цвет
   - голубой цвет
+  accept_partial:
+  - синий
 - id: vocab:ao:ex:reverse
   kind: ru_to_ja
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ru: 'Запиши по-японски: синий цвет.'
   accept:
   - あお
 - id: vocab:ao:ex:recognize
-  kind: kana_to_ru
+  kind: choose_context
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
   prompt_ja: あお
-  prompt_ru: Назови значение этого слова.
-  accept:
-  - синий цвет
-  - голубой цвет
+  prompt_ru: На улице ясное небо. Какой базовый цвет обозначает あお?
+  choices:
+  - "синий"
+  - "красный"
+  - "белый"
+  accept: [синий]
 - id: vocab:ao:ex:spell
-  kind: meaning_to_kana
-  prompt_ru: Запиши хираганой слово со значением «синий цвет».
-  accept:
-  - あお
+  kind: choose_kana
+  mastery_eligible: false
+  schedule_eligible: false
+  skill: recognize
+  prompt_ru: Выбери японскую запись для значения «синий цвет».
+  choices:
+  - "あい"
+  - "いえ"
+  - "あお"
+  accept: ["あお"]
 source:
   name: EDRDG JMdict, entry 1381380; русская формулировка авторская
   ref: https://www.edrdg.org/jmdict/j_jmdict.html

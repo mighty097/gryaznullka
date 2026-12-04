@@ -2,9 +2,9 @@ id: kana:ki
 type: kana
 level: A0
 title_ru: Хирагана き
-explanation_ru: Знак き передаёт сочетание японского согласного /k/ и гласного /i/. Русское «ки» обычно смягчает согласный; в японском не произноси отдельный мягкий [кʲ].
+explanation_ru: Знак き передаёт сочетание японского согласного /k/ и гласного /i/. Русское «ки» — только приблизительная подсказка к чтению; точную фонетическую формулировку нужно подтвердить по надёжному справочнику.
 headword: き
-meaning_ru: Сочетание /k/ + /i/
+meaning_ru: Сочетание /k/ + /i/ (приблизительно «ки»)
 kana: き
 tts: き
 module:
@@ -22,39 +22,54 @@ prerequisites:
 - kana:o
 common_mistakes:
 - wrong: ки
-  why_ru: Кириллическая подсказка не заменяет японский знак. Не добавляй к ней отдельный мягкий согласный.
+  why_ru: Кириллическая подсказка не заменяет японский знак; в упражнении на запись нужен символ хираганы.
   tag: script
-- wrong: мягкий [кʲ]
-  why_ru: В японском き согласный /k/ не превращается в отдельный мягкий русский [кʲ].
-  tag: reading
+  match: [ки]
 patterns:
 - ja: き
   kana: き
   tts: き
-  ru: Знак хираганы для сочетания /k/ + /i/; согласный не смягчай по-русски.
+  ru: Знак хираганы для сочетания /k/ + /i/.
   checked:
     cloud: false
     native: false
 exercises:
 - id: kana:ki:ex:write
   kind: sound_ru_to_kana
-  prompt_ru: Запиши знак хираганы для сочетания /k/ + /i/ (не смягчай согласный по-русски).
+  skill: write
+  schedule_eligible: true
+  mastery_eligible: true
+  prompt_ru: Запиши знак хираганы для сочетания /k/ + /i/ (приблизительно «ки»).
   accept:
   - き
 - id: kana:ki:ex:sound
   kind: kana_to_sound_ru
+  skill: recognize
+  schedule_eligible: true
+  mastery_eligible: true
   prompt_ja: き
-  prompt_ru: 'Какая русская запись служит условной подсказкой для き? Помни: «ки» здесь не точная передача японского произношения.'
+  prompt_ru: Какая русская запись служит условной подсказкой для き?
   accept:
   - ки
-- id: kana:ki:ex:identify
-  kind: identify_kana
-  prompt_ru: Назови знак хираганы для сочетания /k/ + /i/.
-  accept:
-  - き
+- id: kana:ki:ex:identify-choice
+  kind: choose_sound
+  skill: recognize
+  mastery_eligible: false
+  schedule_eligible: false
+  prompt_ja: き
+  prompt_ru: Выбери приблизительное звучание знака.
+  choices:
+  - "ки"
+  - "ка"
+  - "ку"
+  accept: ["ки"]
 - id: kana:ki:ex:copy
   kind: copy_kana
-  prompt_ru: Перепиши знак, который обозначает сочетание /k/ + /i/.
+  skill: write
+  schedule_eligible: false
+  mastery_eligible: false
+  prompt_ja: き
+  prompt_ru: Перепиши показанный знак хираганы.
   accept:
   - き
 source:
@@ -64,4 +79,4 @@ source:
 metadata:
   publication_status: draft_unverified
   script: hiragana
-  sound_ru_approximation: ки (с твёрдым японским /k/)
+  sound_ru_approximation: приблизительно «ки»; точное описание произношения требует фонетической проверки
