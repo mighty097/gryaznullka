@@ -382,7 +382,7 @@ def test_fact_slot_allows_neutral_clarification_without_asserting_a_fact(tmp_pat
 
 def test_backchannel_accepts_natural_phatic_words_without_fact_whitelist(tmp_path):
     validator = _validator(tmp_path)
-    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял. Продолжим.")
+    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял, продолжим.")
     plan = _plan(validator, action="backchannel", allowed_actions=("backchannel",), parts=(slot,))
     segments = compose_turn(
         plan,
@@ -393,7 +393,7 @@ def test_backchannel_accepts_natural_phatic_words_without_fact_whitelist(tmp_pat
 
 def test_backchannel_rejects_progress_claims_and_names(tmp_path):
     validator = _validator(tmp_path)
-    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял. Продолжим.")
+    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял, продолжим.")
     plan = _plan(validator, action="backchannel", allowed_actions=("backchannel",), parts=(slot,))
     invalid = _response("backchannel", ["Ты уже освоил это, Матвей."])
     segments = compose_turn(plan, FakeClient([invalid, invalid]))
@@ -433,7 +433,7 @@ def test_wrap_up_rejects_unverified_learning_claims_and_duplicate_topic_text(tmp
 
 def test_backchannel_rejects_a_proper_name_at_the_start_of_the_sentence(tmp_path):
     validator = _validator(tmp_path)
-    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял. Продолжим.")
+    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял, продолжим.")
     plan = _plan(validator, action="backchannel", allowed_actions=("backchannel",), parts=(slot,))
     invalid = _response("backchannel", ["Матвей, понял."])
     segments = compose_turn(plan, FakeClient([invalid, invalid]))

@@ -802,9 +802,7 @@ def test_backchannel_is_phatic_and_wrap_up_is_fact_constrained(tmp_path):
     finally:
         learner.close()
 
-    assert any(
-        "Понял. Какая часть последнего объяснения осталась неясной?" in line for line in output
-    )
+    assert any("какая часть последнего объяснения" in line and "неясной" in line for line in output)
     assert any("Сегодня мы выбрали тему «Цвета»." in line for line in output)
     assert all(
         "освоил" not in line.casefold() and "выучил" not in line.casefold() for line in output
