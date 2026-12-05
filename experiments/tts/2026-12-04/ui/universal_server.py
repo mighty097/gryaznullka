@@ -8,7 +8,9 @@ import json
 import os
 import pathlib
 import subprocess
+import sys
 import threading
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -104,20 +106,82 @@ worker = None
 worker_engine = None
 worker_log = None
 worker_ready = None
+WORKER_LOG_MAX_BYTES = 2 * 1024 * 1024
+WORKER_LOG_BACKUP_COUNT = 3
+
+
+class DownstreamClientDisconnected(Exception):
+    """The browser connection failed while the server was forwarding PCM."""
+
+
+class WorkerIOError(RuntimeError):
+    """The Qwen worker could not be started or its JSONL pipe failed."""
+
+
+def log_private_exception(exc):
+    """Best-effort server-side traceback logging; never mask the active failure."""
+    try:
+        traceback.print_exception(type(exc), exc, exc.__traceback__, file=sys.stderr)
+        sys.stderr.flush()
+    except Exception:
+        return False
+    return True
+
+
+def open_worker_log(engine):
+    """Open a bounded private log, falling back to /dev/null if storage fails."""
+    path = LOGS / f"{engine}-worker.log"
+    try:
+        LOGS.mkdir(parents=True, exist_ok=True)
+        if path.exists() and path.stat().st_size >= WORKER_LOG_MAX_BYTES:
+            for index in range(WORKER_LOG_BACKUP_COUNT, 0, -1):
+                source = path if index == 1 else path.with_name(f"{path.name}.{index - 1}")
+                target = path.with_name(f"{path.name}.{index}")
+                if source.exists():
+                    os.replace(source, target)
+    except OSError:
+        # Rotation is best-effort; retain the current log if it can still be opened.
+        pass
+    try:
+        return path.open("a", encoding="utf-8")
+    except OSError:
+        try:
+            return open(os.devnull, "a", encoding="utf-8")
+        except OSError:
+            return None
 
 
 def stop_worker():
     global worker, worker_engine, worker_log, worker_ready
-    if worker is not None:
+    process = worker
+    if process is not None and process.poll() is None:
         try:
-            worker.terminate()
-            worker.wait(timeout=8)
-        except Exception:
+            process.terminate()
+        except OSError:
+            pass
+        try:
+            process.wait(timeout=8)
+        except (OSError, subprocess.TimeoutExpired) as terminate_error:
+            kill_error = None
             try:
-                worker.kill()
-                worker.wait(timeout=3)
-            except Exception:
-                pass
+                process.kill()
+            except OSError as exc:
+                kill_error = exc
+            kill_wait_error = None
+            try:
+                process.wait(timeout=3)
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                kill_wait_error = exc
+            if process.poll() is None:
+                log_private_exception(terminate_error)
+                if kill_error is not None:
+                    log_private_exception(kill_error)
+                if kill_wait_error is not None:
+                    log_private_exception(kill_wait_error)
+        if process.poll() is None:
+            # Keep the process and log references: starting another MLX worker
+            # here could leave an orphan consuming memory beside its replacement.
+            return False
     worker = None
     worker_engine = None
     worker_ready = None
@@ -127,26 +191,36 @@ def stop_worker():
         except Exception:
             pass
     worker_log = None
+    return True
 
 
 def ensure_worker(engine):
     global worker, worker_engine, worker_log, worker_ready
     if worker is not None and worker.poll() is None and worker_engine == engine:
         return worker_ready
-    stop_worker()
+    if not stop_worker():
+        raise RuntimeError("Предыдущий worker не завершился; новый процесс не запущен")
     py, script = WORKERS[engine]
     if not pathlib.Path(py).is_file() or not script.is_file():
         raise RuntimeError(f"Окружение или worker для {engine} не найден")
-    LOGS.mkdir(parents=True, exist_ok=True)
-    worker_log = (LOGS / f"{engine}-worker.log").open("a", encoding="utf-8")
-    worker = subprocess.Popen(
-        [py, str(script)],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=worker_log,
-        text=True,
-        bufsize=1,
-    )
+    worker_log = open_worker_log(engine)
+    try:
+        worker = subprocess.Popen(
+            [py, str(script)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=worker_log if worker_log is not None else subprocess.DEVNULL,
+            text=True,
+            bufsize=1,
+        )
+    except OSError:
+        if worker_log is not None:
+            try:
+                worker_log.close()
+            except Exception:
+                pass
+        worker_log = None
+        raise
     worker_engine = engine
     line = worker.stdout.readline()
     if not line:
@@ -242,7 +316,12 @@ def worker_synthesize_stream(engine, payload, emit_event):
                     ) from exc
                 event_type = event.get("type")
                 if event_type == "chunk":
-                    emit_event(event)
+                    try:
+                        emit_event(event)
+                    except OSError as exc:
+                        raise DownstreamClientDisconnected(
+                            "downstream client disconnected while forwarding PCM"
+                        ) from exc
                     continue
                 if event_type == "error" or event.get("ok") is False:
                     raise RuntimeError(event.get("error", "Ошибка Qwen streaming worker"))
@@ -256,13 +335,18 @@ def worker_synthesize_stream(engine, payload, emit_event):
                 meta["model_load_seconds"] = ready.get("load_seconds", 0.0) if started else 0.0
                 meta["wav_path"] = str(wav_path.relative_to(BASE.resolve()))
                 return meta
-        except OSError:
+        except DownstreamClientDisconnected as exc:
             # The worker cannot receive a cancellation command while its MLX
-            # generator is running. Any pipe/socket I/O failure means the
-            # stream can no longer be delivered; terminate inference rather
-            # than leave an abandoned generation consuming memory.
+            # generator is running. Stop it when the downstream consumer is gone.
+            log_private_exception(exc)
             stop_worker()
             raise
+        except OSError as exc:
+            # Keep worker-pipe/startup failures distinct from downstream socket
+            # failures so the HTTP handler can report an upstream stream error.
+            log_private_exception(exc)
+            stop_worker()
+            raise WorkerIOError("Qwen worker I/O failure") from exc
 
 
 def sbv2_synthesize(payload):
@@ -455,20 +539,29 @@ class Handler(BaseHTTPRequestHandler):
                 def emit_event(event):
                     nonlocal client_connected
                     if not client_connected:
-                        return
+                        raise DownstreamClientDisconnected("downstream client disconnected")
                     raw = (json.dumps(event, ensure_ascii=False) + "\n").encode()
                     try:
                         self.wfile.write(f"{len(raw):X}\r\n".encode() + raw + b"\r\n")
                         self.wfile.flush()
-                    except OSError:
+                    except OSError as exc:
                         client_connected = False
-                        raise
+                        raise DownstreamClientDisconnected(
+                            "downstream client disconnected during write"
+                        ) from exc
 
                 try:
                     meta = worker_synthesize_stream(engine, body, emit_event)
                     emit_event({"type": "done", "meta": meta})
+                except DownstreamClientDisconnected:
+                    client_connected = False
+                    print("[HTTP] streaming client disconnected", flush=True)
                 except Exception as exc:
-                    emit_event({"type": "error", "error": f"{type(exc).__name__}: {exc}"})
+                    if client_connected:
+                        try:
+                            emit_event({"type": "error", "error": f"{type(exc).__name__}: {exc}"})
+                        except DownstreamClientDisconnected:
+                            client_connected = False
                 finally:
                     if client_connected:
                         try:
@@ -479,7 +572,10 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if engine == "sbv2":
                 with worker_lock:
-                    stop_worker()
+                    if not stop_worker():
+                        raise RuntimeError(
+                            "Предыдущий worker не завершился; SBV2 не будет запущен параллельно"
+                        )
                 wav, meta = sbv2_synthesize(body)
             else:
                 wav, meta = worker_synthesize(engine, body)

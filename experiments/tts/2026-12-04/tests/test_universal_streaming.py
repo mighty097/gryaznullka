@@ -4,6 +4,7 @@ import base64
 import importlib.util
 import io
 import json
+import os
 import sys
 import threading
 import urllib.error
@@ -53,15 +54,19 @@ class FakeWorker:
 class ReadyWorker(FakeWorker):
     def __init__(self) -> None:
         super().__init__([json.dumps({"type": "ready", "load_seconds": 0.01})])
+        self.returncode = None
 
     def terminate(self) -> None:
-        return None
+        self.returncode = 0
 
     def wait(self, timeout: float) -> None:
-        return None
+        self.returncode = 0
 
     def kill(self) -> None:
-        return None
+        self.returncode = -9
+
+    def poll(self) -> int | None:
+        return self.returncode
 
 
 def test_worker_stream_emits_chunks_and_returns_metadata(monkeypatch) -> None:
@@ -164,8 +169,8 @@ def test_worker_stream_terminates_inference_when_client_disconnects(monkeypatch)
 
     try:
         server.worker_synthesize_stream("qwen", {"text": "あ"}, disconnected)
-    except BrokenPipeError:
-        pass
+    except server.DownstreamClientDisconnected as exc:
+        assert isinstance(exc.__cause__, BrokenPipeError)
     else:
         raise AssertionError("client disconnect was not propagated")
 
@@ -209,6 +214,31 @@ def test_http_endpoint_sends_chunked_ndjson(monkeypatch) -> None:
             "type": "done",
             "meta": {"first_chunk_seconds": 0.1, "audio_seconds": 0.2},
         }
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)
+
+
+def test_http_endpoint_reports_worker_io_failure_to_connected_client(monkeypatch) -> None:
+    def failed_worker_stream(_engine, _payload, _emit_event):
+        raise server.WorkerIOError("Qwen worker I/O failure")
+
+    monkeypatch.setattr(server, "worker_synthesize_stream", failed_worker_stream)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        body = json.dumps({"engine": "qwen", "text": "あ", "settings": {}}).encode()
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{httpd.server_port}/synthesize-stream",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=5) as response:
+            events = [json.loads(line) for line in response.read().decode().splitlines()]
+        assert events == [{"type": "error", "error": "WorkerIOError: Qwen worker I/O failure"}]
     finally:
         httpd.shutdown()
         httpd.server_close()
@@ -370,6 +400,130 @@ def test_first_worker_start_creates_missing_logs_directory(monkeypatch, tmp_path
     assert ready["type"] == "ready"
     assert (logs / "qwen-worker.log").is_file()
     server.stop_worker()
+
+
+def test_worker_log_rotates_bounded_history(monkeypatch, tmp_path) -> None:
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    current = logs / "qwen-worker.log"
+    current.write_text("current!", encoding="utf-8")
+    (logs / "qwen-worker.log.1").write_text("previous", encoding="utf-8")
+    monkeypatch.setattr(server, "LOGS", logs)
+    monkeypatch.setattr(server, "WORKER_LOG_MAX_BYTES", 8)
+    monkeypatch.setattr(server, "WORKER_LOG_BACKUP_COUNT", 2)
+
+    handle = server.open_worker_log("qwen")
+    try:
+        assert current.read_text(encoding="utf-8") == ""
+        assert (logs / "qwen-worker.log.1").read_text(encoding="utf-8") == "current!"
+        assert (logs / "qwen-worker.log.2").read_text(encoding="utf-8") == "previous"
+    finally:
+        handle.close()
+
+
+def test_worker_log_storage_failure_falls_back_without_blocking_worker(
+    monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setattr(server, "LOGS", tmp_path / "logs")
+
+    def fail_open(_path, *_args, **_kwargs):
+        raise OSError("simulated log volume failure")
+
+    monkeypatch.setattr(Path, "open", fail_open)
+    handle = server.open_worker_log("qwen")
+    assert handle is not None
+    assert handle.name == os.devnull
+    handle.close()
+
+
+def test_worker_spawn_failure_closes_open_log_handle(monkeypatch, tmp_path) -> None:
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    log = io.StringIO()
+    monkeypatch.setattr(server, "LOGS", tmp_path / "logs")
+    monkeypatch.setattr(server, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(server, "open_worker_log", lambda _engine: log)
+
+    def fail_spawn(*_args, **_kwargs):
+        raise OSError("simulated process spawn failure")
+
+    monkeypatch.setattr(server.subprocess, "Popen", fail_spawn)
+    monkeypatch.setattr(server, "worker", None)
+    monkeypatch.setattr(server, "worker_engine", None)
+    monkeypatch.setattr(server, "worker_log", None)
+    monkeypatch.setattr(server, "worker_ready", None)
+
+    try:
+        server.ensure_worker("qwen")
+    except OSError as exc:
+        assert "simulated process spawn failure" in str(exc)
+    else:
+        raise AssertionError("worker spawn failure was not propagated")
+
+    assert log.closed
+    assert server.worker_log is None
+
+
+def test_stop_worker_retains_live_process_after_terminate_and_kill_failure(monkeypatch) -> None:
+    class StubbornWorker:
+        def poll(self):
+            return None
+
+        def terminate(self):
+            pass
+
+        def kill(self):
+            pass
+
+        def wait(self, timeout):
+            raise server.subprocess.TimeoutExpired("qwen_worker", timeout)
+
+    process = StubbornWorker()
+    log = io.StringIO()
+    monkeypatch.setattr(server, "worker", process)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_ready", {"type": "ready"})
+    monkeypatch.setattr(server, "worker_log", log)
+
+    assert server.stop_worker() is False
+    assert server.worker is process
+    assert server.worker_engine == "qwen"
+    assert server.worker_log is log
+    assert not log.closed
+
+
+def test_stop_worker_logs_terminate_and_kill_failures_without_dropping_reference(
+    monkeypatch,
+) -> None:
+    class UnkillableWorker:
+        def poll(self):
+            return None
+
+        def terminate(self):
+            pass
+
+        def kill(self):
+            raise PermissionError("synthetic kill denied")
+
+        def wait(self, timeout):
+            raise server.subprocess.TimeoutExpired("qwen_worker", timeout)
+
+    process = UnkillableWorker()
+    log = io.StringIO()
+    server_log = io.StringIO()
+    monkeypatch.setattr(server, "worker", process)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_ready", {"type": "ready"})
+    monkeypatch.setattr(server, "worker_log", log)
+    monkeypatch.setattr(server.sys, "stderr", server_log)
+
+    assert server.stop_worker() is False
+    assert server.worker is process
+    assert server.worker_log is log
+    assert "TimeoutExpired" in server_log.getvalue()
+    assert "PermissionError: synthetic kill denied" in server_log.getvalue()
 
 
 def test_first_reference_upload_creates_missing_directory(monkeypatch, tmp_path) -> None:

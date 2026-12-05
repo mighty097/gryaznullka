@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 from pathlib import Path
 
@@ -67,12 +68,38 @@ def test_worker_pipe_oserror_stops_worker_and_preserves_original_error(
     monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
     monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
 
-    with pytest.raises(
-        OSError, match=f"worker stdin {failure_point} failed|worker stdout read failed"
-    ):
+    with pytest.raises(SERVER.WorkerIOError, match="Qwen worker I/O failure") as raised:
         SERVER.worker_synthesize_stream("qwen", {"text": "こんにちは"}, lambda _event: None)
 
     assert stopped == [True]
+    assert isinstance(raised.value.__cause__, OSError)
+
+
+@pytest.mark.parametrize(
+    "pipe_error", [BrokenPipeError, ConnectionResetError, TimeoutError, OSError]
+)
+def test_worker_pipe_oserror_subclasses_remain_upstream_failures(
+    monkeypatch: pytest.MonkeyPatch, pipe_error: type[OSError]
+) -> None:
+    worker = FakeWorker({"type": "done", "ok": True, "meta": {}, "wav_path": "unused"})
+
+    class FailingOutput:
+        def readline(self) -> str:
+            raise pipe_error("synthetic worker pipe failure")
+
+    worker.stdout = FailingOutput()
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
+
+    with pytest.raises(SERVER.WorkerIOError) as raised:
+        SERVER.worker_synthesize_stream("qwen", {"text": "こんにちは"}, lambda _event: None)
+
+    assert stopped == [True]
+    assert isinstance(raised.value.__cause__, pipe_error)
 
 
 def test_worker_reported_generation_error_does_not_stop_reusable_worker(
@@ -92,7 +119,9 @@ def test_worker_reported_generation_error_does_not_stop_reusable_worker(
     assert stopped == []
 
 
-@pytest.mark.parametrize("disconnect_error", [BrokenPipeError, ConnectionResetError, TimeoutError])
+@pytest.mark.parametrize(
+    "disconnect_error", [BrokenPipeError, ConnectionResetError, TimeoutError, OSError]
+)
 def test_upstream_stream_disconnect_stops_the_qwen_worker(
     monkeypatch: pytest.MonkeyPatch, disconnect_error: type[Exception]
 ) -> None:
@@ -117,7 +146,44 @@ def test_upstream_stream_disconnect_stops_the_qwen_worker(
     def disconnected(_event: dict) -> None:
         raise disconnect_error("downstream client disconnected")
 
-    with pytest.raises(disconnect_error, match="downstream client disconnected"):
+    with pytest.raises(SERVER.DownstreamClientDisconnected) as raised:
         SERVER.worker_synthesize_stream("qwen", {"text": "こんにちは"}, disconnected)
 
     assert stopped == [True]
+    assert isinstance(raised.value.__cause__, disconnect_error)
+
+
+def test_worker_io_failure_is_not_misclassified_as_downstream_disconnect() -> None:
+    # The HTTP handler can now send an NDJSON error while the client is still connected.
+    assert not issubclass(SERVER.WorkerIOError, OSError)
+    assert not issubclass(SERVER.DownstreamClientDisconnected, OSError)
+
+
+def test_server_private_traceback_preserves_chained_worker_io_cause(monkeypatch) -> None:
+    log = io.StringIO()
+    monkeypatch.setattr(SERVER.sys, "stderr", log)
+    try:
+        try:
+            raise TimeoutError("synthetic worker pipe timeout")
+        except TimeoutError as cause:
+            raise SERVER.WorkerIOError("Qwen worker I/O failure") from cause
+    except SERVER.WorkerIOError as exc:
+        assert SERVER.log_private_exception(exc) is True
+
+    rendered = log.getvalue()
+    assert "TimeoutError: synthetic worker pipe timeout" in rendered
+    assert "WorkerIOError: Qwen worker I/O failure" in rendered
+
+
+def test_server_traceback_log_failure_does_not_mask_active_exception(monkeypatch) -> None:
+    class BrokenLog:
+        def write(self, _value: str) -> None:
+            raise OSError("simulated server log failure")
+
+        def flush(self) -> None:
+            raise AssertionError("flush must not run after write failure")
+
+    monkeypatch.setattr(SERVER.sys, "stderr", BrokenLog())
+    error = TimeoutError("original socket timeout")
+    assert SERVER.log_private_exception(error) is False
+    assert str(error) == "original socket timeout"

@@ -41,7 +41,11 @@ import mlx.core as mx  # noqa: E402
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 from mlx_audio.tts.utils import load_model  # noqa: E402
-from qwen_stream_metrics import codec_token_counts, exception_traceback  # noqa: E402
+from qwen_stream_metrics import (  # noqa: E402
+    codec_token_counts,
+    public_exception_message,
+    write_exception_traceback,
+)
 
 load_start = time.perf_counter()
 model = load_model(MODEL_ID)
@@ -209,16 +213,16 @@ for raw in sys.stdin:
     except Exception as exc:
         # Keep the browser protocol concise while retaining the complete local
         # traceback for diagnosing model/runtime failures after the request.
-        print(exception_traceback(exc), file=sys.stderr, end="", flush=True)
+        write_exception_traceback(exc, sys.stderr)
         if stream_chunks:
             print(
-                json.dumps({"type": "error", "error": f"{type(exc).__name__}: {exc}"}),
+                json.dumps({"type": "error", "error": public_exception_message(exc)}),
                 file=protocol,
                 flush=True,
             )
         else:
             print(
-                json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}),
+                json.dumps({"ok": False, "error": public_exception_message(exc)}),
                 file=protocol,
                 flush=True,
             )

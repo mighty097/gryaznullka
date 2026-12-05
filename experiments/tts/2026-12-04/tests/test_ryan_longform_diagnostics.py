@@ -46,6 +46,27 @@ def test_worker_exception_traceback_retains_original_diagnostic_context() -> Non
     assert "test_worker_exception_traceback_retains_original_diagnostic_context" in rendered
 
 
+def test_worker_traceback_logging_failure_does_not_escape_or_mask_error() -> None:
+    class BrokenLog:
+        def write(self, _value: str) -> None:
+            raise OSError("simulated full log volume")
+
+        def flush(self) -> None:
+            raise AssertionError("flush must not run after write failure")
+
+    error = RuntimeError("original generation failure")
+    assert METRICS.write_exception_traceback(error, BrokenLog()) is False
+    assert str(error) == "original generation failure"
+
+
+def test_worker_public_error_does_not_expose_exception_paths() -> None:
+    error = FileNotFoundError("missing model file: /Users/private-user/model/config.json")
+    public = METRICS.public_exception_message(error)
+    assert "FileNotFoundError" in public
+    assert "/Users/" not in public
+    assert "config.json" not in public
+
+
 def test_ryan_tail_token_count_and_eos_budget_are_reproducible() -> None:
     benchmark = json.loads(
         (EXPERIMENT / "reports/qwen06b-longform-serena-ryan-2026-12-05.json").read_text(
