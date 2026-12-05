@@ -448,6 +448,13 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
             )
             if worker is None or worker.poll() is not None:
                 raise RuntimeError(f"{engine} worker недоступен")
+            # ensure_worker() prefers a ready record when readiness and browser
+            # EOF arrive together. Recheck before dispatch so a request that
+            # vanished during cold startup never starts an MLX generation.
+            if downstream_socket is not None and downstream_socket_is_closed(downstream_socket):
+                raise DownstreamClientDisconnected(
+                    "downstream client disconnected before worker request dispatch"
+                )
             request = dict(payload)
             settings = dict(request.get("settings") or {})
             settings["stream"] = True

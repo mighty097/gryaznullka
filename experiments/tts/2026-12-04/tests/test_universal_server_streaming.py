@@ -195,6 +195,52 @@ def test_stream_worker_cancels_after_downstream_eof_before_first_chunk(
         SERVER.worker_stdout_buffer.clear()
 
 
+def test_stream_worker_does_not_dispatch_after_disconnect_during_cold_start(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class RecordingInput(FakeInput):
+        def __init__(self) -> None:
+            self.writes: list[str] = []
+
+        def write(self, value: str) -> None:
+            self.writes.append(value)
+
+    audio = tmp_path / "completed.wav"
+    audio.write_bytes(b"RIFF-test")
+    worker = FakeWorker({"type": "done", "ok": True, "meta": {}, "wav_path": str(audio)})
+    worker.stdin = RecordingInput()
+    downstream, downstream_peer = socket.socketpair()
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "BASE", tmp_path)
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 1.0})
+    # Model the race where ensure_worker consumed a ready record just as EOF
+    # became visible on the browser socket.
+    monkeypatch.setattr(
+        SERVER,
+        "ensure_worker",
+        lambda _engine, **_kwargs: {"type": "ready", "load_seconds": 1.0},
+    )
+    monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        downstream_peer.shutdown(socket.SHUT_WR)
+        with pytest.raises(SERVER.DownstreamClientDisconnected):
+            SERVER.worker_synthesize_stream(
+                "qwen",
+                {"text": "こんにちは"},
+                lambda _event: None,
+                downstream_socket=downstream,
+            )
+        assert worker.stdin.writes == []
+        assert stopped == [True]
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        SERVER.worker_stdout_buffer.clear()
+
+
 def test_stream_worker_idle_timeout_stops_worker_and_preserves_timeout_cause(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
