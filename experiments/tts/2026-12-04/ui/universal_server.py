@@ -290,7 +290,19 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
-        print("[HTTP]", fmt % args, flush=True)
+        headers = getattr(self, "headers", None)
+        user_agent = headers.get("User-Agent", "-") if headers else "-"
+        referer = headers.get("Referer", "") if headers else ""
+        referer_path = urllib.parse.urlsplit(referer).path[:160]
+        fetch_dest = headers.get("Sec-Fetch-Dest", "-") if headers else "-"
+        print(
+            "[HTTP]",
+            fmt % args,
+            f"ua={user_agent[:120]!r}",
+            f"referer_path={referer_path!r}",
+            f"fetch_dest={fetch_dest[:32]!r}",
+            flush=True,
+        )
 
     def send_json(self, status, data):
         raw = json.dumps(data, ensure_ascii=False).encode()

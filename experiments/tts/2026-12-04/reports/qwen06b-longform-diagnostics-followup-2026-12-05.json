@@ -20,9 +20,10 @@
       "audio_seconds": 16.96,
       "serena_same_phrase_seconds": 5.6,
       "last_50ms_rms": 0.0,
-      "active_pcm_until_approx_seconds": 16.0,
+      "active_pcm_until_approx_seconds": 16.5,
       "near_clip_samples": 0,
-      "classification": "Major duration anomaly and incomplete ASR. WAV has valid PCM length and non-silent signal until near its end, so simple file truncation is not supported. Could be unusually prolonged/repeated TTS speech or ASR decoding failure; cannot distinguish without listening."
+      "classification": "Major duration anomaly and incomplete ASR. WAV has valid PCM length and non-silent signal until near its end, so simple file truncation is not supported. Could be unusually prolonged/repeated TTS speech or ASR decoding failure; cannot distinguish without listening.",
+      "active_signal_definition": "Last 50 ms window with RMS >= 0.001 (-60 dBFS) ends at 16.50 s; the following 50 ms window is below threshold. Low-level residual remains before the final exact-zero window."
     },
     {
       "phrase_id": "invitation",
@@ -58,7 +59,7 @@
   ],
   "case_notes": {
     "daily_routine_serena_r1.wav": "Обычная длительность (7.04 s), WAV валиден, near-clip=0; ASR заменил 七時 на 1時. Вероятнее лексическая ошибка ASR/распознавания числительного; это не подтверждает ошибку произношения.",
-    "understanding_ryan_r1.wav": "Дополнительная сегментная проверка: 0–5.6 s распознано как «日本語は少し分かります»; 5.6–11.2 s — «漢字はまた難しいです»; 11.2–16.5 s — только «え». Ожидаемые две части фразы восстанавливаются, но остаётся примерно 5.3 s активного хвоста. Это больше похоже на лишний/растянутый синтезированный речевой фрагмент, чем на простую обрезку WAV или только раннюю остановку ASR. По тексту ASR нельзя определить, является ли хвост повтором слога, вокализацией или артефактом; нужно прослушивание.",
+    "understanding_ryan_r1.wav": "Дополнительная сегментная проверка: 0–5.6 s распознано как «日本語は少し分かります»; 5.6–11.2 s — «漢字はまた難しいです»; 11.2–16.5 s — только «え». 50-мс RMS окна с порогом 0.001 (-60 dBFS) показывают активный сигнал до 16.50 s, после чего уровень падает ниже порога; WAV заканчивается на 16.96 s. Это характеризует амплитудную огибающую, а не содержимое звучащего хвоста. ASR не определяет, является ли он повтором слога, вокализацией или артефактом; нужно прослушивание.",
     "invitation_ryan_r1.wav": "Обычная длительность (6.24 s), без clipping; ASR пропустил/исказил начальный звук 空いていますか как いていますか. Вероятная ASR-фонетическая неоднозначность; нужна оценка слухом.",
     "closing_serena_r1.wav": "Обычная длительность (5.52 s), без clipping; ASR записал 今日 вместо 今日は, тогда как Ryan распознан полностью. Вероятная потеря частицы ASR, но акустическую редукцию は исключить без прослушивания нельзя."
   },
@@ -85,7 +86,7 @@
         "asr_seconds": 0.8771
       }
     ],
-    "interpretation": "The expected first and second clauses are independently recoverable from the first two segments. A further ~5.3-second active-audio tail remains after the sentence and is recognized only as 「え」. This makes a simple ASR truncation explanation insufficient and supports an extra generated speech/phonetic tail or severe prolongation as a likely audio-generation anomaly. Segment-level ASR is still not a human listening judgment; it cannot tell whether the tail is a repeated syllable, a vocalization, or another acoustic artifact.",
+    "interpretation": "The expected first and second clauses are independently recoverable from the first two segments. A further ~5.3-second excerpt remains after the sentence and is recognized only as 「え」. Read-only 50 ms RMS windows at a 0.001 (-60 dBFS) threshold show active-level signal through 16.50 s, followed by a low-level residual and the final zero window. This supports an extra/prolonged generated speech/phonetic tail rather than simple WAV truncation or ASR-only early termination. RMS cannot identify the tail content; segment-level ASR is not a human listening judgment.",
     "truncation_assessment": "The WAV container and PCM frame count are internally consistent; expected text is recoverable in the first two segments. The issue is an overlong active tail, not missing end-of-file frames.",
     "pronunciation_assessment": "Not determined. A Japanese listener must hear the original clip before classifying the audible tail or judging phoneme quality."
   },

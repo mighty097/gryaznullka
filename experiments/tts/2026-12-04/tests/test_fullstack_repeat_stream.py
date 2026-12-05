@@ -170,3 +170,7 @@ def test_fullstack_browser_stream_cancels_and_stops_queued_audio() -> None:
     queue_guard = page.index("queuedSeconds + chunkSeconds > MAX_QUEUED_SECONDS")
     assert queue_guard < page.index("const binary = atob(event.audio_b64)")
     assert queue_guard < page.index("playbackContext.createBuffer")
+    read_guard = page.index("const {value, done} = await reader.read();")
+    stopped_guard = page.index("if (userStopped) return;", read_guard)
+    decode_chunk = page.index("pending += decoder.decode(value, {stream:true});", read_guard)
+    assert read_guard < stopped_guard < decode_chunk

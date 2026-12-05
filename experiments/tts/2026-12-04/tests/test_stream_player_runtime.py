@@ -51,7 +51,7 @@ global.fetch = async (_url, options) => {
   if(scenario==='http-error')return {ok:false,status:503,headers:{get:()=> 'application/x-ndjson'},body:{getReader:()=>{throw new Error('HTTP error body must not be read');}}};
   if(scenario==='missing-body')return {ok:true,status:200,headers:{get:()=> 'application/x-ndjson'},body:null};
   let queue;
-  if(scenario==='success' || scenario==='stop-after-done') queue=[enc(chunk),enc(done)];
+  if(scenario==='success' || scenario==='stop-after-done' || scenario==='restart-after-done') queue=[enc(chunk),enc(done)];
   else if(scenario==='malformed') queue=[enc({...chunk,audio_b64:'AQI='}),enc(done)];
   else if(scenario==='bad-base64') queue=[enc({...chunk,audio_b64:'%%%not-base64%%%'}),enc(done)];
   else if(scenario==='bad-format') queue=[enc({...chunk,format:'wav'}),enc(done)];
@@ -62,6 +62,7 @@ global.fetch = async (_url, options) => {
   else if(scenario==='chunk-after-done') queue=[enc(done),enc(chunk)];
   else if(scenario==='unknown-event') queue=[enc({type:'mystery'}),enc(done)];
   else if(scenario==='stop') queue=[enc(chunk)];
+  else if(scenario==='late-chunk-after-stop') queue=[];
   else if(scenario==='read-error') queue=[enc(chunk)];
   else queue=[enc(done)];
   let pendingResolve=null;
@@ -70,10 +71,10 @@ global.fetch = async (_url, options) => {
       this.reads++;
       if(queue.length)return {value:queue.shift(),done:false};
       if(scenario==='read-error')throw new TypeError('socket reset');
-      if(scenario==='stop')return await new Promise(resolve=>{pendingResolve=resolve;});
+      if(scenario==='stop' || scenario==='late-chunk-after-stop')return await new Promise(resolve=>{pendingResolve=resolve;});
       return {done:true};
     },
-    async cancel(){this.cancelled=true;if(pendingResolve)pendingResolve({done:true});}
+    async cancel(){this.cancelled=true;if(pendingResolve)pendingResolve(scenario==='late-chunk-after-stop'?{value:enc(chunk),done:false}:{done:true});}
   };
   return {ok:true,status:200,headers:{get:()=>scenario==='bad-content-type'?'text/plain':'application/x-ndjson; charset=utf-8'},body:{getReader:()=>reader}};
 };
@@ -89,6 +90,14 @@ if(!start||!stop)throw new Error('page event handlers were not registered');
     await task;
     if(!reader.cancelled || !fetchSignal.aborted || !sources.every(x=>x.stopped))throw new Error('stop did not cancel reader, abort fetch and stop queued audio');
     if(elements.get('status').textContent.includes('Ошибка:'))throw new Error('user stop was incorrectly reported as a stream failure');
+  } else if(scenario==='late-chunk-after-stop') {
+    const task=start();
+    for(let i=0;i<100 && (!reader || !reader.reads);i++)await new Promise(r=>setTimeout(r,1));
+    if(!reader || !reader.reads || sources.length)throw new Error('late-chunk race was not staged');
+    stop();
+    await task;
+    if(sources.length)throw new Error('a chunk resolving after Stop was scheduled for playback');
+    if(!fetchSignal.aborted || !reader.cancelled)throw new Error('late-chunk Stop did not cancel the request');
   } else {
     await start();
   }
@@ -104,6 +113,16 @@ if(!start||!stop)throw new Error('page event handlers were not registered');
     if(elements.get('stop').disabled)throw new Error('stop button was disabled while completed stream audio remained queued');
     stop();
     if(!sources.every(x=>x.stopped) || !elements.get('stop').disabled)throw new Error('stop after stream completion did not clear scheduled audio');
+  }
+  if(scenario==='restart-after-done'){
+    const previous=sources[0];
+    await start();
+    const current=sources[1];
+    if(!previous.stopped || !previous.disconnected || !current || !current.started || current.stopped)throw new Error('restart did not replace the previous queued playback');
+    previous.handlers.ended();
+    if(elements.get('stop').disabled)throw new Error('late ended event from previous playback disabled Stop for the new stream');
+    stop();
+    if(!current.stopped)throw new Error('Stop did not cancel playback after a restart');
   }
   if(scenario==='resume-fail' && fetchCalls!==0)throw new Error('fetch should not run when AudioContext resume fails');
   if(scenario==='malformed' && sources.length!==0)throw new Error('malformed PCM was scheduled');
@@ -132,6 +151,8 @@ if(!start||!stop)throw new Error('page event handlers were not registered');
         "success",
         "stop",
         "stop-after-done",
+        "late-chunk-after-stop",
+        "restart-after-done",
         "resume-fail",
         "malformed",
         "bad-base64",

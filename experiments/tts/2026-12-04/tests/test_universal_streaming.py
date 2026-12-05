@@ -398,3 +398,21 @@ def test_first_reference_upload_creates_missing_directory(monkeypatch, tmp_path)
         httpd.shutdown()
         httpd.server_close()
         thread.join(timeout=5)
+
+
+def test_http_access_log_records_safe_request_context(capsys) -> None:
+    handler = object.__new__(server.Handler)
+    handler.headers = {
+        "User-Agent": "Firefox test agent",
+        "Referer": "http://127.0.0.1:8770/stream-player?private=value",
+        "Sec-Fetch-Dest": "empty",
+    }
+
+    server.Handler.log_message(handler, '"%s" %s', "GET /api/health HTTP/1.1", 404)
+
+    logged = capsys.readouterr().out
+    assert "GET /api/health HTTP/1.1" in logged
+    assert "ua='Firefox test agent'" in logged
+    assert "referer_path='/stream-player'" in logged
+    assert "fetch_dest='empty'" in logged
+    assert "private=value" not in logged

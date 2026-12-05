@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import wave
+from array import array
 from pathlib import Path
 
 EXPERIMENT = Path(__file__).resolve().parents[1]
@@ -54,3 +55,22 @@ def test_ryan_tail_token_count_and_eos_budget_are_reproducible() -> None:
     assert assessment["termination"].startswith(
         "The inspected mlx-audio 0.6.9 generation loop exits on codec EOS"
     )
+
+
+def test_ryan_active_tail_boundary_is_reproducible_from_pcm() -> None:
+    audio_path = EXPERIMENT / "audio/qwen06b-longform-serena-ryan/understanding_ryan_r1.wav"
+    with wave.open(str(audio_path), "rb") as wav:
+        sample_rate = wav.getframerate()
+        samples = array("h")
+        samples.frombytes(wav.readframes(wav.getnframes()))
+
+    window = sample_rate // 20  # 50 ms
+    rms = [
+        math.sqrt(sum(value * value for value in samples[start : start + window]) / window) / 32768
+        for start in range(0, len(samples), window)
+    ]
+    active = [index for index, value in enumerate(rms) if value >= 0.001]
+    assert active
+    assert (active[-1] + 1) * 0.05 == 16.5
+    assert rms[active[-1] + 1] < 0.001
+    assert len(samples) / sample_rate == 16.96

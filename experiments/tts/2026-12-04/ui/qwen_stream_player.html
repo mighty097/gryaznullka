@@ -180,6 +180,9 @@ async function startStream() {
     };
     while (true) {
       const {value, done} = await reader.read();
+      // Abort can race with a pending read: some readers may still resolve it
+      // with a final chunk after cancel(). Never schedule audio after Stop.
+      if (userStopped) return;
       if (done) break;
       pending += decoder.decode(value, {stream: true});
       let newline;

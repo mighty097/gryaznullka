@@ -200,6 +200,9 @@ async function speak() {
     };
     while (true) {
       const {value, done} = await reader.read();
+      // Cancellation may race with a pending read that still yields a chunk.
+      // Do not decode or schedule it after Stop has already cleared playback.
+      if (userStopped) return;
       if (done) break;
       pending += decoder.decode(value, {stream:true});
       let newline;
