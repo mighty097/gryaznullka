@@ -423,17 +423,32 @@ def worker_synthesize(engine, payload):
         ready = ensure_worker(engine)
         if worker is None or worker.poll() is not None:
             raise RuntimeError(f"{engine} worker недоступен")
-        worker.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
-        worker.stdin.flush()
+        try:
+            worker.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
+            worker.stdin.flush()
+        except OSError as exc:
+            log_private_exception(exc)
+            try:
+                stop_worker()
+            except Exception as cleanup_exc:
+                log_private_exception(cleanup_exc)
+            raise WorkerIOError(f"{engine} worker I/O failure") from exc
         try:
             line = read_worker_line()
         except UnicodeError as exc:
             log_private_exception(exc)
-            stop_worker()
+            try:
+                stop_worker()
+            except Exception as cleanup_exc:
+                log_private_exception(cleanup_exc)
             raise RuntimeError(f"{engine} worker emitted invalid UTF-8 protocol data") from exc
-        except OSError:
-            stop_worker()
-            raise
+        except OSError as exc:
+            log_private_exception(exc)
+            try:
+                stop_worker()
+            except Exception as cleanup_exc:
+                log_private_exception(cleanup_exc)
+            raise WorkerIOError(f"{engine} worker I/O failure") from exc
         if not line:
             code = worker.poll()
             stop_worker()

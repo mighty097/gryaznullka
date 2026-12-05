@@ -207,6 +207,120 @@ def test_non_stream_cold_start_invalid_utf8_readiness_closes_worker(
     assert SERVER.worker_stdout_buffer == b""
 
 
+@pytest.mark.parametrize("failure_point", ["write", "flush", "readline"])
+@pytest.mark.parametrize(
+    "pipe_error", [BrokenPipeError, ConnectionResetError, TimeoutError, OSError]
+)
+def test_non_stream_worker_stdin_failure_invalidates_worker_and_preserves_cause(
+    monkeypatch: pytest.MonkeyPatch,
+    failure_point: str,
+    pipe_error: type[OSError],
+) -> None:
+    class FailingInput:
+        closed = False
+
+        def write(self, _value: str) -> None:
+            if failure_point == "write":
+                raise pipe_error("synthetic worker stdin failure")
+
+        def flush(self) -> None:
+            if failure_point == "flush":
+                raise pipe_error("synthetic worker stdin failure")
+
+        def close(self) -> None:
+            self.closed = True
+
+    class FailingOutput:
+        closed = False
+
+        def readline(self) -> str:
+            if failure_point == "readline":
+                raise pipe_error("synthetic worker stdout failure")
+            raise AssertionError("stdout must not be read for this failure point")
+
+        def close(self) -> None:
+            self.closed = True
+
+    class Process:
+        def __init__(self) -> None:
+            self.stdin = FailingInput()
+            self.stdout = FailingOutput()
+            self.returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self) -> None:
+            self.returncode = 0
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def kill(self) -> None:
+            self.returncode = -9
+
+    process = Process()
+    log = io.StringIO()
+    monkeypatch.setattr(SERVER, "worker", process)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "worker_log", log)
+    monkeypatch.setattr(SERVER, "worker_stop_failed", False)
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: SERVER.worker_ready)
+
+    with pytest.raises(SERVER.WorkerIOError, match="worker I/O failure") as raised:
+        SERVER.worker_synthesize("qwen", {"text": "こんにちは"})
+
+    assert isinstance(raised.value.__cause__, pipe_error)
+    assert SERVER.worker is None
+    assert SERVER.worker_engine is None
+    assert SERVER.worker_ready is None
+    assert process.stdin.closed
+    assert process.stdout.closed
+    assert log.closed
+
+
+def test_non_stream_worker_cleanup_error_does_not_mask_primary_pipe_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    primary = BrokenPipeError("synthetic worker stdin failure")
+
+    class FailingInput:
+        def write(self, _value: str) -> None:
+            raise primary
+
+        def close(self) -> None:
+            pass
+
+    class Process:
+        def __init__(self) -> None:
+            self.stdin = FailingInput()
+            self.stdout = FakeOutput({})
+            self.poll_calls = 0
+
+        def poll(self):
+            self.poll_calls += 1
+            if self.poll_calls == 3:
+                raise OSError("synthetic poll failure during cleanup")
+            return None
+
+    process = Process()
+    log = io.StringIO()
+    monkeypatch.setattr(SERVER, "worker", process)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "worker_log", log)
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: SERVER.worker_ready)
+
+    with pytest.raises(SERVER.WorkerIOError) as raised:
+        SERVER.worker_synthesize("qwen", {"text": "こんにちは"})
+
+    assert raised.value.__cause__ is primary
+    assert SERVER.worker is process
+    assert SERVER.worker_log is log
+    assert not log.closed
+
+
 def test_unexpected_worker_stream_event_invalidates_worker_protocol_state(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
