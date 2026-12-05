@@ -28,12 +28,16 @@ SPEC.loader.exec_module(server)
 class FakeStdin:
     def __init__(self) -> None:
         self.payload = ""
+        self.closed = False
 
     def write(self, value: str) -> None:
         self.payload += value
 
     def flush(self) -> None:
         return None
+
+    def close(self) -> None:
+        self.closed = True
 
 
 class FakeStdout:
@@ -91,7 +95,7 @@ def test_worker_stream_emits_chunks_and_returns_metadata(monkeypatch) -> None:
     fake = FakeWorker([json.dumps(chunk), json.dumps(done)])
     ready = {"load_seconds": 1.25}
 
-    def ensure_worker(engine: str):
+    def ensure_worker(engine: str, **_kwargs):
         assert engine == "qwen"
         server.worker = fake
         server.worker_engine = "qwen"
@@ -123,7 +127,7 @@ def test_worker_stream_propagates_worker_error(monkeypatch) -> None:
     fake = FakeWorker([json.dumps({"type": "error", "error": "synthetic failure"})])
     ready = {"load_seconds": 0.0}
 
-    def ensure_worker(engine: str):
+    def ensure_worker(engine: str, **_kwargs):
         server.worker = fake
         server.worker_engine = engine
         server.worker_ready = ready
@@ -155,7 +159,7 @@ def test_worker_stream_terminates_inference_when_client_disconnects(monkeypatch)
     ready = {"load_seconds": 0.0}
     stopped = []
 
-    def ensure_worker(engine: str):
+    def ensure_worker(engine: str, **_kwargs):
         server.worker = fake
         server.worker_engine = engine
         server.worker_ready = ready
@@ -178,6 +182,80 @@ def test_worker_stream_terminates_inference_when_client_disconnects(monkeypatch)
         raise AssertionError("client disconnect was not propagated")
 
     assert stopped == [True]
+
+
+@pytest.mark.parametrize("failure_mode", ["disconnect", "timeout"])
+def test_cold_worker_start_is_cancellable_and_closes_pipes(
+    monkeypatch, tmp_path, failure_mode: str
+) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+
+    class Process:
+        def __init__(self):
+            self.stdin = FakeStdin()
+            self.stdout = stdout
+            self.returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = 0
+
+        def wait(self, timeout):
+            return self.returncode
+
+        def kill(self):
+            self.returncode = -9
+
+    process = Process()
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    log = io.StringIO()
+    monkeypatch.setattr(server, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(server.subprocess, "Popen", lambda *_args, **_kwargs: process)
+    monkeypatch.setattr(server, "open_worker_log", lambda _engine: log)
+    monkeypatch.setattr(server, "worker", None)
+    monkeypatch.setattr(server, "worker_engine", None)
+    monkeypatch.setattr(server, "worker_log", None)
+    monkeypatch.setattr(server, "worker_ready", None)
+    server.worker_stdout_buffer.clear()
+    if failure_mode == "disconnect":
+        downstream_peer.close()
+    else:
+        monkeypatch.setattr(server, "WORKER_STREAM_IDLE_TIMEOUT_SECONDS", 0.01)
+    try:
+        if failure_mode == "disconnect":
+            with pytest.raises(server.DownstreamClientDisconnected):
+                server.worker_synthesize_stream(
+                    "qwen",
+                    {"text": "こんにちは"},
+                    lambda _event: None,
+                    downstream_socket=downstream,
+                )
+        else:
+            with pytest.raises(server.WorkerIOError) as raised:
+                server.worker_synthesize_stream(
+                    "qwen",
+                    {"text": "こんにちは"},
+                    lambda _event: None,
+                    downstream_socket=downstream,
+                )
+            assert isinstance(raised.value.__cause__, TimeoutError)
+            assert "истекло время ожидания TTS worker" in server.public_stream_error(raised.value)
+        assert server.worker is None
+        assert process.stdin.closed
+        assert process.stdout.closed
+        assert log.closed
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        os.close(write_fd)
+        server.worker_stdout_buffer.clear()
 
 
 def test_worker_stdout_wait_treats_tcp_write_half_close_as_stream_cancel(monkeypatch) -> None:
@@ -243,6 +321,36 @@ def test_worker_done_record_wins_race_with_downstream_eof(monkeypatch) -> None:
         assert json.loads(server.read_worker_line(downstream_socket=client)) == {"type": "done"}
     finally:
         client.close()
+        os.close(write_fd)
+        stdout.close()
+        server.worker_stdout_buffer.clear()
+
+
+def test_worker_stdout_readiness_is_not_misclassified_as_disconnect(monkeypatch) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        pass
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    monkeypatch.setattr(server, "worker", worker)
+    server.worker_stdout_buffer.clear()
+    try:
+        downstream_peer.sendall(b"pipelined bytes")
+        writer = threading.Thread(
+            target=lambda: (threading.Event().wait(0.01), os.write(write_fd, b'{"type":"done"}\n')),
+            daemon=True,
+        )
+        writer.start()
+        assert json.loads(server.read_worker_line(downstream_socket=downstream)) == {"type": "done"}
+        writer.join(timeout=1)
+        assert not writer.is_alive()
+    finally:
+        downstream.close()
+        downstream_peer.close()
         os.close(write_fd)
         stdout.close()
         server.worker_stdout_buffer.clear()
@@ -715,6 +823,9 @@ def test_worker_spawn_failure_closes_open_log_handle(monkeypatch, tmp_path) -> N
 
 def test_stop_worker_retains_live_process_after_terminate_and_kill_failure(monkeypatch) -> None:
     class StubbornWorker:
+        stdin = FakeStdin()
+        stdout = io.BytesIO()
+
         def poll(self):
             return None
 
@@ -740,6 +851,8 @@ def test_stop_worker_retains_live_process_after_terminate_and_kill_failure(monke
     assert server.worker_log is log
     assert not log.closed
     assert server.worker_stop_failed is True
+    assert not process.stdin.closed
+    assert not process.stdout.closed
     with pytest.raises(RuntimeError, match="неудачной остановки"):
         server.ensure_worker("qwen")
     assert server.worker is process

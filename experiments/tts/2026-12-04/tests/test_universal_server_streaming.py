@@ -67,7 +67,7 @@ def test_worker_pipe_oserror_stops_worker_and_preserves_original_error(
     monkeypatch.setattr(SERVER, "worker", worker)
     monkeypatch.setattr(SERVER, "worker_engine", "qwen")
     monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
-    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
     monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
 
     with pytest.raises(SERVER.WorkerIOError, match="Qwen worker I/O failure") as raised:
@@ -94,7 +94,7 @@ def test_worker_pipe_oserror_subclasses_remain_upstream_failures(
     monkeypatch.setattr(SERVER, "worker", worker)
     monkeypatch.setattr(SERVER, "worker_engine", "qwen")
     monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
-    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
     monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
 
     with pytest.raises(SERVER.WorkerIOError) as raised:
@@ -112,7 +112,7 @@ def test_worker_reported_generation_error_does_not_stop_reusable_worker(
     monkeypatch.setattr(SERVER, "worker", worker)
     monkeypatch.setattr(SERVER, "worker_engine", "qwen")
     monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
-    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
     monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
 
     with pytest.raises(RuntimeError, match="model generation failed"):
@@ -142,7 +142,7 @@ def test_upstream_stream_disconnect_stops_the_qwen_worker(
     monkeypatch.setattr(SERVER, "worker", worker)
     monkeypatch.setattr(SERVER, "worker_engine", "qwen")
     monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
-    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
     monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
 
     def disconnected(_event: dict) -> None:
@@ -175,7 +175,7 @@ def test_stream_worker_cancels_after_downstream_eof_before_first_chunk(
     monkeypatch.setattr(SERVER, "worker", worker)
     monkeypatch.setattr(SERVER, "worker_engine", "qwen")
     monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
-    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
     monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
     SERVER.worker_stdout_buffer.clear()
     try:
@@ -215,7 +215,7 @@ def test_stream_worker_idle_timeout_stops_worker_and_preserves_timeout_cause(
     monkeypatch.setattr(SERVER, "worker", worker)
     monkeypatch.setattr(SERVER, "worker_engine", "qwen")
     monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
-    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
     monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
     monkeypatch.setattr(SERVER, "WORKER_STREAM_IDLE_TIMEOUT_SECONDS", 0.01)
     SERVER.worker_stdout_buffer.clear()
@@ -258,7 +258,7 @@ def test_closed_worker_stdout_is_reported_as_worker_io_failure(
     monkeypatch.setattr(SERVER, "worker", worker)
     monkeypatch.setattr(SERVER, "worker_engine", "qwen")
     monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
-    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
     monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
     SERVER.worker_stdout_buffer.clear()
     try:

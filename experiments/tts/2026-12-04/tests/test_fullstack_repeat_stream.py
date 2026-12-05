@@ -230,6 +230,37 @@ def test_upstream_reader_reassembles_partial_ndjson_lines() -> None:
         downstream_peer.close()
 
 
+def test_upstream_reader_does_not_misclassify_downstream_data_as_eof() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class Response:
+        fp = FilePointer()
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    try:
+        downstream_peer.sendall(b"pipelined bytes")
+        upstream_peer.sendall(b'{"type":"done","meta":{}}\n')
+        upstream_peer.shutdown(socket.SHUT_WR)
+        assert list(drill.iter_upstream_stream_lines(Response(), downstream)) == [
+            b'{"type":"done","meta":{}}\n'
+        ]
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
 def test_upstream_reader_preserves_socket_inactivity_timeout() -> None:
     upstream, upstream_peer = socket.socketpair()
     upstream.settimeout(0.02)
@@ -251,6 +282,43 @@ def test_upstream_reader_preserves_socket_inactivity_timeout() -> None:
     try:
         with pytest.raises(TimeoutError, match="upstream stream read timed out"):
             next(drill.iter_upstream_stream_lines(Response(), downstream))
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_upstream_reader_timeout_is_reset_by_partial_body_progress() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    upstream.settimeout(0.03)
+    downstream, downstream_peer = socket.socketpair()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class Response:
+        fp = FilePointer()
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    def send_fragments() -> None:
+        for fragment in (b'{"type":', b'"done",', b'"meta":{}'):
+            upstream_peer.sendall(fragment)
+            time.sleep(0.01)
+
+    sender = threading.Thread(target=send_fragments, daemon=True)
+    sender.start()
+    try:
+        with pytest.raises(TimeoutError, match="upstream stream read timed out"):
+            next(drill.iter_upstream_stream_lines(Response(), downstream))
+        sender.join(timeout=1)
+        assert not sender.is_alive()
     finally:
         upstream.close()
         upstream_peer.close()

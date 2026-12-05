@@ -139,7 +139,11 @@ def public_stream_error(exc):
     if isinstance(exc, TimeoutError):
         detail = "истекло время ожидания потоковой генерации"
     elif isinstance(exc, WorkerIOError):
-        detail = "ошибка обмена с TTS worker"
+        detail = (
+            "истекло время ожидания TTS worker"
+            if isinstance(exc.__cause__, TimeoutError)
+            else "ошибка обмена с TTS worker"
+        )
     else:
         detail = "ошибка потоковой генерации; подробности в приватном журнале"
     return f"{type(exc).__name__}: {detail}"
@@ -219,6 +223,15 @@ def stop_worker():
             worker_stop_failed = True
             return False
     worker_stop_failed = False
+    if process is not None:
+        for pipe in (getattr(process, "stdin", None), getattr(process, "stdout", None)):
+            close = getattr(pipe, "close", None)
+            if not callable(close):
+                continue
+            try:
+                close()
+            except OSError as exc:
+                log_private_exception(exc)
     worker = None
     worker_engine = None
     worker_ready = None
@@ -330,7 +343,7 @@ def read_worker_line(downstream_socket=None, timeout=None):
             downstream_socket = None
 
 
-def ensure_worker(engine):
+def ensure_worker(engine, downstream_socket=None, timeout=None):
     global worker, worker_engine, worker_log, worker_ready, worker_stdout_buffer
     if worker is not None and worker.poll() is None:
         if worker_stop_failed:
@@ -364,7 +377,7 @@ def ensure_worker(engine):
         worker_log = None
         raise
     worker_engine = engine
-    line = read_worker_line()
+    line = read_worker_line(downstream_socket=downstream_socket, timeout=timeout)
     if not line:
         code = worker.poll()
         stop_worker()
@@ -431,7 +444,11 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
                 or worker_engine != engine
                 or (worker is not None and worker.poll() is not None)
             )
-            ready = ensure_worker(engine)
+            ready = ensure_worker(
+                engine,
+                downstream_socket=downstream_socket,
+                timeout=WORKER_STREAM_IDLE_TIMEOUT_SECONDS,
+            )
             if worker is None or worker.poll() is not None:
                 raise RuntimeError(f"{engine} worker недоступен")
             request = dict(payload)
