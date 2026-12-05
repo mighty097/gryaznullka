@@ -118,6 +118,8 @@ def test_composes_ordered_code_owned_japanese_and_russian_llm_slot(tmp_path):
         "not-json",
         '{"action":"explain","ru_slots":["Ответ оборван',
         '{"action":"explain","ru_slots":["こんにちは"]}',
+        '{"action":"explain","ru_slots":["teacher_reply"]}',
+        '{"action":"explain","ru_slots":["teacher_reply: пояснение от модели."]}',
         '{"action":"ask_question","ru_slots":["Действие не принадлежит Director."]}',
         '{"action":"explain","ru_slots":["Текст.","Лишний слот."]}',
         '{"action":"explain","ru_slots":["Первое. Второе. Третье."]}',
@@ -154,6 +156,11 @@ def test_invalid_first_response_retries_and_accepts_valid_second_response(tmp_pa
     ("response", "expected_reason"),
     [
         ('{"action":"explain","ru_slots":["こんにちは"]}', "japanese_in_russian_slot"),
+        ('{"action":"explain","ru_slots":["teacher_reply:"]}', "placeholder_slot"),
+        (
+            '{"action":"explain","ru_slots":["teacher_reply: пояснение от модели."]}',
+            "placeholder_slot",
+        ),
         ('{"action":"ask_question","ru_slots":["Не то действие."]}', "action_outside_allowed_list"),
         ('{"action":"explain","ru_slots":["Оборвано', "truncated_response"),
         ("not-json", "invalid_json"),
@@ -164,6 +171,22 @@ def test_fallback_failure_reason_is_classified(tmp_path, response, expected_reas
     plan = _plan(validator)
     compose_turn(plan, FakeClient([response, response]))
     assert plan.metrics["failure_reasons"] == [expected_reason, expected_reason]
+
+
+def test_code_owned_russian_slot_does_not_call_the_model(tmp_path):
+    validator = _validator(tmp_path)
+    plan = _plan(
+        validator,
+        parts=(
+            RussianSlot("safe_exit", "Не генерируй.", "На сегодня остановимся.", use_model=False),
+        ),
+    )
+    client = FakeClient([])
+
+    segments = compose_turn(plan, client)
+
+    assert segments == [Segment("ru", "На сегодня остановимся.", "template")]
+    assert client.calls == []
 
 
 def test_gated_japanese_is_replaced_with_bank_fallback_when_lexically_invalid(tmp_path):

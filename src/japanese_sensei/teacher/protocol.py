@@ -42,6 +42,7 @@ _JAPANESE_SCRIPT_RANGES = (
     (0x20000, 0x2FA1F),
 )
 _SENTENCE_END_RE = re.compile(r"[.!?。！？…]+(?:[\"'»）】\]]*)")
+_PLACEHOLDER_SLOT_RE = re.compile(r"^\s*teacher_reply\s*:?(?:\s|$)", re.IGNORECASE)
 
 SYSTEM_PROMPT = """Ты — русскоязычный текстовый слот локального учителя японского.
 Верни только JSON по схеме. Не создавай, не цитируй и не транслитерируй японский.
@@ -96,6 +97,7 @@ class RussianSlot:
     id: str
     instruction: str
     fallback_text: str
+    use_model: bool = True
 
     def __post_init__(self) -> None:
         if not self.id.strip():
@@ -198,7 +200,7 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
     """Fill Russian slots once (one retry maximum), then compose validated segments."""
     _validate_plan(plan)
     started = time.perf_counter()
-    slots = [part for part in plan.parts if isinstance(part, RussianSlot)]
+    slots = [part for part in plan.parts if isinstance(part, RussianSlot) and part.use_model]
     payload: dict[str, Any] | None = None
     metrics: dict[str, Any] = {}
     errors: list[str] = []
@@ -266,6 +268,9 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
     output: list[Segment] = []
     for index, part in enumerate(plan.parts):
         if isinstance(part, RussianSlot):
+            if not part.use_model:
+                output.append(Segment("ru", part.fallback_text, "template"))
+                continue
             if payload is None:
                 output.append(Segment("ru", next(ru_values), "template", status="fallback"))
             else:
@@ -363,7 +368,9 @@ def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) 
     for value in values:
         if not isinstance(value, str) or not value.strip():
             raise SlotProtocolError("invalid_json", "each ru_slot must be a non-empty string")
-        if _contains_japanese_script(value):
+        if _PLACEHOLDER_SLOT_RE.match(value):
+            reason = "placeholder_slot"
+        elif _contains_japanese_script(value):
             reason = "japanese_in_russian_slot"
         elif len(value) > 400:
             reason = "slot_too_long"
