@@ -315,9 +315,12 @@ def read_worker_line(downstream_socket=None, timeout=None):
                 worker_stdout_buffer.extend(chunk)
                 continue
             if worker_stdout_buffer:
-                raw = bytes(worker_stdout_buffer)
+                # JSONL records are newline-terminated. EOF with residual
+                # bytes is a truncated protocol record, not a final line;
+                # returning it could accept valid JSON without its framing
+                # delimiter or leak a UnicodeDecodeError past worker cleanup.
                 worker_stdout_buffer.clear()
-                return raw.decode("utf-8")
+                return ""
             return ""
 
         if downstream_socket is not None and (
@@ -482,6 +485,17 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
                     ) from exc
                 event_type = event.get("type")
                 if event_type == "chunk":
+                    # read_worker_line() deliberately consumes worker output
+                    # first when stdout and downstream EOF become ready
+                    # together, so a terminal `done` record is not discarded.
+                    # A PCM chunk is different: never forward it after that
+                    # same readiness race has exposed a disconnected client.
+                    if downstream_socket is not None and downstream_socket_is_closed(
+                        downstream_socket
+                    ):
+                        raise DownstreamClientDisconnected(
+                            "downstream client disconnected before PCM forwarding"
+                        )
                     try:
                         emit_event(event)
                     except OSError as exc:

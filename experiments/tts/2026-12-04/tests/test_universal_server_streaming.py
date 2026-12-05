@@ -218,6 +218,160 @@ def test_stream_worker_cancels_after_downstream_eof_before_first_chunk(
         SERVER.worker_stdout_buffer.clear()
 
 
+def test_stream_worker_does_not_forward_chunk_when_eof_and_worker_output_are_ready_together(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    chunk = {
+        "type": "chunk",
+        "index": 0,
+        "audio_b64": "AQIDBA==",
+        "sample_rate": 24000,
+        "channels": 1,
+        "frames": 2,
+        "format": "pcm_s16le",
+    }
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        @staticmethod
+        def poll():
+            return None
+
+    worker = PipeWorker()
+
+    class DisconnectAfterDispatch(FakeInput):
+        def flush(self) -> None:
+            downstream_peer.shutdown(socket.SHUT_WR)
+
+    worker.stdin = DisconnectAfterDispatch()
+    worker.stdout = stdout
+    forwarded: list[dict] = []
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        os.write(write_fd, (json.dumps(chunk) + "\n").encode())
+        with pytest.raises(SERVER.DownstreamClientDisconnected):
+            SERVER.worker_synthesize_stream(
+                "qwen",
+                {"text": "こんにちは"},
+                forwarded.append,
+                downstream_socket=downstream,
+            )
+        assert forwarded == []
+        assert stopped == [True]
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        os.close(write_fd)
+        stdout.close()
+        SERVER.worker_stdout_buffer.clear()
+
+
+def test_stream_worker_preserves_done_record_when_eof_and_worker_output_are_ready_together(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    wav_path = tmp_path / "completed.wav"
+    wav_path.write_bytes(b"RIFF-test")
+    done = {"type": "done", "ok": True, "meta": {}, "wav_path": str(wav_path)}
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        @staticmethod
+        def poll():
+            return None
+
+    class DisconnectAfterDispatch(FakeInput):
+        def flush(self) -> None:
+            downstream_peer.shutdown(socket.SHUT_WR)
+
+    worker = PipeWorker()
+    worker.stdin = DisconnectAfterDispatch()
+    worker.stdout = stdout
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "BASE", tmp_path)
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        os.write(write_fd, (json.dumps(done) + "\n").encode())
+        meta = SERVER.worker_synthesize_stream(
+            "qwen",
+            {"text": "こんにちは"},
+            lambda _event: pytest.fail("completed event must not be forwarded as a chunk"),
+            downstream_socket=downstream,
+        )
+        assert meta["wav_path"] == "completed.wav"
+        assert stopped == []
+        assert SERVER.worker is worker
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        os.close(write_fd)
+        stdout.close()
+        SERVER.worker_stdout_buffer.clear()
+
+
+@pytest.mark.parametrize(
+    "truncated_record",
+    [
+        b'{"type":"done","ok":true,"meta":{},"wav_path":"completed.wav"}',
+        b'{"type":"done","meta":{"speaker":"\xe3',
+    ],
+)
+def test_stream_worker_rejects_unterminated_or_invalid_utf8_jsonl_record(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, truncated_record: bytes
+) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        stdin = FakeInput()
+
+        @staticmethod
+        def poll():
+            return None
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "BASE", tmp_path)
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        os.write(write_fd, truncated_record)
+        os.close(write_fd)
+        write_fd = -1
+        with pytest.raises(RuntimeError):
+            SERVER.worker_synthesize_stream(
+                "qwen", {"text": "こんにちは"}, lambda _event: None, downstream_socket=downstream
+            )
+        assert stopped == [True]
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        if write_fd >= 0:
+            os.close(write_fd)
+        stdout.close()
+        SERVER.worker_stdout_buffer.clear()
+
+
 def test_stream_worker_does_not_dispatch_after_disconnect_during_cold_start(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
