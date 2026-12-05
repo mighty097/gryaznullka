@@ -121,6 +121,92 @@ def test_worker_reported_generation_error_does_not_stop_reusable_worker(
     assert stopped == []
 
 
+def test_non_stream_worker_invalid_utf8_result_invalidates_worker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class BinaryOutput:
+        def readline(self) -> bytes:
+            return b"\xff\n"
+
+    worker = FakeWorker({})
+    worker.stdout = BinaryOutput()
+    stopped: list[bool] = []
+
+    def invalidate_worker() -> None:
+        stopped.append(True)
+        SERVER.worker = None
+        SERVER.worker_stdout_buffer.clear()
+
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: SERVER.worker_ready)
+    monkeypatch.setattr(SERVER, "stop_worker", invalidate_worker)
+
+    with pytest.raises(RuntimeError, match="invalid UTF-8") as raised:
+        SERVER.worker_synthesize("qwen", {"text": "こんにちは"})
+
+    assert isinstance(raised.value.__cause__, UnicodeDecodeError)
+    assert stopped == [True]
+    assert SERVER.worker is None
+
+
+def test_non_stream_cold_start_invalid_utf8_readiness_closes_worker(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class BinaryOutput:
+        closed = False
+
+        def readline(self) -> bytes:
+            return b"\xff\n"
+
+        def close(self) -> None:
+            self.closed = True
+
+    class Process:
+        def __init__(self) -> None:
+            self.stdin = FakeInput()
+            self.stdout = BinaryOutput()
+            self.returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self) -> None:
+            self.returncode = 0
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def kill(self) -> None:
+            self.returncode = -9
+
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    process = Process()
+    monkeypatch.setattr(SERVER, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(SERVER.subprocess, "Popen", lambda *_args, **_kwargs: process)
+    monkeypatch.setattr(SERVER, "open_worker_log", lambda _engine: None)
+    monkeypatch.setattr(SERVER, "worker", None)
+    monkeypatch.setattr(SERVER, "worker_engine", None)
+    monkeypatch.setattr(SERVER, "worker_log", None)
+    monkeypatch.setattr(SERVER, "worker_ready", None)
+    monkeypatch.setattr(SERVER, "worker_stop_failed", False)
+    SERVER.worker_stdout_buffer.clear()
+
+    with pytest.raises(RuntimeError, match="invalid UTF-8") as raised:
+        SERVER.ensure_worker("qwen")
+
+    assert isinstance(raised.value.__cause__, UnicodeDecodeError)
+    assert process.stdout.closed
+    assert SERVER.worker is None
+    assert SERVER.worker_engine is None
+    assert SERVER.worker_ready is None
+    assert SERVER.worker_stdout_buffer == b""
+
+
 def test_unexpected_worker_stream_event_invalidates_worker_protocol_state(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

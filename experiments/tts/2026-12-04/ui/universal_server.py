@@ -384,6 +384,10 @@ def ensure_worker(engine, downstream_socket=None, timeout=None):
     worker_engine = engine
     try:
         line = read_worker_line(downstream_socket=downstream_socket, timeout=timeout)
+    except UnicodeError as exc:
+        log_private_exception(exc)
+        stop_worker()
+        raise RuntimeError(f"{engine} worker emitted invalid UTF-8 protocol data") from exc
     except OSError:
         stop_worker()
         raise
@@ -423,6 +427,10 @@ def worker_synthesize(engine, payload):
         worker.stdin.flush()
         try:
             line = read_worker_line()
+        except UnicodeError as exc:
+            log_private_exception(exc)
+            stop_worker()
+            raise RuntimeError(f"{engine} worker emitted invalid UTF-8 protocol data") from exc
         except OSError:
             stop_worker()
             raise
