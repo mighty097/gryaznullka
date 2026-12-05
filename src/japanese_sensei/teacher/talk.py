@@ -821,7 +821,11 @@ def _slot_for_move(
             "используй маркер {fact:1}. Не начинай новую активность и не задавай вопрос."
         )
     return RussianSlot(
-        "backchannel" if move.kind == "BACKCHANNEL" else "wrap_up" if move.kind == "WRAP_UP" else "teacher_reply",
+        "backchannel"
+        if move.kind == "BACKCHANNEL"
+        else "wrap_up"
+        if move.kind == "WRAP_UP"
+        else "teacher_reply",
         style + instruction,
         _address_form(fallback, formal),
         fact_mode=fact_mode,
