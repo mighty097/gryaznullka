@@ -103,6 +103,7 @@
     "observed_rows": {
       "serena": {
         "chunk_count": 24,
+        "codec_token_count_inferred_from_pcm": 70,
         "audio_seconds": 5.6,
         "generation_seconds": 2.4335,
         "first_network_chunk_seconds": 0.1387,
@@ -110,6 +111,7 @@
       },
       "ryan": {
         "chunk_count": 71,
+        "codec_token_count_inferred_from_pcm": 212,
         "audio_seconds": 16.96,
         "generation_seconds": 7.2317,
         "first_network_chunk_seconds": 0.1381,
@@ -122,8 +124,22 @@
       "The speech tokenizer streaming_step contract explicitly accepts only NEW codes and returns only new audio samples while maintaining decoder state.",
       "The local worker forwards each yielded audio part once and concatenates those parts to create the final WAV; the benchmark independently counts received chunk events."
     ],
-    "interpretation": "The 71 versus 24 received chunk events, matching approximately 3x audio duration and generation time, strongly support a longer model token-generation sequence for Ryan. The inspected decoder API is incremental rather than cumulative, and the worker forwards each yielded part once, so duplicate cumulative-prefix concatenation is not supported by the code path. This does not identify the audible content of the tail or prove a pronunciation defect; human listening is still required.",
-    "token_count_limit": "Exact codec-token counts were not persisted in the benchmark rows. Chunk counts are exact; any token-count estimate from the three-token chunk threshold would be approximate and is intentionally omitted.",
+    "eos_and_token_budget_assessment": {
+      "benchmark_max_tokens": 512,
+      "streaming_interval_seconds": 0.25,
+      "tokens_per_second_from_generator_chunking": 12.5,
+      "chunk_size_tokens": 3,
+      "wav_pcm_frames": {
+        "serena": 134400,
+        "ryan": 407040
+      },
+      "pcm_frames_per_codec_token": 1920,
+      "derivation": "The WAVs are mono 24 kHz PCM16. Their frame counts are exactly divisible by 1920 samples per codec token (24000 / 12.5). This gives 70 codec tokens for Serena and 212 for Ryan. With a three-token streaming chunk size, the observed 24 and 71 events respectively are consistent with full three-token chunks plus one final partial chunk.",
+      "termination": "The inspected mlx-audio 0.6.9 generation loop exits on codec EOS or after 512 iterations. Both inferred token counts are far below 512; therefore the Ryan run did not terminate at the max_tokens ceiling and reached the EOS branch after approximately 212 generated codec tokens. The generator does not persist the EOS token ID or an explicit termination-reason field in the benchmark output, so EOS is inferred from the source control flow and exact output-token count rather than recorded directly.",
+      "interpretation": "Ryan generated 212 codec tokens versus Serena's 70 for the same phrase and seed: 3.03x as many. The overlong output originates in the model's generated sequence length, not WAV truncation or duplicate forwarding/decoding in the worker."
+    },
+    "interpretation": "Ryan generated 212 codec tokens versus Serena's 70 for the same phrase and seed (3.03x). Exact counts are derived from the existing PCM frame counts and the generator's 12.5-token-per-second codec rate. The 212-token Ryan run is below max_tokens=512 and the inspected generator therefore exits on codec EOS. The decoder API is incremental rather than cumulative, and the worker forwards each yielded part once, so duplicate cumulative-prefix concatenation is not supported by the code path. This does not identify the audible content of the tail or prove a pronunciation defect; human listening is still required.",
+    "token_count_limit": "The benchmark did not persist each yielded GenerationResult.token_count or an explicit EOS reason. The total codec-token counts are nevertheless exactly inferred from WAV PCM frames: 1,920 samples per codec token at 24 kHz / 12.5 tokens per second. Per-chunk token distribution is not persisted; 70 and 212 total tokens are exact, while only the final partial-chunk placement is inferred from chunk counts.",
     "human_assessment": "Not performed. Do not classify the tail as a repeated syllable, vocalization, or pronunciation error without listening."
   }
 }

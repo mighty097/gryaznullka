@@ -97,6 +97,11 @@ function schedulePcm16(event) {
       !Number.isInteger(event.sample_rate) || event.sample_rate < 8000 || event.sample_rate > 96000) {
     throw new Error('Некорректный формат или параметры PCM-чанка');
   }
+  const queuedSeconds = Math.max(0, nextStartTime - playbackContext.currentTime);
+  const chunkSeconds = event.frames / event.sample_rate;
+  if (queuedSeconds + chunkSeconds > MAX_QUEUED_SECONDS) {
+    throw new Error(`Очередь аудио превысила ${MAX_QUEUED_SECONDS} секунд`);
+  }
   const binary = atob(event.audio_b64);
   if (binary.length !== event.frames * event.channels * 2) throw new Error('Размер PCM не совпадает с frames');
   const bytes = new Uint8Array(binary.length);
@@ -119,11 +124,6 @@ function schedulePcm16(event) {
     if (!streamController && activeSources.size === 0) $('stopStream').disabled = true;
     updateRecordAvailability();
   }, {once:true});
-  const queuedSeconds = Math.max(0, nextStartTime - playbackContext.currentTime);
-  if (queuedSeconds + buffer.duration > MAX_QUEUED_SECONDS) {
-    activeSources.delete(source); source.disconnect();
-    throw new Error(`Очередь аудио превысила ${MAX_QUEUED_SECONDS} секунд`);
-  }
   const when = Math.max(playbackContext.currentTime + 0.025, nextStartTime);
   source.start(when);
   nextStartTime = when + buffer.duration;

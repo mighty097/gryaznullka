@@ -167,3 +167,6 @@ def test_fullstack_browser_stream_cancels_and_stops_queued_audio() -> None:
     assert "PCM-чанк получен после события done" in page
     assert "Поток завершился без PCM-чанков" in page
     assert "HTTP-ответ не содержит потокового тела" in page
+    queue_guard = page.index("queuedSeconds + chunkSeconds > MAX_QUEUED_SECONDS")
+    assert queue_guard < page.index("const binary = atob(event.audio_b64)")
+    assert queue_guard < page.index("playbackContext.createBuffer")

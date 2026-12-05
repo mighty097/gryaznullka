@@ -55,7 +55,7 @@ global.fetch = async (_url, options) => {
   else if(scenario==='malformed') queue=[enc({...chunk,audio_b64:'AQI='}),enc(done)];
   else if(scenario==='bad-base64') queue=[enc({...chunk,audio_b64:'%%%not-base64%%%'}),enc(done)];
   else if(scenario==='bad-format') queue=[enc({...chunk,format:'wav'}),enc(done)];
-  else if(scenario==='queue-overflow') queue=[enc({...chunk,frames:24000*31,audio_b64:Buffer.alloc(24000*31*2).toString('base64')}),enc(done)];
+  else if(scenario==='queue-overflow') queue=[enc({...chunk,frames:24000*31,audio_b64:'%%%invalid-base64%%%'}),enc(done)];
   else if(scenario==='no-done') queue=[enc(chunk)];
   else if(scenario==='no-chunks') queue=[enc(done)];
   else if(scenario==='duplicate-done') queue=[enc(done),enc(done)];
@@ -109,7 +109,7 @@ if(!start||!stop)throw new Error('page event handlers were not registered');
   if(scenario==='malformed' && sources.length!==0)throw new Error('malformed PCM was scheduled');
   if(scenario==='bad-base64' && sources.length!==0)throw new Error('invalid base64 PCM was scheduled');
   if(scenario==='bad-format' && !elements.get('status').textContent.includes('Неподдерживаемый формат'))throw new Error('unsupported PCM format was not rejected');
-  if(scenario==='queue-overflow' && !elements.get('status').textContent.includes('превысила 30 секунд'))throw new Error('oversized PCM queue was not rejected');
+  if(scenario==='queue-overflow' && !elements.get('status').textContent.includes('превысила 30 секунд'))throw new Error('oversized PCM queue was not rejected before base64 decoding');
   if(scenario==='bad-content-type' && !elements.get('status').textContent.includes('неожиданный Content-Type'))throw new Error('unexpected content type was not rejected');
   if(scenario==='no-done' && !elements.get('status').textContent.includes('без события done'))throw new Error('missing done was not rejected');
   if(scenario==='duplicate-done' && !elements.get('status').textContent.includes('повторное событие done'))throw new Error('duplicate done was not rejected');
