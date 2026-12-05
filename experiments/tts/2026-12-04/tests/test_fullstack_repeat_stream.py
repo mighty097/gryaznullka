@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -153,6 +154,120 @@ def test_stream_synthesize_closes_upstream_response_on_browser_disconnect(
         drill.stream_synthesize("こんにちは", ["こんにちは"], disconnect)
 
     assert response.closed is True
+
+
+@pytest.mark.parametrize(
+    "disconnect_error", [BrokenPipeError, ConnectionResetError, TimeoutError, OSError]
+)
+def test_fullstack_handler_stops_writing_and_closes_upstream_on_socket_error(
+    monkeypatch: pytest.MonkeyPatch, disconnect_error: type[OSError]
+) -> None:
+    class TrackingResponse(FakeResponse):
+        closed = False
+
+        def __exit__(self, *_args):
+            self.closed = True
+            return False
+
+    class FailingWriter:
+        writes = 0
+
+        def write(self, _value: bytes) -> None:
+            self.writes += 1
+            raise disconnect_error("downstream socket failed")
+
+        def flush(self) -> None:
+            pass
+
+    class Headers(dict):
+        pass
+
+    class TestHandler(drill.Handler):
+        def send_response(self, _status: int) -> None:
+            pass
+
+        def send_header(self, _name: str, _value: str) -> None:
+            pass
+
+        def end_headers(self) -> None:
+            pass
+
+        def log_message(self, fmt: str, *args: object) -> None:
+            logs.append(fmt % args)
+
+    chunk = {
+        "type": "chunk",
+        "index": 0,
+        "audio_b64": "AQIDBA==",
+        "sample_rate": 24000,
+        "channels": 1,
+        "frames": 2,
+        "format": "pcm_s16le",
+    }
+    response = TrackingResponse([chunk])
+    monkeypatch.setattr(drill.urllib.request, "urlopen", lambda *_args, **_kwargs: response)
+    writer = FailingWriter()
+    logs: list[str] = []
+    handler = object.__new__(TestHandler)
+    handler.path = "/api/prompt/hello/stream"
+    handler.headers = Headers({"Content-Length": len(b'{"speaker":"serena"}')})
+    handler.rfile = BytesIO(b'{"speaker":"serena"}')
+    handler.wfile = writer
+
+    handler.do_POST()
+
+    assert response.closed is True
+    assert writer.writes == 1, (
+        "handler must not retry writes or send a terminal chunk after disconnect"
+    )
+    assert logs == ["stream client disconnected"]
+
+
+def test_fullstack_handler_reports_upstream_timeout_to_connected_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Writer:
+        writes: list[bytes] = []
+
+        def write(self, value: bytes) -> None:
+            self.writes.append(value)
+
+        def flush(self) -> None:
+            pass
+
+    class Headers(dict):
+        pass
+
+    class TestHandler(drill.Handler):
+        def send_response(self, _status: int) -> None:
+            pass
+
+        def send_header(self, _name: str, _value: str) -> None:
+            pass
+
+        def end_headers(self) -> None:
+            pass
+
+        def log_message(self, _fmt: str, *_args: object) -> None:
+            pass
+
+    def upstream_timeout(*_args, **_kwargs):
+        raise TimeoutError("upstream worker read timed out")
+
+    monkeypatch.setattr(drill, "stream_synthesize", upstream_timeout)
+    writer = Writer()
+    writer.writes = []
+    handler = object.__new__(TestHandler)
+    handler.path = "/api/prompt/hello/stream"
+    handler.headers = Headers({"Content-Length": len(b'{"speaker":"serena"}')})
+    handler.rfile = BytesIO(b'{"speaker":"serena"}')
+    handler.wfile = writer
+
+    handler.do_POST()
+
+    payload = b"".join(writer.writes)
+    assert b"upstream worker read timed out" in payload
+    assert writer.writes[-1] == b"0\r\n\r\n"
 
 
 def test_fullstack_browser_stream_cancels_and_stops_queued_audio() -> None:

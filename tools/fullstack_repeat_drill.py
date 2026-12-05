@@ -41,6 +41,10 @@ DRILLS = {
 }
 
 
+class DownstreamClientDisconnected(Exception):
+    """The browser connection failed while writing a streamed response."""
+
+
 def normalize_transcript(value: str) -> str:
     value = unicodedata.normalize("NFKC", value)
     return re.sub(r"[\s\u3000、。，．！？!?「」『』（）()・…]", "", value)
@@ -307,29 +311,43 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
+            client_connected = True
 
             def emit_stream_event(event: dict) -> None:
+                nonlocal client_connected
+                if not client_connected:
+                    raise DownstreamClientDisconnected("stream client is disconnected")
                 raw = (json.dumps(event, ensure_ascii=False) + "\n").encode()
-                self.wfile.write(f"{len(raw):X}\r\n".encode() + raw + b"\r\n")
-                self.wfile.flush()
+                try:
+                    self.wfile.write(f"{len(raw):X}\r\n".encode() + raw + b"\r\n")
+                    self.wfile.flush()
+                except OSError as exc:
+                    client_connected = False
+                    raise DownstreamClientDisconnected(
+                        "stream client disconnected during write"
+                    ) from exc
 
             try:
                 stream_synthesize(
                     drill["text"], drill["variants"], emit_stream_event, speaker=speaker
                 )
-            except (BrokenPipeError, ConnectionResetError):
+            except DownstreamClientDisconnected:
                 self.log_message("stream client disconnected")
             except Exception as exc:
-                try:
-                    emit_stream_event({"type": "error", "error": f"{type(exc).__name__}: {exc}"})
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
+                if client_connected:
+                    try:
+                        emit_stream_event(
+                            {"type": "error", "error": f"{type(exc).__name__}: {exc}"}
+                        )
+                    except DownstreamClientDisconnected:
+                        self.log_message("stream client disconnected while sending error")
             finally:
-                try:
-                    self.wfile.write(b"0\r\n\r\n")
-                    self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
+                if client_connected:
+                    try:
+                        self.wfile.write(b"0\r\n\r\n")
+                        self.wfile.flush()
+                    except OSError:
+                        self.log_message("stream client disconnected during finalization")
             return
         if path.startswith("/api/prompt/"):
             drill_id = path.removeprefix("/api/prompt/")
