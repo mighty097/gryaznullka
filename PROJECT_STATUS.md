@@ -1,5 +1,11 @@
 # Project status
 
+## Текущий продуктовый этап
+
+2026-12-05: **Этап 0 → 1** — гигиена проекта и начало реализации текстового учителя.
+Голосовая лаборатория остаётся исследовательским пакетом; TTS/ASR ещё не интегрированы
+в пользовательский режим Japanese Sensei.
+
 The canonical, current implementation status is maintained in [docs/STATUS.md](docs/STATUS.md).
 
 The previous snapshot is preserved at [docs/archive/PROJECT_STATUS_2026-12-03.md](docs/archive/PROJECT_STATUS_2026-12-03.md) for historical benchmark and implementation context. Do not treat its test counts or schema versions as current.

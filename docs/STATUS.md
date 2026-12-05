@@ -1,5 +1,15 @@
 # Japanese Sensei — текущий статус
 
+## Обновление 2026-12-05 — переход к текстовому учителю
+
+- Продуктовый этап: **0 → 1**. Созданы `AGENTS.md`, `docs/ROADMAP.md`, `docs/BACKLOG.md`; заморозка `experiments/` зафиксирована в `experiments/README.md`. `docs/SPEC.md` не изменялся.
+- В `src/japanese_sensei/teacher/protocol.py` добавлен первый production-пакет контракта сегментов: `Segment`, `RussianSlot`, `TeacherTurnPlan`, `gate_japanese()` и `compose_turn()`. Код владеет действием и японскими сегментами; модель заполняет только русские слоты. JSON имеет закрытую схему, максимум один retry, затем детерминированный русский fallback.
+- Любой сегмент `source="gated"` проверяется существующим `JapaneseValidator` по allowlist unit terms и grammar IDs; при отказе он заменяется обязательным code-owned bank/template fallback. Банк и шаблоны считаются подготовленными кодом; независимая проверка преподавателем не заявляется.
+- Добавлены `tests/test_teacher_protocol.py` и `tools/measure_teacher_protocol.py`. Целевой набор — те же 40 сбалансированных кейсов v1.5 из предыдущего диагностического прогона. Live-замер `qwen3.5:4b` после двух циклов prompt-правок: **5/40 fallback после retry (12,5%)**, целевой порог ≤1% не достигнут. Остаток зафиксирован в `docs/BACKLOG.md`; ворота этапа 1 не закрыты. Замер оценивает только JSON/русские слоты, не японскую корректность, педагогику или естественность.
+- Полный локальный no-skips suite: **537 passed, 0 skipped**. Для этого прогона отсутствующая в ветке локальная JMdict DB была подключена временной read-only ссылкой на уже существующий словарь; ссылка удалена после теста. Learner DB и backups не открывались на запись и не менялись.
+- `ruff check src tests tools/measure_teacher_protocol.py`, `ruff format --check src tests tools/measure_teacher_protocol.py`, `compileall`, `uv lock --check`, `uv pip check` и `git diff --check` прошли. Отдельный `ruff check .` выявил 132 прежних lint-замечания в замороженном `experiments/`; эти файлы не изменялись. CI workflow всё ещё запускает repo-wide Ruff, это отдельный backlog-риск.
+- Текущая ветка `tts-research-2026-12-04` остаётся на месте; она на 46 коммитов впереди `main`. Merge/cherry-pick, commit, push и изменение visibility не выполнялись.
+
 **Срез:** 2026-12-04 (backup/restore, LaunchAgent and model-provenance reliability pass)\
 **Авторитет требований:** `docs/SPEC.md` — исходная спецификация продукта; опубликована в репозитории по согласованному объёму публикации.\
 **Независимая проверка:** полный аудит от 2026-12-04 доступен в Library под именем `IMPLEMENTATION_HANDOFF_2026-12-04.md` (в handoff ранее назывался `EXPERT_AUDIT_2026-12-04.md`). Он проверял опубликованный снимок `0fda8c0`, а не нынешнее локальное дерево. Все D-1—D-18 ниже повторно сверены с этим документом и текущим кодом; исходная нумерация и смысл замечаний сохранены.
