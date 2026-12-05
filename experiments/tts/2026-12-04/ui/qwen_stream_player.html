@@ -76,8 +76,13 @@ function schedulePcm16(event) {
   if (queuedSeconds + chunkSeconds > MAX_QUEUED_SECONDS) {
     throw new Error(`Очередь аудио превысила ${MAX_QUEUED_SECONDS} секунд`);
   }
+  const expectedBytes = event.frames * event.channels * 2;
+  const expectedBase64Length = 4 * Math.ceil(expectedBytes / 3);
+  if (event.audio_b64.length !== expectedBase64Length) {
+    throw new Error('Размер base64 не совпадает с заявленным PCM');
+  }
   const binary = atob(event.audio_b64);
-  if (binary.length !== event.frames * event.channels * 2) {
+  if (binary.length !== expectedBytes) {
     throw new Error(`Размер PCM не совпадает с frames (${binary.length} bytes)`);
   }
   const bytes = new Uint8Array(binary.length);

@@ -187,3 +187,12 @@ def test_server_traceback_log_failure_does_not_mask_active_exception(monkeypatch
     error = TimeoutError("original socket timeout")
     assert SERVER.log_private_exception(error) is False
     assert str(error) == "original socket timeout"
+
+
+def test_public_stream_error_does_not_expose_local_exception_path() -> None:
+    error = RuntimeError("failed to load /Users/private-user/model/config.json")
+    public = SERVER.public_stream_error(error)
+    assert "RuntimeError" in public
+    assert "приватном журнале" in public
+    assert "/Users/" not in public
+    assert "config.json" not in public

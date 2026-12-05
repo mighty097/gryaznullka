@@ -24,6 +24,9 @@ for (const element of elements.values()) {
 }
 elements.get('stop').disabled = true;
 global.document = {getElementById: id => elements.get(id)};
+let atobCalls = 0;
+const decodeBase64 = global.atob.bind(global);
+global.atob = value => { atobCalls++; return decodeBase64(value); };
 const sources = [];
 let reader;
 let fetchSignal;
@@ -54,6 +57,7 @@ global.fetch = async (_url, options) => {
   if(scenario==='success' || scenario==='stop-after-done' || scenario==='restart-after-done') queue=[enc(chunk),enc(done)];
   else if(scenario==='malformed') queue=[enc({...chunk,audio_b64:'AQI='}),enc(done)];
   else if(scenario==='bad-base64') queue=[enc({...chunk,audio_b64:'%%%not-base64%%%'}),enc(done)];
+  else if(scenario==='base64-size-mismatch') queue=[enc({...chunk,audio_b64:'A'.repeat(1000000)}),enc(done)];
   else if(scenario==='bad-format') queue=[enc({...chunk,format:'wav'}),enc(done)];
   else if(scenario==='queue-overflow') queue=[enc({...chunk,frames:24000*31,audio_b64:'%%%invalid-base64%%%'}),enc(done)];
   else if(scenario==='no-done') queue=[enc(chunk)];
@@ -127,6 +131,7 @@ if(!start||!stop)throw new Error('page event handlers were not registered');
   if(scenario==='resume-fail' && fetchCalls!==0)throw new Error('fetch should not run when AudioContext resume fails');
   if(scenario==='malformed' && sources.length!==0)throw new Error('malformed PCM was scheduled');
   if(scenario==='bad-base64' && sources.length!==0)throw new Error('invalid base64 PCM was scheduled');
+  if(scenario==='base64-size-mismatch' && (!elements.get('status').textContent.includes('Размер base64') || atobCalls!==0))throw new Error('oversized base64 payload was decoded before its declared PCM length was checked');
   if(scenario==='bad-format' && !elements.get('status').textContent.includes('Неподдерживаемый формат'))throw new Error('unsupported PCM format was not rejected');
   if(scenario==='queue-overflow' && !elements.get('status').textContent.includes('превысила 30 секунд'))throw new Error('oversized PCM queue was not rejected before base64 decoding');
   if(scenario==='bad-content-type' && !elements.get('status').textContent.includes('неожиданный Content-Type'))throw new Error('unexpected content type was not rejected');
@@ -156,6 +161,7 @@ if(!start||!stop)throw new Error('page event handlers were not registered');
         "resume-fail",
         "malformed",
         "bad-base64",
+        "base64-size-mismatch",
         "bad-format",
         "queue-overflow",
         "bad-content-type",

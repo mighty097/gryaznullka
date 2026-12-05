@@ -238,7 +238,7 @@ def test_http_endpoint_reports_worker_io_failure_to_connected_client(monkeypatch
         )
         with urllib.request.urlopen(request, timeout=5) as response:
             events = [json.loads(line) for line in response.read().decode().splitlines()]
-        assert events == [{"type": "error", "error": "WorkerIOError: Qwen worker I/O failure"}]
+        assert events == [{"type": "error", "error": "WorkerIOError: ошибка обмена с TTS worker"}]
     finally:
         httpd.shutdown()
         httpd.server_close()
@@ -421,6 +421,70 @@ def test_worker_log_rotates_bounded_history(monkeypatch, tmp_path) -> None:
         handle.close()
 
 
+def test_oversized_worker_log_falls_back_when_rotation_is_denied(monkeypatch, tmp_path) -> None:
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    current = logs / "qwen-worker.log"
+    current.write_text("existing log must remain unchanged", encoding="utf-8")
+    monkeypatch.setattr(server, "LOGS", logs)
+    monkeypatch.setattr(server, "WORKER_LOG_MAX_BYTES", 8)
+
+    def deny_rotation(*_args, **_kwargs):
+        raise PermissionError("simulated rotation denied")
+
+    monkeypatch.setattr(server.os, "replace", deny_rotation)
+    handle = server.open_worker_log("qwen")
+    try:
+        assert handle.name == os.devnull
+        assert current.read_text(encoding="utf-8") == "existing log must remain unchanged"
+    finally:
+        handle.close()
+
+
+def test_stream_handler_hides_private_exception_text_from_browser(monkeypatch) -> None:
+    class Writer:
+        writes: list[bytes] = []
+
+        def write(self, value: bytes) -> None:
+            self.writes.append(value)
+
+        def flush(self) -> None:
+            pass
+
+    class TestHandler(server.Handler):
+        def send_response(self, _status: int) -> None:
+            pass
+
+        def send_header(self, _name: str, _value: str) -> None:
+            pass
+
+        def end_headers(self) -> None:
+            pass
+
+    body = json.dumps({"engine": "qwen", "text": "こんにちは"}).encode()
+    handler = object.__new__(TestHandler)
+    handler.path = "/synthesize-stream"
+    handler.headers = {"Content-Length": str(len(body))}
+    handler.rfile = io.BytesIO(body)
+    writer = Writer()
+    writer.writes = []
+    handler.wfile = writer
+    logged: list[BaseException] = []
+
+    def fail_stream(*_args, **_kwargs):
+        raise RuntimeError("failed to load /Users/private-user/model/config.json")
+
+    monkeypatch.setattr(server, "worker_synthesize_stream", fail_stream)
+    monkeypatch.setattr(server, "log_private_exception", lambda exc: logged.append(exc) or True)
+    handler.do_POST()
+
+    payload = b"".join(writer.writes)
+    assert logged and isinstance(logged[0], RuntimeError)
+    assert b"/Users/private-user" not in payload
+    assert "приватном журнале".encode() in payload
+    assert writer.writes[-1] == b"0\r\n\r\n"
+
+
 def test_worker_log_storage_failure_falls_back_without_blocking_worker(
     monkeypatch, tmp_path
 ) -> None:
@@ -570,3 +634,13 @@ def test_http_access_log_records_safe_request_context(capsys) -> None:
     assert "referer_path='/stream-player'" in logged
     assert "fetch_dest='empty'" in logged
     assert "private=value" not in logged
+
+
+def test_http_access_log_failure_does_not_escape_handler(monkeypatch) -> None:
+    def fail_print(*_args, **_kwargs):
+        raise OSError("simulated full access-log volume")
+
+    monkeypatch.setattr("builtins.print", fail_print)
+    handler = object.__new__(server.Handler)
+    handler.headers = {"User-Agent": "test", "Referer": "", "Sec-Fetch-Dest": "empty"}
+    server.Handler.log_message(handler, '"%s" %s', "GET /health HTTP/1.1", 200)

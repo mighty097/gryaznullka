@@ -8,6 +8,7 @@ import json
 import re
 import sys
 import time
+import traceback
 import unicodedata
 import urllib.request
 import wave
@@ -43,6 +44,25 @@ DRILLS = {
 
 class DownstreamClientDisconnected(Exception):
     """The browser connection failed while writing a streamed response."""
+
+
+def log_private_exception(exc: BaseException) -> bool:
+    """Best-effort local traceback; a broken log must not mask stream failure."""
+    try:
+        traceback.print_exception(type(exc), exc, exc.__traceback__, file=sys.stderr)
+        sys.stderr.flush()
+    except Exception:
+        return False
+    return True
+
+
+def public_stream_error(exc: BaseException) -> str:
+    """Do not forward arbitrary upstream exception text or local paths to browsers."""
+    if isinstance(exc, TimeoutError):
+        detail = "истекло время ожидания upstream-потока"
+    else:
+        detail = "ошибка потокового тренажёра; подробности в локальном журнале"
+    return f"{type(exc).__name__}: {detail}"
 
 
 def normalize_transcript(value: str) -> str:
@@ -335,10 +355,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.log_message("stream client disconnected")
             except Exception as exc:
                 if client_connected:
+                    log_private_exception(exc)
                     try:
-                        emit_stream_event(
-                            {"type": "error", "error": f"{type(exc).__name__}: {exc}"}
-                        )
+                        emit_stream_event({"type": "error", "error": public_stream_error(exc)})
                     except DownstreamClientDisconnected:
                         self.log_message("stream client disconnected while sending error")
             finally:
@@ -423,7 +442,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(404, {"error": "not found"})
 
     def log_message(self, fmt: str, *args: object) -> None:
-        print(f"[fullstack] {self.address_string()} - {fmt % args}", flush=True)
+        try:
+            print(f"[fullstack] {self.address_string()} - {fmt % args}", flush=True)
+        except Exception:
+            # Request/error logging must not break the proxy response on a full disk.
+            pass
 
 
 def main() -> int:

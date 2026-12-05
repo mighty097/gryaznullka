@@ -266,7 +266,7 @@ def test_fullstack_handler_reports_upstream_timeout_to_connected_client(
     handler.do_POST()
 
     payload = b"".join(writer.writes)
-    assert b"upstream worker read timed out" in payload
+    assert "истекло время ожидания upstream-потока".encode() in payload
     assert writer.writes[-1] == b"0\r\n\r\n"
 
 
@@ -283,9 +283,92 @@ def test_fullstack_browser_stream_cancels_and_stops_queued_audio() -> None:
     assert "Поток завершился без PCM-чанков" in page
     assert "HTTP-ответ не содержит потокового тела" in page
     queue_guard = page.index("queuedSeconds + chunkSeconds > MAX_QUEUED_SECONDS")
-    assert queue_guard < page.index("const binary = atob(event.audio_b64)")
+    base64_guard = page.index("event.audio_b64.length !== expectedBase64Length")
+    decode = page.index("const binary = atob(event.audio_b64)")
+    assert queue_guard < base64_guard < decode
     assert queue_guard < page.index("playbackContext.createBuffer")
     read_guard = page.index("const {value, done} = await reader.read();")
     stopped_guard = page.index("if (userStopped) return;", read_guard)
     decode_chunk = page.index("pending += decoder.decode(value, {stream:true});", read_guard)
     assert read_guard < stopped_guard < decode_chunk
+
+
+def test_fullstack_stream_error_hides_private_exception_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Writer:
+        writes: list[bytes] = []
+
+        def write(self, value: bytes) -> None:
+            self.writes.append(value)
+
+        def flush(self) -> None:
+            pass
+
+    class Headers(dict):
+        pass
+
+    class TestHandler(drill.Handler):
+        def send_response(self, _status: int) -> None:
+            pass
+
+        def send_header(self, _name: str, _value: str) -> None:
+            pass
+
+        def end_headers(self) -> None:
+            pass
+
+        def log_message(self, _fmt: str, *_args: object) -> None:
+            pass
+
+    monkeypatch.setattr(
+        drill,
+        "stream_synthesize",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            RuntimeError("failed to load /Users/private-user/model/config.json")
+        ),
+    )
+    logged: list[BaseException] = []
+    monkeypatch.setattr(drill, "log_private_exception", lambda exc: logged.append(exc) or True)
+    writer = Writer()
+    writer.writes = []
+    body = b'{"speaker":"serena"}'
+    handler = object.__new__(TestHandler)
+    handler.path = "/api/prompt/hello/stream"
+    handler.headers = Headers({"Content-Length": str(len(body))})
+    handler.rfile = BytesIO(body)
+    handler.wfile = writer
+
+    handler.do_POST()
+
+    payload = b"".join(writer.writes)
+    assert logged and isinstance(logged[0], RuntimeError)
+    assert b"/Users/private-user" not in payload
+    assert "локальном журнале".encode() in payload
+    assert writer.writes[-1] == b"0\r\n\r\n"
+
+
+def test_fullstack_access_log_failure_does_not_escape_handler(monkeypatch) -> None:
+    class BrokenLog:
+        def write(self, _value: str) -> None:
+            raise OSError("simulated full proxy log")
+
+        def flush(self) -> None:
+            raise AssertionError("flush must not run after write failure")
+
+    monkeypatch.setattr(drill.sys, "stdout", BrokenLog())
+    handler = object.__new__(drill.Handler)
+    handler.client_address = ("127.0.0.1", 12345)
+    drill.Handler.log_message(handler, '"%s" %s', "GET /health HTTP/1.1", 200)
+
+
+def test_fullstack_traceback_log_failure_does_not_escape(monkeypatch) -> None:
+    class BrokenLog:
+        def write(self, _value: str) -> None:
+            raise OSError("simulated full traceback log")
+
+        def flush(self) -> None:
+            raise AssertionError("flush must not run after write failure")
+
+    monkeypatch.setattr(drill.sys, "stderr", BrokenLog())
+    assert drill.log_private_exception(RuntimeError("original upstream failure")) is False

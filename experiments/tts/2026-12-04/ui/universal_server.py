@@ -128,27 +128,50 @@ def log_private_exception(exc):
     return True
 
 
+def public_stream_error(exc):
+    """Keep worker/server exception text and local paths out of NDJSON responses."""
+    if isinstance(exc, TimeoutError):
+        detail = "истекло время ожидания потоковой генерации"
+    elif isinstance(exc, WorkerIOError):
+        detail = "ошибка обмена с TTS worker"
+    else:
+        detail = "ошибка потоковой генерации; подробности в приватном журнале"
+    return f"{type(exc).__name__}: {detail}"
+
+
+def discard_worker_log():
+    try:
+        return open(os.devnull, "a", encoding="utf-8")
+    except OSError:
+        return None
+
+
 def open_worker_log(engine):
     """Open a bounded private log, falling back to /dev/null if storage fails."""
     path = LOGS / f"{engine}-worker.log"
+    rotation_required = False
     try:
         LOGS.mkdir(parents=True, exist_ok=True)
-        if path.exists() and path.stat().st_size >= WORKER_LOG_MAX_BYTES:
+        if path.exists():
+            rotation_required = path.stat().st_size >= WORKER_LOG_MAX_BYTES
+        if rotation_required:
             for index in range(WORKER_LOG_BACKUP_COUNT, 0, -1):
                 source = path if index == 1 else path.with_name(f"{path.name}.{index - 1}")
                 target = path.with_name(f"{path.name}.{index}")
                 if source.exists():
                     os.replace(source, target)
     except OSError:
-        # Rotation is best-effort; retain the current log if it can still be opened.
-        pass
+        # Never append indefinitely to an already oversized file if rotation fails.
+        if rotation_required:
+            try:
+                if path.exists() and path.stat().st_size >= WORKER_LOG_MAX_BYTES:
+                    return discard_worker_log()
+            except OSError:
+                return discard_worker_log()
     try:
         return path.open("a", encoding="utf-8")
     except OSError:
-        try:
-            return open(os.devnull, "a", encoding="utf-8")
-        except OSError:
-            return None
+        return discard_worker_log()
 
 
 def stop_worker():
@@ -380,14 +403,18 @@ class Handler(BaseHTTPRequestHandler):
         referer = headers.get("Referer", "") if headers else ""
         referer_path = urllib.parse.urlsplit(referer).path[:160]
         fetch_dest = headers.get("Sec-Fetch-Dest", "-") if headers else "-"
-        print(
-            "[HTTP]",
-            fmt % args,
-            f"ua={user_agent[:120]!r}",
-            f"referer_path={referer_path!r}",
-            f"fetch_dest={fetch_dest[:32]!r}",
-            flush=True,
-        )
+        try:
+            print(
+                "[HTTP]",
+                fmt % args,
+                f"ua={user_agent[:120]!r}",
+                f"referer_path={referer_path!r}",
+                f"fetch_dest={fetch_dest[:32]!r}",
+                flush=True,
+            )
+        except Exception:
+            # Access logging is best-effort; ENOSPC/closed stderr must not abort HTTP.
+            pass
 
     def send_json(self, status, data):
         raw = json.dumps(data, ensure_ascii=False).encode()
@@ -558,8 +585,9 @@ class Handler(BaseHTTPRequestHandler):
                     print("[HTTP] streaming client disconnected", flush=True)
                 except Exception as exc:
                     if client_connected:
+                        log_private_exception(exc)
                         try:
-                            emit_event({"type": "error", "error": f"{type(exc).__name__}: {exc}"})
+                            emit_event({"type": "error", "error": public_stream_error(exc)})
                         except DownstreamClientDisconnected:
                             client_connected = False
                 finally:
