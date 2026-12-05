@@ -485,7 +485,9 @@ def test_stream_handler_hides_private_exception_text_from_browser(monkeypatch) -
     assert writer.writes[-1] == b"0\r\n\r\n"
 
 
-def test_non_stream_handler_hides_private_exception_text_from_browser(monkeypatch) -> None:
+def test_non_stream_handler_hides_private_exception_text_from_browser_even_if_logging_fails(
+    monkeypatch,
+) -> None:
     class Writer:
         def __init__(self) -> None:
             self.writes: list[bytes] = []
@@ -519,7 +521,12 @@ def test_non_stream_handler_hides_private_exception_text_from_browser(monkeypatc
         raise RuntimeError("failed to load /Users/private-user/model/config.json")
 
     monkeypatch.setattr(server, "worker_synthesize", fail_synthesis)
-    monkeypatch.setattr(server, "log_private_exception", lambda exc: logged.append(exc) or True)
+
+    def record_exception(exc: BaseException) -> bool:
+        logged.append(exc)
+        return False
+
+    monkeypatch.setattr(server, "log_private_exception", record_exception)
     handler.do_POST()
 
     payload = b"".join(writer.writes)
