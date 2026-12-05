@@ -915,6 +915,68 @@ def test_stop_worker_logs_terminate_and_kill_failures_without_dropping_reference
     assert "PermissionError: synthetic kill denied" in server_log.getvalue()
 
 
+@pytest.mark.parametrize("poll_failure_call", [1, 2])
+def test_stop_worker_poll_failure_keeps_uncertain_worker_quarantined(
+    monkeypatch, poll_failure_call: int
+) -> None:
+    class UncertainWorker:
+        stdin = FakeStdin()
+        stdout = io.BytesIO()
+
+        def __init__(self) -> None:
+            self.poll_calls = 0
+
+        def poll(self):
+            self.poll_calls += 1
+            if self.poll_calls == poll_failure_call:
+                raise OSError("synthetic waitpid status unavailable")
+            return None
+
+        def terminate(self):
+            pass
+
+        def kill(self):
+            pass
+
+        def wait(self, timeout):
+            raise server.subprocess.TimeoutExpired("qwen_worker", timeout)
+
+    process = UncertainWorker()
+    log = io.StringIO()
+    server_log = io.StringIO()
+    ready = {"type": "ready", "load_seconds": 1.0}
+    monkeypatch.setattr(server, "worker", process)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_ready", ready)
+    monkeypatch.setattr(server, "worker_log", log)
+    monkeypatch.setattr(server.sys, "stderr", server_log)
+    monkeypatch.setattr(server, "worker_stop_failed", False)
+
+    try:
+        stop_result = server.stop_worker()
+    except OSError:
+        stop_result = None
+    if stop_result is None:
+        # On the pre-fix path, a later successful poll incorrectly reuses the
+        # stale ready state because the failed stop never set the guard.
+        with pytest.raises(RuntimeError, match="неудачной остановки"):
+            server.ensure_worker("qwen")
+    else:
+        assert stop_result is False
+        with pytest.raises(RuntimeError, match="неудачной остановки"):
+            server.ensure_worker("qwen")
+
+    assert server.worker is process
+    assert server.worker_log is log
+    assert not log.closed
+    assert not process.stdin.closed
+    assert not process.stdout.closed
+    assert server.worker_stop_failed is True
+    assert "OSError: synthetic waitpid status unavailable" in server_log.getvalue()
+
+    assert server.worker is process
+
+
 @pytest.mark.parametrize("terminator", [b"", b"\n"])
 def test_worker_stream_rejects_oversized_jsonl_record_and_stops_worker(
     monkeypatch, terminator: bytes

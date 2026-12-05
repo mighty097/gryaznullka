@@ -194,11 +194,17 @@ def stop_worker():
     global worker, worker_engine, worker_log, worker_ready, worker_stdout_buffer
     global worker_stop_failed
     process = worker
-    if process is not None and process.poll() is None:
+    try:
+        process_running = process is not None and process.poll() is None
+    except OSError as exc:
+        log_private_exception(exc)
+        worker_stop_failed = True
+        return False
+    if process_running:
         try:
             process.terminate()
-        except OSError:
-            pass
+        except OSError as exc:
+            log_private_exception(exc)
         try:
             process.wait(timeout=8)
         except (OSError, subprocess.TimeoutExpired) as terminate_error:
@@ -212,13 +218,18 @@ def stop_worker():
                 process.wait(timeout=3)
             except (OSError, subprocess.TimeoutExpired) as exc:
                 kill_wait_error = exc
-            if process.poll() is None:
-                log_private_exception(terminate_error)
-                if kill_error is not None:
-                    log_private_exception(kill_error)
-                if kill_wait_error is not None:
-                    log_private_exception(kill_wait_error)
-        if process.poll() is None:
+            log_private_exception(terminate_error)
+            if kill_error is not None:
+                log_private_exception(kill_error)
+            if kill_wait_error is not None:
+                log_private_exception(kill_wait_error)
+        try:
+            process_running = process.poll() is None
+        except OSError as exc:
+            log_private_exception(exc)
+            worker_stop_failed = True
+            return False
+        if process_running:
             # Keep the process and log references: starting another MLX worker
             # here could leave an orphan consuming memory beside its replacement.
             worker_stop_failed = True
@@ -350,9 +361,9 @@ def read_worker_line(downstream_socket=None, timeout=None):
 
 def ensure_worker(engine, downstream_socket=None, timeout=None):
     global worker, worker_engine, worker_log, worker_ready, worker_stdout_buffer
+    if worker is not None and worker_stop_failed:
+        raise RuntimeError("Предыдущий worker всё ещё жив после неудачной остановки")
     if worker is not None and worker.poll() is None:
-        if worker_stop_failed:
-            raise RuntimeError("Предыдущий worker всё ещё жив после неудачной остановки")
         if worker_engine == engine:
             return worker_ready
     if not stop_worker():
@@ -417,6 +428,7 @@ def worker_synthesize(engine, payload):
     with worker_lock:
         started = (
             worker is None
+            or worker_stop_failed
             or worker_engine != engine
             or (worker is not None and worker.poll() is not None)
         )
@@ -483,6 +495,7 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
         try:
             started = (
                 worker is None
+                or worker_stop_failed
                 or worker_engine != engine
                 or (worker is not None and worker.poll() is not None)
             )
