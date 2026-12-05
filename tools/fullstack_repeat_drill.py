@@ -4,6 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import http.client
+import io
 import json
 import re
 import select
@@ -167,6 +170,137 @@ def public_stream_error(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {detail}"
 
 
+class _PrefixedSocketRaw(io.RawIOBase):
+    """Expose bytes read while waiting for HTTP headers, then the live socket."""
+
+    def __init__(self, sock: socket.socket, prefix: bytes) -> None:
+        self._sock = sock
+        self._prefix = bytearray(prefix)
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, target) -> int:
+        if self._prefix:
+            count = min(len(target), len(self._prefix))
+            target[:count] = self._prefix[:count]
+            del self._prefix[:count]
+            return count
+        data = self._sock.recv(len(target))
+        if not data:
+            return 0
+        target[: len(data)] = data
+        return len(data)
+
+    def close(self) -> None:
+        if not self.closed:
+            self._sock.close()
+        super().close()
+
+
+class _PrefixedSocket:
+    """Minimal socket facade required by http.client.HTTPResponse."""
+
+    def __init__(self, sock: socket.socket, prefix: bytes) -> None:
+        self.sock = sock
+        self.prefix = prefix
+
+    def makefile(self, mode: str):
+        if mode != "rb":
+            raise ValueError("upstream response requires a binary read stream")
+        return io.BufferedReader(_PrefixedSocketRaw(self.sock, self.prefix))
+
+
+@contextlib.contextmanager
+def open_upstream_stream_response(request, downstream_socket, timeout: float = 180):
+    """Open a local HTTP stream while remaining cancellable during header wait."""
+    parsed = urlparse(request.full_url)
+    if parsed.scheme != "http" or not parsed.hostname:
+        raise ValueError("streaming upstream must use a local HTTP URL")
+    connection = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=timeout)
+    response = None
+    try:
+        selector = parsed.path or "/"
+        if parsed.query:
+            selector += "?" + parsed.query
+        connection.request(
+            request.get_method(),
+            selector,
+            body=request.data,
+            headers=dict(request.header_items()),
+        )
+        upstream_socket = connection.sock
+        if upstream_socket is None:
+            raise OSError("upstream connection did not expose a socket")
+        upstream_socket.setblocking(False)
+        pending = bytearray()
+        deadline = time.monotonic() + timeout
+        while b"\r\n\r\n" not in pending:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("upstream response header wait timed out")
+            read_fds = [upstream_socket]
+            if downstream_socket is not None:
+                read_fds.append(downstream_socket)
+            try:
+                readable, _, exceptional = select.select(
+                    read_fds,
+                    [],
+                    [downstream_socket] if downstream_socket is not None else [],
+                    remaining,
+                )
+            except (OSError, ValueError) as exc:
+                if downstream_socket is not None and downstream_socket_is_closed(downstream_socket):
+                    raise DownstreamClientDisconnected(
+                        "downstream socket failed while waiting for upstream headers"
+                    ) from exc
+                raise
+            if not readable:
+                raise TimeoutError("upstream response header wait timed out")
+            if downstream_socket is not None and (
+                downstream_socket in readable or downstream_socket in exceptional
+            ):
+                try:
+                    downstream_data = downstream_socket.recv(
+                        65536, getattr(socket, "MSG_DONTWAIT", 0)
+                    )
+                except BlockingIOError:
+                    downstream_data = b"connected"
+                except OSError as exc:
+                    raise DownstreamClientDisconnected(
+                        "downstream socket closed while waiting for upstream headers"
+                    ) from exc
+                if not downstream_data:
+                    raise DownstreamClientDisconnected(
+                        "downstream client disconnected while waiting for upstream headers"
+                    )
+                # Discard pipelined request bytes; continue watching for FIN.
+            if upstream_socket in readable:
+                try:
+                    data = upstream_socket.recv(65536)
+                except BlockingIOError:
+                    continue
+                if not data:
+                    raise http.client.RemoteDisconnected(
+                        "upstream closed before sending response headers"
+                    )
+                pending.extend(data)
+                if len(pending) > 65536:
+                    raise http.client.HTTPException("upstream response headers exceed 64 KiB")
+                deadline = time.monotonic() + timeout
+
+        upstream_socket.settimeout(timeout)
+        response = http.client.HTTPResponse(
+            _PrefixedSocket(upstream_socket, bytes(pending)), method=request.get_method()
+        )
+        response.begin()
+        yield response
+    finally:
+        if response is not None:
+            response.close()
+        connection.close()
+
+
 def normalize_transcript(value: str) -> str:
     value = unicodedata.normalize("NFKC", value)
     return re.sub(r"[\s\u3000、。，．！？!?「」『』（）()・…]", "", value)
@@ -279,7 +413,12 @@ def stream_synthesize(
         method="POST",
     )
     meta = None
-    with urllib.request.urlopen(request, timeout=180) as response:
+    response_context = (
+        open_upstream_stream_response(request, downstream_socket, timeout=180)
+        if downstream_socket is not None
+        else urllib.request.urlopen(request, timeout=180)
+    )
+    with response_context as response:
         if response.status != 200:
             raise RuntimeError(f"Qwen streaming backend returned HTTP {response.status}")
         upstream_lines = (

@@ -526,6 +526,13 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
             log_private_exception(exc)
             stop_worker()
             raise
+        except UnicodeError as exc:
+            # A newline-terminated record with invalid UTF-8 is a protocol
+            # failure just like malformed JSON. Do not leave buffered records
+            # available to be misattributed to the next synthesis request.
+            log_private_exception(exc)
+            stop_worker()
+            raise RuntimeError("Qwen worker emitted invalid UTF-8 protocol data") from exc
         except OSError as exc:
             # Keep worker-pipe/startup failures distinct from downstream socket
             # failures so the HTTP handler can report an upstream stream error.

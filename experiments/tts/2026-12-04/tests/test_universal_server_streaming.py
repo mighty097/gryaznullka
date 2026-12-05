@@ -134,6 +134,7 @@ def test_unexpected_worker_stream_event_invalidates_worker_protocol_state(
     def invalidate_worker() -> None:
         stopped.append(True)
         SERVER.worker = None
+        SERVER.worker_stdout_buffer.clear()
 
     monkeypatch.setattr(SERVER, "stop_worker", invalidate_worker)
 
@@ -142,6 +143,126 @@ def test_unexpected_worker_stream_event_invalidates_worker_protocol_state(
 
     assert stopped == [True]
     assert SERVER.worker is None
+
+
+def test_invalid_utf8_worker_record_invalidates_stream_protocol_state(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    audio = tmp_path / "stale.wav"
+    audio.write_bytes(b"RIFF-test")
+    stale_done = {"type": "done", "ok": True, "meta": {}, "wav_path": str(audio)}
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        stdin = FakeInput()
+
+        @staticmethod
+        def poll():
+            return None
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    stopped: list[bool] = []
+    logged: list[BaseException] = []
+
+    def invalidate_worker() -> None:
+        stopped.append(True)
+        SERVER.worker = None
+        SERVER.worker_stdout_buffer.clear()
+
+    monkeypatch.setattr(SERVER, "BASE", tmp_path)
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: SERVER.worker_ready)
+    monkeypatch.setattr(SERVER, "stop_worker", invalidate_worker)
+    monkeypatch.setattr(SERVER, "log_private_exception", lambda exc: logged.append(exc) or True)
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        os.write(write_fd, b'{"type":"chunk","audio":"\xff"}\n')
+        os.write(write_fd, (json.dumps(stale_done) + "\n").encode())
+        with pytest.raises(RuntimeError, match="invalid UTF-8") as raised:
+            SERVER.worker_synthesize_stream(
+                "qwen", {"text": "こんにちは"}, lambda _event: None, downstream_socket=downstream
+            )
+        assert isinstance(raised.value.__cause__, UnicodeDecodeError)
+        assert logged and isinstance(logged[0], UnicodeDecodeError)
+        assert "invalid UTF-8" not in SERVER.public_stream_error(raised.value)
+        assert stopped == [True]
+        assert SERVER.worker is None
+        assert SERVER.worker_stdout_buffer == b""
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        os.close(write_fd)
+        stdout.close()
+        SERVER.worker_stdout_buffer.clear()
+
+
+def test_invalid_utf8_worker_ready_record_allows_only_a_fresh_worker(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class Process:
+        def __init__(self, stdout) -> None:
+            self.stdin = FakeInput()
+            self.stdout = stdout
+            self.returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self) -> None:
+            self.returncode = 0
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def kill(self) -> None:
+            self.returncode = -9
+
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    processes = []
+    for record in (b"\xff\n", b'{"type":"ready","load_seconds":0.1}\n'):
+        read_fd, write_fd = os.pipe()
+        stdout = os.fdopen(read_fd, "rb", buffering=0)
+        os.write(write_fd, record)
+        os.close(write_fd)
+        processes.append(Process(stdout))
+
+    launches: list[list[str]] = []
+
+    def fake_popen(args, **_kwargs):
+        launches.append(args)
+        return processes.pop(0)
+
+    monkeypatch.setattr(SERVER, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(SERVER.subprocess, "Popen", fake_popen)
+    monkeypatch.setattr(SERVER, "open_worker_log", lambda _engine: None)
+    monkeypatch.setattr(SERVER, "worker", None)
+    monkeypatch.setattr(SERVER, "worker_engine", None)
+    monkeypatch.setattr(SERVER, "worker_log", None)
+    monkeypatch.setattr(SERVER, "worker_ready", None)
+    monkeypatch.setattr(SERVER, "worker_stop_failed", False)
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        with pytest.raises(RuntimeError, match="invalid UTF-8") as raised:
+            SERVER.worker_synthesize_stream("qwen", {"text": "こんにちは"}, lambda _event: None)
+        assert isinstance(raised.value.__cause__, UnicodeDecodeError)
+        assert SERVER.worker is None
+        assert SERVER.worker_engine is None
+        assert SERVER.worker_ready is None
+        ready = SERVER.ensure_worker("qwen")
+        assert ready["type"] == "ready"
+        assert len(launches) == 2
+        assert len(processes) == 0
+    finally:
+        SERVER.stop_worker()
+        SERVER.worker_stdout_buffer.clear()
 
 
 @pytest.mark.parametrize(

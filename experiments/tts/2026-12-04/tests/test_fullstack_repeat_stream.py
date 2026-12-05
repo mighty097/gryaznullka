@@ -87,6 +87,155 @@ def test_stream_synthesize_rejects_unknown_speaker_before_network(monkeypatch) -
         )
 
 
+def test_stream_synthesize_observes_disconnect_while_waiting_for_upstream_headers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    downstream, downstream_peer = socket.socketpair()
+    entered = threading.Event()
+    release = threading.Event()
+    upstream_closed = threading.Event()
+
+    class DelayedHeadersHandler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            entered.set()
+            release.wait(2)
+            self.connection.settimeout(1)
+            if self.connection.recv(1) == b"":
+                upstream_closed.set()
+
+        def log_message(self, _fmt: str, *_args: object) -> None:
+            pass
+
+    upstream_server = HTTPServer(("127.0.0.1", 0), DelayedHeadersHandler)
+    upstream_thread = threading.Thread(target=upstream_server.serve_forever, daemon=True)
+    upstream_thread.start()
+    monkeypatch.setattr(drill, "TTS_STREAM_URL", f"http://127.0.0.1:{upstream_server.server_port}")
+    monkeypatch.setattr(drill, "transcribe", lambda _audio: pytest.fail("ASR after disconnect"))
+    failures: list[BaseException] = []
+
+    def run_stream() -> None:
+        try:
+            drill.stream_synthesize(
+                "こんにちは", ["こんにちは"], lambda _event: None, downstream_socket=downstream
+            )
+        except BaseException as exc:
+            failures.append(exc)
+
+    thread = threading.Thread(target=run_stream, daemon=True)
+    thread.start()
+    try:
+        assert entered.wait(1)
+        downstream_peer.close()
+        thread.join(1)
+        assert not thread.is_alive(), "header wait did not observe downstream EOF"
+        assert failures and isinstance(failures[0], drill.DownstreamClientDisconnected)
+        release.set()
+        assert upstream_closed.wait(1), "proxy did not close upstream while cancelling header wait"
+    finally:
+        release.set()
+        thread.join(2)
+        upstream_server.shutdown()
+        upstream_server.server_close()
+        upstream_thread.join(2)
+        downstream.close()
+        downstream_peer.close()
+        assert not thread.is_alive(), "stream thread did not exit after header-wait cancellation"
+
+
+@pytest.mark.parametrize("transfer_mode", ["close-delimited", "chunked"])
+def test_upstream_header_wait_reader_preserves_body_framing(
+    transfer_mode: str,
+) -> None:
+    expected = b'{"type":"done","meta":{}}\n'
+
+    class FramedHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            if transfer_mode == "chunked":
+                self.send_header("Transfer-Encoding", "chunked")
+            else:
+                self.send_header("Connection", "close")
+                self.close_connection = True
+            self.end_headers()
+            if transfer_mode == "chunked":
+                self.wfile.write(f"{len(expected):X}\r\n".encode() + expected + b"\r\n0\r\n\r\n")
+            else:
+                self.wfile.write(expected)
+            self.wfile.flush()
+
+        def log_message(self, _fmt: str, *_args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), FramedHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    downstream, downstream_peer = socket.socketpair()
+    request = drill.urllib.request.Request(
+        f"http://127.0.0.1:{server.server_port}/stream",
+        data=b"{}",
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with drill.open_upstream_stream_response(request, downstream, timeout=1) as response:
+            assert response.status == 200
+            assert list(drill.iter_upstream_stream_lines(response, downstream)) == [expected]
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_upstream_header_wait_obeys_inactivity_deadline_and_closes_socket() -> None:
+    entered = threading.Event()
+    release = threading.Event()
+    upstream_closed = threading.Event()
+
+    class SilentHandler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            entered.set()
+            release.wait(2)
+            self.connection.settimeout(1)
+            if self.connection.recv(1) == b"":
+                upstream_closed.set()
+
+        def log_message(self, _fmt: str, *_args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), SilentHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    downstream, downstream_peer = socket.socketpair()
+    request = drill.urllib.request.Request(
+        f"http://127.0.0.1:{server.server_port}/stream",
+        data=b"{}",
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with pytest.raises(TimeoutError, match="response header wait timed out"):
+            with drill.open_upstream_stream_response(request, downstream, timeout=0.02):
+                pytest.fail("silent upstream unexpectedly returned headers")
+        assert entered.is_set()
+        release.set()
+        assert upstream_closed.wait(1), "timed-out header wait did not close upstream"
+    finally:
+        release.set()
+        downstream.close()
+        downstream_peer.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
 def test_stream_synthesize_rejects_audio_path_traversal(
     monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:
@@ -522,7 +671,7 @@ def test_stream_synthesize_closes_upstream_when_browser_disconnects_during_pause
             return upstream.recv(65536)
 
     response = TrackingResponse()
-    monkeypatch.setattr(drill.urllib.request, "urlopen", lambda *_args, **_kwargs: response)
+    monkeypatch.setattr(drill, "open_upstream_stream_response", lambda *_args, **_kwargs: response)
     monkeypatch.setattr(
         drill, "transcribe", lambda _audio: pytest.fail("ASR must not run after disconnect")
     )
@@ -584,7 +733,7 @@ def test_proxy_stream_route_cancels_upstream_and_serves_next_request(
             return upstream.recv(65536)
 
     response = TrackingResponse()
-    monkeypatch.setattr(drill.urllib.request, "urlopen", lambda *_args, **_kwargs: response)
+    monkeypatch.setattr(drill, "open_upstream_stream_response", lambda *_args, **_kwargs: response)
     httpd = HTTPServer(("127.0.0.1", 0), drill.Handler)
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
