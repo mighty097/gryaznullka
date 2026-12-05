@@ -94,9 +94,7 @@ def iter_upstream_stream_lines(response, downstream_socket):
             downstream_socket in exceptional or downstream_socket in readable
         ):
             try:
-                data = downstream_socket.recv(
-                    1, socket.MSG_PEEK | getattr(socket, "MSG_DONTWAIT", 0)
-                )
+                data = downstream_socket.recv(65536, getattr(socket, "MSG_DONTWAIT", 0))
             except BlockingIOError:
                 data = b"connected"
             except OSError as exc:
@@ -107,9 +105,8 @@ def iter_upstream_stream_lines(response, downstream_socket):
                 raise DownstreamClientDisconnected(
                     "downstream client disconnected while waiting for upstream stream"
                 )
-            # The downstream response is Connection: close; do not mistake
-            # pipelined request bytes for EOF or spin on a readable socket.
-            downstream_socket = None
+            # The downstream response is Connection: close. Discard pipelined
+            # bytes but keep watching for a FIN queued behind those bytes.
 
         if upstream_socket in readable:
             raw = response.read1(65536)

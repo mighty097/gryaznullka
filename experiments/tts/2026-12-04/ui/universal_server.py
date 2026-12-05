@@ -324,9 +324,7 @@ def read_worker_line(downstream_socket=None, timeout=None):
             downstream_socket in exceptional or downstream_socket in readable
         ):
             try:
-                pending = downstream_socket.recv(
-                    1, socket.MSG_PEEK | getattr(socket, "MSG_DONTWAIT", 0)
-                )
+                pending = downstream_socket.recv(65536, getattr(socket, "MSG_DONTWAIT", 0))
             except BlockingIOError:
                 pending = b"connected"
             except OSError as exc:
@@ -337,10 +335,9 @@ def read_worker_line(downstream_socket=None, timeout=None):
                 raise DownstreamClientDisconnected(
                     "downstream client disconnected while waiting for worker output"
                 )
-            # The streaming response explicitly disables keep-alive. If a client
-            # nevertheless pipelines another request, stop monitoring readable
-            # data rather than misclassifying those bytes as a disconnect.
-            downstream_socket = None
+            # The streaming response explicitly disables keep-alive. Discard
+            # pipelined bytes, but keep monitoring: a FIN may follow those bytes
+            # in the same TCP receive queue and must still cancel the worker.
 
 
 def ensure_worker(engine, downstream_socket=None, timeout=None):

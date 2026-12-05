@@ -261,6 +261,36 @@ def test_upstream_reader_does_not_misclassify_downstream_data_as_eof() -> None:
         downstream_peer.close()
 
 
+def test_upstream_reader_detects_eof_after_pipelined_bytes() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    upstream.settimeout(0.05)
+    downstream, downstream_peer = socket.socketpair()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class Response:
+        fp = FilePointer()
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    try:
+        downstream_peer.sendall(b"pipelined request")
+        downstream_peer.shutdown(socket.SHUT_WR)
+        with pytest.raises(drill.DownstreamClientDisconnected):
+            next(drill.iter_upstream_stream_lines(Response(), downstream))
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
 def test_upstream_reader_preserves_socket_inactivity_timeout() -> None:
     upstream, upstream_peer = socket.socketpair()
     upstream.settimeout(0.02)

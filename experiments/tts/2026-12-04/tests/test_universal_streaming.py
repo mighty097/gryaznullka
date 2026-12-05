@@ -356,6 +356,31 @@ def test_worker_stdout_readiness_is_not_misclassified_as_disconnect(monkeypatch)
         server.worker_stdout_buffer.clear()
 
 
+def test_worker_stdout_wait_detects_eof_after_pipelined_bytes(monkeypatch) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        pass
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    monkeypatch.setattr(server, "worker", worker)
+    server.worker_stdout_buffer.clear()
+    try:
+        downstream_peer.sendall(b"pipelined request")
+        downstream_peer.shutdown(socket.SHUT_WR)
+        with pytest.raises(server.DownstreamClientDisconnected):
+            server.read_worker_line(downstream_socket=downstream, timeout=0.05)
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        os.close(write_fd)
+        stdout.close()
+        server.worker_stdout_buffer.clear()
+
+
 def test_http_stream_route_cancels_silent_worker_and_serves_next_request(monkeypatch) -> None:
     read_fd, write_fd = os.pipe()
     stdout = os.fdopen(read_fd, "rb", buffering=0)
