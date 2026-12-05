@@ -26,6 +26,16 @@
 
 - Дата: 2026-12-05
 - Подсистема: teacher/recast-bank
-- Строка: T2 Director умеет выполнить RECAST только при наличии `verified_recast` и `unit_ids` из code-owned bank. Сейчас A0 YAML units имеют `publication_status: draft_unverified`, поэтому CLI не выбирает из них японские исправления; до публикации проверенного machine/native bank при неизвестной/неподтверждённой коррекции Sensei задаёт нейтральный вопрос, а не генерирует японский текст.
-- Источник: `content/levels/a0/*.yaml`, T2 safety constraints, `src/japanese_sensei/teacher/director.py`.
+- Строка: T2.5 присвоил `machine_verified` всем 20 A0 единицам и 20 фразам. При ошибке `はが` валидатор классифицирует `grammar:adjacent-wa-ga-particles`, но в банке нет machine-verified фразы с этим grammar ID; Director обязан воздержаться от RECAST. Добавить проверенные примеры частиц можно только после расширения и повторной проверки контента.
+- Источник: `content/verification_report.json`, `eval/results/teacher_talk_live_10_2026-12-05.md`, `src/japanese_sensei/teacher/director.py`.
+
+- Дата: 2026-12-05
+- Подсистема: teacher/russian-slot-semantics
+- Строка: После исходного live-дефекта протокол отклоняет `teacher_reply` как точный placeholder и как префикс с продолжением; BACKCHANNEL и WRAP_UP переведены на code-owned русский шаблон, чтобы не допускать выдуманных коррекций после «не понимаю» и неподтверждённых claims об освоении. Повторный live-прогон не воспроизвёл эти два дефекта, но все прочие русские ходы в нём были консервативными шаблонами; CLI пока не сохраняет per-slot причины fallback. Семантические галлюцинации в свободных слотах ASK/EXPLAIN/PRAISE/JOKE остаются открытым риском — нужен кодовый policy/grounding, не ослабление Japanese gate.
+- Источник: `eval/results/teacher_talk_live_10_2026-12-05.md`, `eval/results/teacher_talk_live_10_postfix_2026-12-05.md`, `src/japanese_sensei/teacher/protocol.py`.
+
+- Дата: 2026-12-05
+- Подсистема: teacher/topic-coverage
+- Строка: T3 реализует 12 тем, обеспеченных текущим machine-verified A0 банком; требование 25 тем не выполнено. Остальные 13 тем отложены: в `content/` нет словаря и фраз для транспорта, покупок, еды, повседневных действий, семьи, учёбы/работы, электроники и робототехники; A1-контента также нет. Не создавать темы с фиктивными unit IDs и не расширять Japanese bank без проверки.
+- Источник: `content/teacher/topics.yaml`, `content/levels/a0/*.yaml`, T3 content sufficiency gate.
 

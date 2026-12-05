@@ -335,6 +335,28 @@ class LearnerStore:
             if cursor.rowcount != 1:
                 raise KeyError(f"Unknown or already finished session: {session_id}")
 
+    def update_session_focus(self, session_id: str, focus: str) -> None:
+        if not session_id.strip() or not focus.strip():
+            raise ValueError("session focus requires a session ID and non-empty focus")
+        with self.connection:
+            cursor = self.connection.execute(
+                "UPDATE learning_sessions SET focus = ? WHERE id = ?",
+                (focus.strip(), session_id),
+            )
+            if cursor.rowcount != 1:
+                raise KeyError(f"Unknown learning session: {session_id}")
+
+    def list_recent_topic_ids(self, limit: int = 3) -> list[str]:
+        if limit < 1:
+            raise ValueError("limit must be at least one")
+        rows = self.connection.execute(
+            """SELECT focus FROM learning_sessions
+               WHERE session_type = 'conversation' AND focus LIKE 'topic:%'
+               ORDER BY started_at DESC, id DESC LIMIT ?""",
+            (limit,),
+        ).fetchall()
+        return [row["focus"][len("topic:") :] for row in rows]
+
     def record_dialog_turn(
         self,
         session_id: str,

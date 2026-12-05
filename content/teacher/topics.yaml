@@ -1,0 +1,74 @@
+version: 1
+topics:
+  - id: topic:ha-ga-particles
+    title_ru: "Частицы: тема и фокус предложения"
+    unit_ids: []
+    grammar_ids: [grammar:wa-ga-topic-marker, grammar:adjacent-wa-ga-particles]
+    min_level: A0
+    interest_tags: [grammar, particles, communication]
+  - id: topic:visual-art
+    title_ru: Цвета и рисунок
+    unit_ids: [vocab:ao, vocab:e]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [colors, art, drawing, visual]
+  - id: topic:home-space
+    title_ru: Дом и пространство вокруг
+    unit_ids: [vocab:ie, vocab:ue]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [home, daily-life, space]
+  - id: topic:nature
+    title_ru: Пруд и деревья
+    unit_ids: [vocab:ike, vocab:ki]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [nature, water, plants]
+  - id: topic:voice-listening
+    title_ru: Голос и слушание
+    unit_ids: [vocab:koe, vocab:kiku]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [voice, audio, communication, language-learning]
+  - id: topic:face-description
+    title_ru: Лицо и описание человека
+    unit_ids: [vocab:kao]
+    grammar_ids: [grammar:noun-copula-desu]
+    min_level: A0
+    interest_tags: [people, description]
+  - id: topic:feelings
+    title_ru: Чувства и симпатия
+    unit_ids: [vocab:ai]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [feelings, relationships]
+  - id: topic:color-nature
+    title_ru: Цвета в природе
+    unit_ids: [vocab:ao, vocab:ike]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [colors, nature, visual]
+  - id: topic:word-pairs
+    title_ru: Короткие слова и их значения
+    unit_ids: [vocab:ai, vocab:ie]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [vocabulary, language-learning]
+  - id: topic:tree-and-above
+    title_ru: Дерево и положение предметов
+    unit_ids: [vocab:ki, vocab:ue]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [nature, space, direction]
+  - id: topic:voice-and-feelings
+    title_ru: Голос, слушание и чувства
+    unit_ids: [vocab:koe, vocab:ai]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [voice, audio, feelings]
+  - id: topic:hiragana-sounds
+    title_ru: Первые звуки хираганы
+    unit_ids: [kana:a, kana:i]
+    grammar_ids: []
+    min_level: A0
+    interest_tags: [hiragana, pronunciation, language-learning]
