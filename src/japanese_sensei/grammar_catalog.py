@@ -38,6 +38,7 @@ _MATCHERS = {
     "no_before_verb",
     "past_time_present",
     "polite_verb_copula",
+    "stative_ga",
 }
 _SKILLS = {"recognize", "recall", "listen", "speak", "write"}
 

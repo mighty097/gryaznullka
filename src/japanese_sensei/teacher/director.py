@@ -23,6 +23,7 @@ MoveKind = Literal[
     "ACKNOWLEDGE_JAPANESE",
     "CONTINUE",
     "ACKNOWLEDGE",
+    "EVALUATE_EXERCISE",
 ]
 
 _SLOW_REQUESTS = ("не понимаю", "непонятно", "помедленнее", "медленнее")
@@ -43,6 +44,11 @@ class Move:
     verified_recast: str | None = None
     unit_ids: tuple[str, ...] = ()
     facts: tuple[str, ...] = ()
+    recast_source: str = "bank"
+    unit_terms: tuple[str, ...] = ()
+    unit_grammar_ids: tuple[str, ...] = ()
+    exercise_outcome: str | None = None
+    exercise_hint: str = ""
 
 
 def _verified_phrase(
@@ -135,18 +141,62 @@ def decide(
         )
         return Move("ANSWER_QUESTION", "learner_question", facts=facts)
 
+    submission = memory.get("exercise_submission")
+    if isinstance(submission, dict) and submission.get("outcome") in {
+        "correct",
+        "partial",
+        "incorrect",
+    }:
+        return Move(
+            "EVALUATE_EXERCISE",
+            "learner_answered_active_exercise",
+            exercise_outcome=str(submission["outcome"]),
+            exercise_hint=str(submission.get("hint", "")),
+        )
+
     analysis = memory.get("japanese_analysis")
     if isinstance(analysis, dict) and analysis.get("classified"):
         tag = analysis.get("tag")
         if tag and tag != "unclassified":
             grammar_ids = set(analysis.get("grammar_pattern_ids", ()))
-            recast = _verified_phrase(memory, grammar_ids=grammar_ids) if grammar_ids else None
+            recast = None
+            recast_source = "bank"
+            recast_terms: tuple[str, ...] = ()
+            recast_grammar_ids: tuple[str, ...] = ()
+            if analysis.get("verified_recast") and analysis.get("recast_unit_id"):
+                recast = (
+                    str(analysis["verified_recast"]),
+                    (str(analysis["recast_unit_id"]),),
+                )
+                recast_source = "gated"
+                recast_terms = tuple(str(item) for item in analysis.get("recast_terms", ()))
+                recast_grammar_ids = tuple(
+                    str(item) for item in analysis.get("recast_grammar_ids", ())
+                )
+            elif grammar_ids:
+                recast = _verified_phrase(memory, grammar_ids=grammar_ids)
             if int(analysis.get("repeat_count", 1)) >= 2:
                 if recast is None:
                     return Move("ACKNOWLEDGE_JAPANESE", "classified_error_without_verified_recast")
                 if state.correction_style == "recast_only":
-                    return Move("RECAST", "recast_only_persona", recast[0], recast[1])
-                return Move("EXPLAIN", "repeated_classified_error", recast[0], recast[1])
+                    return Move(
+                        "RECAST",
+                        "recast_only_persona",
+                        recast[0],
+                        recast[1],
+                        recast_source=recast_source,
+                        unit_terms=recast_terms,
+                        unit_grammar_ids=recast_grammar_ids,
+                    )
+                return Move(
+                    "EXPLAIN",
+                    "repeated_classified_error",
+                    recast[0],
+                    recast[1],
+                    recast_source=recast_source,
+                    unit_terms=recast_terms,
+                    unit_grammar_ids=recast_grammar_ids,
+                )
             if recast is None:
                 return Move("ACKNOWLEDGE_JAPANESE", "classified_error_without_verified_recast")
             return Move(
@@ -154,6 +204,9 @@ def decide(
                 "first_classified_error",
                 verified_recast=recast[0],
                 unit_ids=recast[1],
+                recast_source=recast_source,
+                unit_terms=recast_terms,
+                unit_grammar_ids=recast_grammar_ids,
             )
 
     if isinstance(analysis, dict) and analysis.get("japanese_input"):

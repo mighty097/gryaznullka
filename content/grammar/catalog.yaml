@@ -110,6 +110,15 @@ patterns:
     required_skills: []
     issue_prefixes: ["invalid_wo_stative_predicate:"]
     notes_ru: Ограниченная локальная проверка を перед 好き/嫌い/上手/下手 с копулой; не является универсальной оценкой валентности.
+  - id: grammar:stative-ga-predicate
+    level: N5
+    level_rank: 10
+    classification: supported
+    matcher: stative_ga
+    title_ru: Частица が с ограниченными статальными предикатами
+    unit_id: null
+    required_skills: [recognize]
+    notes_ru: Узкая модель が перед 好き/嫌い/上手/下手; не обобщается на все прилагательные и глаголы.
   - id: grammar:invalid-wo-verb-frame
     level: N5
     level_rank: 10

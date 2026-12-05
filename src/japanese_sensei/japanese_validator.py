@@ -525,6 +525,14 @@ def _grammar_match(matcher: str, tokens: list[tuple[str, Any, str | None]]) -> b
             and lemmas[index + 2] == "する"
             for index in range(len(visible) - 2)
         )
+    if matcher == "stative_ga":
+        stative_predicates = {"好き", "嫌い", "上手", "下手"}
+        return any(
+            surfaces[index] == "が"
+            and parts[index] == "助詞"
+            and lemmas[index + 1] in stative_predicates
+            for index in range(len(visible) - 1)
+        )
     if matcher == "i_adjective_ja_nai":
         return any(
             parts[index] == "形容詞"

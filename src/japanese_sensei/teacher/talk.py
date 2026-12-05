@@ -15,14 +15,18 @@ from japanese_sensei.error_tags import ERROR_TAGS
 from japanese_sensei.grammar_catalog import load_grammar_catalog
 from japanese_sensei.japanese_validator import JapaneseValidator
 from japanese_sensei.learner_store import LearnerStore
+from japanese_sensei.lesson_runner import evaluate_answer_outcome
 from japanese_sensei.model_gateway import OllamaChatClient
+from japanese_sensei.skills import skill_for_exercise
 from japanese_sensei.teacher.director import (
     DirectorState,
     Move,
+    _is_direct_question,
     advance_state,
     decide,
     humor_window,
 )
+from japanese_sensei.teacher.explanations import explanation_facts, load_explanations
 from japanese_sensei.teacher.personas import compile_character, load_characters
 from japanese_sensei.teacher.protocol import (
     ChatClient,
@@ -30,6 +34,7 @@ from japanese_sensei.teacher.protocol import (
     Segment,
     TeacherTurnPlan,
     compose_turn,
+    gate_japanese,
 )
 from japanese_sensei.teacher.topics import propose_topics
 
@@ -244,6 +249,91 @@ def _adapt_exercise_prompt(prompt: str, formal: bool) -> str:
     )
 
 
+def _address_form(text: str, formal: bool) -> str:
+    if formal:
+        replacements = (
+            (r"\bтебе\b", "вам"),
+            (r"\bтебя\b", "вас"),
+            (r"\bтвой\b", "ваш"),
+            (r"\bтвоя\b", "ваша"),
+            (r"\bтвоё\b", "ваше"),
+            (r"\bтвои\b", "ваши"),
+            (r"\bтвою\b", "вашу"),
+            (r"\bтвоим\b", "вашим"),
+            (r"\bты\b", "вы"),
+            (r"\bвыбери\b", "выберите"),
+            (r"\bзапиши\b", "запишите"),
+            (r"\bскажи\b", "скажите"),
+            (r"\bпосмотри\b", "посмотрите"),
+            (r"\bсравни\b", "сравните"),
+            (r"\bпроверь\b", "проверьте"),
+            (r"\bсверь\b", "сверьте"),
+            (r"\bответь\b", "ответьте"),
+            (r"\bнапиши\b", "напишите"),
+            (r"\bпопробуй\b", "попробуйте"),
+            (r"\bвспомни\b", "вспомните"),
+            (r"\bпомни\b", "помните"),
+            (r"\bобрати\b", "обратите"),
+            (r"\bвыдели\b", "выделите"),
+            (r"\bотметь\b", "отметьте"),
+            (r"\bпрочитай\b", "прочитайте"),
+            (r"\bпереведи\b", "переведите"),
+            (r"\bразбери\b", "разберите"),
+            (r"\bсосредоточься\b", "сосредоточьтесь"),
+            (r"\bсделай\b", "сделайте"),
+            (r"\bповтори\b", "повторите"),
+            (r"\bдавай\b", "давайте"),
+            (r"\bхочешь\b", "хотите"),
+            (r"\bможешь\b", "можете"),
+            (r"\bготов\b", "готовы"),
+        )
+    else:
+        replacements = (
+            (r"\bвыбери(?:те)?\b", "выбери"),
+            (r"\bзапиши(?:те)?\b", "запиши"),
+            (r"\bскажи(?:те)?\b", "скажи"),
+            (r"\bпосмотри(?:те)?\b", "посмотри"),
+            (r"\bсравни(?:те)?\b", "сравни"),
+            (r"\bпроверь(?:те)?\b", "проверь"),
+            (r"\bсверь(?:те)?\b", "сверь"),
+            (r"\bответь(?:те)?\b", "ответь"),
+            (r"\bнапиши(?:те)?\b", "напиши"),
+            (r"\bпопробуй(?:те)?\b", "попробуй"),
+            (r"\bвспомни(?:те)?\b", "вспомни"),
+            (r"\bпомни(?:те)?\b", "помни"),
+            (r"\bобрати(?:те)?\b", "обрати"),
+            (r"\bвыдели(?:те)?\b", "выдели"),
+            (r"\bотметь(?:те)?\b", "отметь"),
+            (r"\bпрочитай(?:те)?\b", "прочитай"),
+            (r"\bпереведи(?:те)?\b", "переведи"),
+            (r"\bразбери(?:те)?\b", "разбери"),
+            (r"\bсосредоточь(?:тесь|ся)\b", "сосредоточься"),
+            (r"\bсделай(?:те)?\b", "сделай"),
+            (r"\bповтори(?:те)?\b", "повтори"),
+            (r"\bдавайте\b", "давай"),
+            (r"\bвам\b", "тебе"),
+            (r"\bвас\b", "тебя"),
+            (r"\bваш\b", "твой"),
+            (r"\bваша\b", "твоя"),
+            (r"\bваше\b", "твоё"),
+            (r"\bваши\b", "твои"),
+            (r"\bвы\b", "ты"),
+            (r"\bхотите\b", "хочешь"),
+            (r"\bможете\b", "можешь"),
+            (r"\bготовы\b", "готов"),
+        )
+    for pattern, replacement in replacements:
+        text = re.sub(
+            pattern,
+            lambda match, replacement=replacement: (
+                replacement.capitalize() if match.group(0)[0].isupper() else replacement
+            ),
+            text,
+            flags=re.IGNORECASE,
+        )
+    return text
+
+
 def load_humor_style(path: str | Path | None = None) -> dict[str, Any]:
     style_path = (
         Path(path).expanduser().resolve()
@@ -288,7 +378,7 @@ class FakeTeacherLLM:
         "callback": "Вернёмся к теме, которую уже обсуждали.",
         "slow_down": "Давай медленнее. Я буду использовать больше русского и короткие фразы.",
         "wrap_up": "На сегодня остановимся. В следующий раз продолжим с этой темы.",
-        "answer_question": "По проверенному курсу: {fact:1}",
+        "answer_question": "{fact:1}",
         "start_topic": "Начнём с подготовленного задания.",
         "start_exercise": "Начнём упражнение.",
         "acknowledge_japanese": "Принял. Продолжим от этой фразы.",
@@ -392,13 +482,67 @@ def classify_learner_japanese(
         and result.grammar_status not in {"unclassified", "insufficient_confidence"}
         else "unclassified"
     )
-    return {
+    analysis = {
         "japanese_input": True,
         "classified": tag in ERROR_TAGS and tag != "unclassified",
         "tag": tag,
         "issues": list(issues),
         "grammar_pattern_ids": list(result.grammar_pattern_ids),
         "grammar_status": result.grammar_status,
+    }
+    return _gated_simple_recast(text, analysis, validator, known_terms)
+
+
+def _gated_simple_recast(
+    text: str,
+    analysis: dict[str, Any],
+    validator: JapaneseValidator | None,
+    known_terms: set[str],
+) -> dict[str, Any]:
+    """Construct only the exact, narrowly classified particle repairs we own."""
+    grammar_ids = set(analysis.get("grammar_pattern_ids", ()))
+    if validator is None:
+        return analysis
+    corrected = text
+    if "grammar:adjacent-wa-ga-particles" in grammar_ids:
+        if "はが" in corrected:
+            corrected = corrected.replace("はが", "は", 1)
+        elif "がは" in corrected:
+            corrected = corrected.replace("がは", "が", 1)
+    elif "grammar:repeated-particle" in grammar_ids:
+        corrected = re.sub(r"([はがをにでへのと])\1", r"\1", corrected, count=1)
+    elif "grammar:invalid-wo-stative-predicate" in grammar_ids:
+        corrected = re.sub(r"を(?=(?:好き|嫌い|上手|下手))", "が", corrected, count=1)
+    if corrected == text:
+        return analysis
+    recast_terms: set[str] = set()
+    for token in validator.tagger(corrected):
+        surface = str(token.surface).strip()
+        if not surface or all(char in "。、，．！？!?「」『』（）()" for char in surface):
+            continue
+        if not (validator.dictionary.contains(surface) or surface in known_terms):
+            return analysis
+        recast_terms.add(surface)
+    if not recast_terms:
+        return analysis
+    allowed_grammar = {
+        item.id for item in load_grammar_catalog() if item.classification == "supported"
+    }
+    gate = gate_japanese(
+        corrected,
+        {"teacher:gated-recast": recast_terms},
+        allowed_grammar,
+        validator=validator,
+    )
+    if not gate.accepted:
+        return analysis
+    return {
+        **analysis,
+        "verified_recast": corrected,
+        "recast_unit_id": "teacher:gated-recast",
+        "recast_terms": sorted(recast_terms),
+        "recast_grammar_ids": list(gate.grammar_pattern_ids),
+        "recast_status": "machine_verified",
     }
 
 
@@ -422,12 +566,13 @@ def _slot_for_move(
         f"Тон: {', '.join(persona.get('tone', []))}. "
         f"{persona.get('character_prompt', '')} "
         f"Целевой баланс языка: ru={language_ratio['ru']:.0%}, ja={language_ratio['ja']:.0%}. "
+        f"Обращайся к ученику на «{'вы' if formal else 'ты'}». "
         "Ты локальный AI-учитель, не человек; не выдумывай прошлое; "
         "не хвали пустыми фразами; одно замечание за ход. "
     )
     fact_values: tuple[str, ...] = ()
     fallback_variants: tuple[str, ...] = ()
-    fact_mode = move.kind in {"BACKCHANNEL", "WRAP_UP"}
+    fact_mode = move.kind == "WRAP_UP"
     use_model = True
     if move.kind == "GREET_AND_PROPOSE_TOPIC":
         instruction = (
@@ -444,16 +589,23 @@ def _slot_for_move(
     elif move.kind == "ANSWER_QUESTION":
         if move.facts:
             instruction = (
-                "Ответь только с помощью переданных фактов. Не добавляй языковых сведений "
-                "от себя. Используй конструкцию «По проверенному курсу: {fact:1}»."
+                "Сформулируй естественный короткий ответ по-русски. Используй только "
+                "переданный факт и верни ровно маркер {fact:1}; код подставит объяснение. "
+                "Не добавляй сведений от себя."
             )
-            fallback = "По проверенному курсу: {fact:1}"
+            fallback = "{fact:1}"
             fact_values = move.facts
             fact_mode = True
-            fallback_variants = tuple(fallback for _ in range(5))
+            fallback_variants = tuple("{fact:1}" for _ in range(5))
         else:
-            instruction = "Честно сообщи, что в проверенном курсе пока нет ответа."
-            fallback = "В проверенном курсе этого пока нет; могу объяснить общую идею без примеров."
+            instruction = "Честно скажи, что сейчас не можешь надёжно объяснить этот вопрос."
+            fallback = (
+                "Давайте разберём это отдельно. Сначала уточним, какая часть вопроса "
+                "для вас важнее всего."
+                if formal
+                else "Давай разберём это отдельно. Сначала уточним, какая часть вопроса "
+                "для тебя важнее всего."
+            )
             use_model = False
     elif move.kind == "START_TOPIC":
         exercise = memory.get("active_exercise")
@@ -479,13 +631,40 @@ def _slot_for_move(
         instruction = "Предъяви ученику реальное упражнение дословно, не заменяй его общей фразой."
         fallback = f"Задание: {prompt}" if prompt else "В этой теме пока нет доступного упражнения."
         use_model = False
+    elif move.kind == "EVALUATE_EXERCISE":
+        outcome = move.exercise_outcome
+        hint = move.exercise_hint
+        if outcome == "correct":
+            fallback = "Верно. Ответ подходит к этому заданию."
+        elif outcome == "partial":
+            fallback = (
+                "Частично верно. Осталась одна деталь — попробуйте уточнить ответ."
+                if formal
+                else "Частично верно. Осталась одна деталь — попробуй уточнить ответ."
+            )
+        else:
+            prefix = "Пока неверно. " if formal else "Пока неверно. "
+            safe_hint = hint if hint and not _JAPANESE_RE.search(hint) else ""
+            fallback = prefix + (
+                f"Первая подсказка: {safe_hint}"
+                if safe_hint
+                else (
+                    "Посмотрите на формулировку задания и выделите, что именно нужно записать."
+                    if formal
+                    else "Посмотри на формулировку задания и выдели, что именно нужно записать."
+                )
+            )
+        instruction = (
+            "Коротко сообщи результат проверки ответа и, при ошибке, дай только первую подсказку."
+        )
+        use_model = False
     elif move.kind == "ACKNOWLEDGE_JAPANESE":
         analysis = memory.get("japanese_analysis", {})
         if move.reason == "classified_error_without_verified_recast":
             label = _ERROR_LABELS_RU.get(str(analysis.get("tag")), "одна языковая деталь")
             fallback = (
-                f"Вижу возможную трудность: {label}. "
-                "В проверенном курсе пока нет подходящего примера для поправки."
+                f"Похоже, здесь стоит проверить {label}. "
+                "Давай пока оставим эту фразу без исправления и разберём правило отдельно."
             )
         else:
             fallback = (
@@ -500,14 +679,13 @@ def _slot_for_move(
         use_model = False
     elif move.kind == "CONTINUE":
         instruction = "Продолжи коротким утверждением по текущей теме, не задавай вопрос."
-        fallback = "Продолжим шаг за шагом."
+        fallback = f"Продолжим тему «{topic}»: разберём следующий короткий пример."
     elif move.kind == "ACKNOWLEDGE":
         instruction = "Коротко и естественно отреагируй на слова ученика."
-        fallback = (
-            "Пожалуйста. На сегодня можно остановиться или продолжить позже."
-            if move.reason == "learner_thanked"
-            else "Хорошо. Продолжу коротко и по теме."
-        )
+        if move.reason == "learner_thanked":
+            fallback = "Пожалуйста. На сегодня можно остановиться или продолжить позже."
+        else:
+            fallback = f"Тогда продолжим тему «{topic}»: какой её элемент хочется проверить?"
         use_model = False
     elif move.kind == "SLOW_DOWN":
         instruction = (
@@ -519,31 +697,51 @@ def _slot_for_move(
             else "Давай медленнее. Я буду объяснять по-русски и короткими шагами."
         )
     elif move.kind == "WRAP_UP":
-        instruction = "Коротко заверши беседу без выдуманного обещания или воспоминания."
+        instruction = (
+            "Коротко попрощайся и закончи разговор. Не начинай упражнение, не предлагай "
+            "новое действие и не задавай вопрос. Не утверждай, что ученик что-либо освоил."
+        )
         fallback = (
             "На сегодня остановимся. К теме можно вернуться позже."
             if formal
             else "На сегодня остановимся. В следующий раз продолжим с этой темы."
         )
     elif move.kind == "RECAST":
-        instruction = (
-            "Предложи сравнить ответ с уже подготовленной проверенной фразой; не создавай японский."
-        )
-        fallback = (
-            "Сравните свою фразу с проверенным вариантом."
-            if formal
-            else "Сравни свою фразу с проверенным вариантом."
-        )
+        analysis = memory.get("japanese_analysis", {})
+        grammar_ids = set(analysis.get("grammar_pattern_ids", ()))
+        compare = "Сравните" if formal else "Сравни"
+        attention = "Обратите" if formal else "Обрати"
+        if "grammar:adjacent-wa-ga-particles" in grammar_ids:
+            fallback = (
+                f"Здесь не нужны две частицы подряд: достаточно одной. {compare} с вариантом выше."
+            )
+        elif "grammar:repeated-particle" in grammar_ids:
+            fallback = (
+                "Одинаковая частица повторилась подряд; оставляем одну. "
+                f"{compare} с вариантом выше."
+            )
+        elif "grammar:invalid-wo-stative-predicate" in grammar_ids:
+            fallback = (
+                "В этой конструкции нужна частица, которая отмечает предмет описания. "
+                f"{compare} с вариантом выше."
+            )
+        else:
+            fallback = (
+                f"{compare} свою фразу с вариантом выше и {attention.lower()} внимание "
+                "на одно различие."
+            )
+        instruction = "Коротко объясни только отмеченную ошибку, которую уже исправил код."
+        use_model = False
     elif move.kind == "EXPLAIN":
         instruction = (
             "Не формулируй новое правило японского и не придумывай исправление. "
-            f"Нейтрально отметь повторяющуюся трудность ({weak_hint}) и предложи разобрать "
-            "её на проверенном примере."
+            f"Нейтрально отметь повторяющуюся трудность ({weak_hint}) и объясни одно отличие "
+            "между исходной и исправленной фразой."
         )
         fallback = (
-            "Эта трудность повторилась. Давайте разберём её на проверенном примере."
+            "Эта трудность повторилась. Давайте разберём одно отличие между фразами."
             if formal
-            else "Эта трудность повторилась. Давай разберём её на проверенном примере."
+            else "Эта трудность повторилась. Давай разберём одно отличие между фразами."
         )
     elif move.kind == "MICRO_DRILL":
         instruction = "Предложи одно короткое упражнение по уже изученному материалу."
@@ -569,16 +767,26 @@ def _slot_for_move(
         fallback = "Короткая пауза для улыбки — и возвращаемся к японскому."
     elif move.kind == "CALLBACK":
         instruction = "Нейтрально вернись к теме из доступной памяти, не придумывая детали."
-        fallback = "Вернёмся к теме, которую уже обсуждали."
+        fallback = (
+            f"Вернёмся к теме «{memory.get('last_topic') or topic}» и разберём следующий пример."
+        )
     elif move.kind == "BACKCHANNEL":
         instruction = (
-            "Коротко уточни, что именно осталось непонятным; не добавляй оценку или похвалу."
+            "Коротко подтверди, что услышал ученика; не добавляй факты или новую активность."
         )
-        fallback = (
-            "Скажите, что именно непонятно, и разберём это спокойно."
-            if formal
-            else "Скажи, что именно непонятно, и разберём это спокойно."
-        )
+        persona_name = str(persona.get("name", "")).casefold()
+        if "строг" in persona_name:
+            fallback = "Уточните, что именно осталось непонятным."
+        elif "коротко" in persona_name:
+            fallback = "Что именно непонятно?"
+        elif "дружелюб" in persona_name:
+            fallback = "Понял. Что сейчас сбивает с толку? Разберём это спокойно."
+        else:
+            fallback = (
+                "Понял. Какая часть последнего объяснения осталась для вас неясной?"
+                if formal
+                else "Понял. Какая часть последнего объяснения осталась неясной?"
+            )
     else:
         instruction = (
             f"Задай один короткий вопрос только по выбранной теме «{topic}»; "
@@ -587,36 +795,38 @@ def _slot_for_move(
         fallback = f"Продолжим тему «{topic}»: что в ней хотелось бы разобрать?"
         use_model = False
     if move.kind == "BACKCHANNEL":
-        if learner_input.strip():
-            fact_values = (
-                "вы написали, что пока не понимаете"
-                if formal
-                else "ты написал, что пока не понимаешь",
-            )
         fallback_variants = _FORMAL_BACKCHANNEL_FALLBACKS if formal else _BACKCHANNEL_FALLBACKS
         instruction = (
-            "Сформулируй естественный короткий ответ только из разрешённых связок и маркеров "
-            "переданных фактов. Не делай выводов об освоении или ошибках. "
-            "Факт вставляй дословно через {fact:1}; можно вернуть только нейтральную "
-            "просьбу уточнить."
+            "Одной короткой фразой естественно подтверди, что услышал ученика. Не вводи "
+            "новую тему, упражнение, действие или образ; не оценивай знания и не утверждай "
+            "прогресс. Не используй японские слова, имена или цифры."
         )
+        use_model = False
     elif move.kind == "WRAP_UP":
         if topic:
             fact_values = (f"«{topic}»",)
-        fallback_variants = _WRAP_UP_FALLBACKS
+        fallback_variants = (
+            (
+                "На сегодня закончим. Спасибо за занятие.",
+                "Здесь поставим точку. К теме можно вернуться позже.",
+                "На сегодня остановимся. Хорошего вечера.",
+                "Завершим на этом. До следующей встречи.",
+                "Пока остановимся здесь. Спасибо за работу.",
+            )
+            if formal
+            else _WRAP_UP_FALLBACKS
+        )
         instruction = (
-            "Естественно заверши разговор. Используй только разрешённые связки и переданные "
-            "маркеры фактов; не утверждай, что ученик что-либо освоил или выучил. "
-            "Можно сказать: «Сегодня мы выбрали тему {fact:1}». Если используешь факт, "
-            "вставь его дословно через маркер."
+            "Коротко попрощайся и закончи разговор. Если упоминаешь выбранную тему, "
+            "используй маркер {fact:1}. Не начинай новую активность и не задавай вопрос."
         )
     return RussianSlot(
-        "teacher_reply",
+        "backchannel" if move.kind == "BACKCHANNEL" else "wrap_up" if move.kind == "WRAP_UP" else "teacher_reply",
         style + instruction,
-        fallback,
+        _address_form(fallback, formal),
         fact_mode=fact_mode,
         fact_values=fact_values,
-        fallback_variants=fallback_variants,
+        fallback_variants=tuple(_address_form(value, formal) for value in fallback_variants),
         use_model=use_model,
     )
 
@@ -624,10 +834,9 @@ def _slot_for_move(
 def _question_facts(
     learner_input: str,
     verified_bank: list[dict[str, Any]],
-    grammar_facts: tuple[str, ...],
+    explanation_cards: list[dict[str, Any]],
 ) -> tuple[str, ...]:
-    """Resolve question facts only from machine-verified content/catalogue records."""
-    text = learner_input.casefold()
+    """Resolve learner-facing answers from verified vocabulary and explanation cards."""
     japanese_terms = re.findall(r"[\u3040-\u30ff\u3400-\u9fff]+", learner_input)
     if japanese_terms:
         for term in japanese_terms:
@@ -635,10 +844,8 @@ def _question_facts(
                 forms = {str(item.get("headword", "")), str(item.get("kana", ""))}
                 forms.update(str(value) for value in item.get("terms", ()))
                 if term in forms and item.get("meaning_ru"):
-                    return (f"слово означает «{item['meaning_ru']}»",)
-    if any(token in text for token in ("は", "が", "частиц", "частица")):
-        return grammar_facts
-    return ()
+                    return (f"Это слово означает «{item['meaning_ru']}».",)
+    return explanation_facts(learner_input, explanation_cards)
 
 
 def _pick_topic_exercise(
@@ -663,9 +870,33 @@ def _pick_topic_exercise(
             ):
                 continue
             priority = 0 if item.get("unit_id") in due_units else 1
-            candidates.append((priority, str(exercise.get("id", "")), exercise))
+            enriched = dict(exercise)
+            enriched["_unit_id"] = str(item["unit_id"])
+            enriched["_content_id"] = str(exercise.get("grammar_pattern_id") or item["unit_id"])
+            enriched["_unit_terms"] = list(item.get("terms", ()))
+            enriched["_unit_explanation_ru"] = str(item.get("explanation_ru", ""))
+            candidates.append((priority, str(exercise.get("id", "")), enriched))
     candidates.sort(key=lambda row: (row[0], row[1]))
     return dict(candidates[0][2]) if candidates else None
+
+
+def _exercise_hint(exercise: dict[str, Any]) -> str:
+    hint = str(exercise.get("hint_ru", "")).strip()
+    if hint and not _JAPANESE_RE.search(hint):
+        return hint
+    if exercise.get("kind") in {"kana_to_sound_ru", "sound_ru_to_kana"} and (
+        "а" in exercise.get("accept", [])
+        or "звука «а»" in str(exercise.get("prompt_ru", "")).casefold()
+    ):
+        return "Вспомни первый знак ряда гласных хираганы: его звучание близко к русскому «а»."
+    unit_explanation = str(exercise.get("_unit_explanation_ru", "")).strip()
+    unit_explanation = re.sub(
+        r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]+", "этот знак", unit_explanation
+    )
+    return (
+        unit_explanation
+        or "Посмотрите на формулировку задания и выделите, что именно нужно назвать."
+    )
 
 
 def _is_topic_decline(text: str) -> bool:
@@ -800,17 +1031,22 @@ def run_talk(
         "last_topic": proposals[0]["title_ru"] if proposals else None,
         "topic_just_selected": False,
     }
-    grammar_catalog = {
-        pattern.id: pattern
-        for pattern in load_grammar_catalog()
-        if pattern.id in {"grammar:wa-ga-topic-marker", "grammar:adjacent-wa-ga-particles"}
+    explanation_known_terms = set(known_terms or ()) | {
+        "は",
+        "が",
+        "を",
+        "に",
+        "で",
+        "の",
+        "も",
+        "か",
+        "です",
+        "ます",
     }
-    grammar_facts = ()
-    if grammar_catalog:
-        grammar_facts = (
-            "в текущем A0 нет проверенных машиной примеров контраста частиц; каталог содержит "
-            "только узкую проверку двух соседних частиц и не определяет, какая нужна в предложении",
-        )
+    explanation_cards = load_explanations(
+        validator=validator,
+        known_terms=explanation_known_terms,
+    )
     dialogue_history: list[dict[str, str]] = []
     last_humor: str | None = None
     humor_samples: list[dict[str, Any]] = []
@@ -829,6 +1065,7 @@ def run_talk(
         dialogue_history.append({"role": "learner", "text": learner_input})
         extra_topic_note: Segment | None = None
         memory["topic_just_selected"] = False
+        memory.pop("exercise_submission", None)
         if state.turn_index > 0 and proposals:
             selected = _choose_topic(learner_input, proposals, memory.get("selected_topic"))
             explicit_topic = learner_input.strip() in {"1", "2", "3"} or (
@@ -894,14 +1131,78 @@ def run_talk(
             memory["active_exercise"] = _pick_topic_exercise(topic_bank, due_cards, used)
             if memory["active_exercise"]:
                 used.add(str(memory["active_exercise"].get("id")))
+        active_exercise = memory.get("active_exercise")
+        if (
+            isinstance(active_exercise, dict)
+            and not memory.get("topic_just_selected")
+            and learner_input.strip()
+            and not _is_direct_question(learner_input.casefold())
+            and not any(
+                token in learner_input.casefold()
+                for token in ("упражнение", "потренируем", "повторим")
+            )
+            and not _is_topic_decline(learner_input)
+            and not any(
+                signal in learner_input.casefold()
+                for signal in (
+                    "пока",
+                    "/выход",
+                    "/exit",
+                    "спасибо",
+                    "благодарю",
+                    "не понимаю",
+                    "непонятно",
+                    "я слушаю",
+                    "слушаю",
+                    "помедленнее",
+                    "медленнее",
+                )
+            )
+        ):
+            exercise = active_exercise
+            choices = list(exercise.get("choices", ()))
+            answer = learner_input
+            if choices:
+                match = re.fullmatch(r"\s*(\d+)[.)]?\s*", answer)
+                if match:
+                    choice_index = int(match.group(1)) - 1
+                    if 0 <= choice_index < len(choices):
+                        answer = str(choices[choice_index])
+            outcome = evaluate_answer_outcome(
+                answer,
+                list(exercise.get("accept", ())),
+                accept_partial=list(exercise.get("accept_partial", ())),
+                allow_romaji=exercise.get("kind") in {"kana_to_sound_ru", "kana_to_reading"},
+            )
+            hint = _exercise_hint(exercise) if outcome == "incorrect" else ""
+            content_id = str(exercise.get("_content_id", exercise.get("_unit_id", "")))
+            exercise_id = str(exercise.get("id", ""))
+            learner.record_attempt(
+                session_id=session_id,
+                content_id=content_id,
+                exercise_id=exercise_id,
+                skill=skill_for_exercise(exercise),
+                prompt=str(exercise.get("prompt_ru") or exercise.get("prompt_ja") or "Упражнение"),
+                answer=answer,
+                outcome=outcome,
+                hint_level=1 if hint else 0,
+                mastery_eligible=bool(exercise.get("mastery_eligible", True)),
+            )
+            memory["exercise_submission"] = {
+                "outcome": outcome,
+                "hint": hint,
+                "exercise_id": exercise_id,
+                "answer": answer,
+            }
+            memory["active_exercise"] = None
         memory["question_facts"] = _question_facts(
-            learner_input, memory["verified_bank"], grammar_facts
+            learner_input, memory["verified_bank"], explanation_cards
         )
         turn_memory = {
             **memory,
             "verified_bank": topic_bank,
             "japanese_analysis": analysis,
-            "grammar_facts": grammar_facts,
+            "explanation_cards": explanation_cards,
         }
         move = decide(state, learner_input, turn_memory)
         action = move.kind.casefold()
@@ -933,13 +1234,23 @@ def run_talk(
             parts_list.append(extra_topic_note)
         if move.verified_recast and move.unit_ids:
             parts_list.append(
-                Segment("ja", move.verified_recast, "bank", move.unit_ids),
+                Segment("ja", move.verified_recast, move.recast_source, move.unit_ids),
             )
             allowed_units = {
                 str(item["unit_id"]): set(item.get("terms", []))
                 for item in topic_bank
                 if item["unit_id"] in move.unit_ids
             }
+            if move.recast_source == "gated":
+                allowed_units = {move.unit_ids[0]: set(move.unit_terms)}
+        if move.kind in {"START_TOPIC", "START_EXERCISE"}:
+            exercise = memory.get("active_exercise")
+            if isinstance(exercise, dict) and exercise.get("prompt_ja"):
+                unit_id = str(exercise.get("_unit_id", ""))
+                unit_terms = set(str(term) for term in exercise.get("_unit_terms", ()))
+                if unit_id and unit_terms:
+                    allowed_units[unit_id] = unit_terms
+                    parts_list.append(Segment("ja", str(exercise["prompt_ja"]), "bank", (unit_id,)))
         parts_list.append(slot)
         parts = tuple(parts_list)
         plan = TeacherTurnPlan(
@@ -947,7 +1258,8 @@ def run_talk(
             allowed_actions=(action,),
             parts=parts,
             allowed_units=allowed_units,
-            allowed_grammar_ids=set(),
+            allowed_grammar_ids=set(move.unit_grammar_ids),
+            validator=validator,
             model=model,
             humor_window=humor_allowed,
             humor_context=tuple(dialogue_history[-3:]),
@@ -967,29 +1279,19 @@ def run_talk(
                     alternatives = _FORMAL_ACK_FALLBACKS if formal else _ACK_FALLBACKS
                 elif move.kind == "ANSWER_QUESTION" and move.facts:
                     alternatives = (
-                        "По проверенному курсу: " + move.facts[0],
-                        "В учебном банке указано: " + move.facts[0],
-                        "Согласно проверенной записи: " + move.facts[0],
-                        "Проверенная запись сообщает: " + move.facts[0],
-                        "В материале курса отмечено: " + move.facts[0],
-                        "Словарная запись даёт такой смысл: " + move.facts[0],
-                        "Для этой темы зафиксирован факт: " + move.facts[0],
-                        "Источник курса содержит следующее: " + move.facts[0],
+                        "Коротко: " + move.facts[0],
+                        "Главное здесь: " + move.facts[0],
+                        "Суть такая: " + move.facts[0],
+                        "Можно сказать так: " + move.facts[0],
+                        "Обрати внимание: " + move.facts[0],
                     )
                 elif move.kind == "ANSWER_QUESTION":
                     alternatives = (
-                        "В проверенном курсе этого пока нет; могу объяснить "
-                        "общую идею без примеров.",
-                        "Пока не нашёл ответа в проверенном курсе; общую идею "
-                        "могу обсудить без примеров.",
-                        "Подтверждённого ответа в курсе пока нет; общую идею "
-                        "можно обсудить без примеров.",
-                        "В проверенном материале такого факта пока нет; могу объяснить общую идею.",
-                        "Я пока не нашёл этот факт в курсе; могу обсудить общую идею без примеров.",
-                        "Для этого вопроса пока нет проверенного ответа; могу изложить общую идею.",
-                        "В курсе пока нет подтверждения; общую идею могу объяснить "
-                        "отдельно от примеров.",
-                        "Пока нет подходящей проверенной записи; могу обсудить только общую идею.",
+                        "Давай разберём это отдельно. Сначала уточним, какая часть вопроса "
+                        "важнее всего.",
+                        "Пока не буду угадывать. С чего удобнее начать: со слова или с "
+                        "построения фразы?",
+                        "Давай начнём с основы: какое слово или окончание вызывает сомнение?",
                     )
                 elif move.kind == "BACKCHANNEL":
                     alternatives = (
@@ -1006,25 +1308,17 @@ def run_talk(
                 elif move.kind == "RECAST":
                     alternatives = (
                         (
-                            "Сверьте ответ с вариантом из проверенного банка.",
-                            "Посмотрите, чем ваш вариант отличается от проверенного.",
-                            "Возьмите эту фразу как ориентир для сравнения.",
-                            "Сравним только тот фрагмент, который отмечен проверкой.",
-                            "Остановимся на проверенном варианте и сопоставим его с вашим.",
-                            "Проверьте, как устроен пример из учебного банка.",
-                            "Сосредоточьтесь на одном различии с проверенной фразой.",
-                            "Используйте этот вариант как образец для следующей попытки.",
+                            "Сравните свою фразу с вариантом выше: здесь изменён только "
+                            "один фрагмент.",
+                            "Посмотрите на частицу перед сказуемым и сопоставьте два варианта.",
+                            "Обратите внимание на одно различие между вашей фразой и примером.",
                         )
                         if formal
                         else (
-                            "Сверь ответ с вариантом из проверенного банка.",
-                            "Посмотри, чем твой вариант отличается от проверенного.",
-                            "Возьми эту фразу как ориентир для сравнения.",
-                            "Сравним только тот фрагмент, который отмечен проверкой.",
-                            "Остановимся на проверенном варианте и сопоставим его с твоим.",
-                            "Проверь, как устроен пример из учебного банка.",
-                            "Сосредоточься на одном различии с проверенной фразой.",
-                            "Используй этот вариант как образец для следующей попытки.",
+                            "Сравни свою фразу с вариантом выше: здесь изменён только "
+                            "один фрагмент.",
+                            "Посмотри на частицу перед сказуемым и сопоставь два варианта.",
+                            "Обрати внимание на одно различие между твоей фразой и примером.",
                         )
                     )
                 elif move.kind == "ACKNOWLEDGE":
@@ -1046,13 +1340,20 @@ def run_talk(
                     alternatives = _FORMAL_ASK_FALLBACKS if formal else _ASK_FALLBACKS
                 replacement = next(
                     (value for value in alternatives if value not in recent_teacher_replies[-8:]),
-                    (
-                        "Перейдём к следующему шагу."
-                        if formal
-                        else "Давай перейдём к следующему шагу."
-                    ),
+                    f"Продолжим тему «{memory.get('last_topic') or 'текущая тема'}»: "
+                    "разберём следующий короткий пример.",
                 )
                 segment = Segment("ru", replacement, "template", status="fallback")
+            if segment.lang == "ru":
+                addressed_text = _address_form(segment.text, formal)
+                if addressed_text != segment.text:
+                    segment = Segment(
+                        segment.lang,
+                        addressed_text,
+                        segment.source,
+                        segment.unit_ids,
+                        segment.status,
+                    )
             adjusted_segments.append(segment)
             if segment.lang == "ru":
                 recent_teacher_replies.append(segment.text)
@@ -1065,8 +1366,12 @@ def run_talk(
                     memory.get("active_exercise", {}).get("id")
                     if move.kind in {"START_TOPIC", "START_EXERCISE"}
                     and isinstance(memory.get("active_exercise"), dict)
+                    else memory.get("exercise_submission", {}).get("exercise_id")
+                    if move.kind == "EVALUATE_EXERCISE"
                     else None
                 ),
+                "exercise_outcome": move.exercise_outcome,
+                "exercise_answer": memory.get("exercise_submission", {}).get("answer"),
                 **plan.metrics,
             }
         )
