@@ -2,7 +2,7 @@
 
 ## Текущий продуктовый этап
 
-2026-12-05: **Этап 1** — текстовый учитель; T2.5 machine verification, T3 topic planner, T4 contextual humor, T4b Director/personas и T4c explanations/gated recasts/exercise feedback приняты. T5 разрешён владельцем после T4c, но его отдельный scope/acceptance plan не найден; не выводить задачу T5 из догадок.
+2026-12-05: **Этап 1** — текстовый учитель; T2.5 machine verification, T3 topic planner, T4 contextual humor, T4b Director/personas и T4c explanations/gated recasts/exercise feedback приняты. T5 разрешён владельцем; scope найден в `AI_DEV_PROMPT_PLAN_2026-12-05.md` (Library): `sensei today`, hint ladder, `accept_partial`, локализация `unclassified`.
 Голосовая лаборатория остаётся исследовательским пакетом; TTS/ASR ещё не интегрированы
 в пользовательский режим Japanese Sensei.
 
