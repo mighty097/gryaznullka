@@ -1,0 +1,358 @@
+"""Compose code-owned Japanese segments with strictly Russian model slots."""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from collections.abc import Collection, Mapping
+from dataclasses import dataclass, field
+from typing import Any, Literal, Protocol
+
+from japanese_sensei.japanese_validator import JapaneseValidator
+
+SegmentLanguage = Literal["ru", "ja"]
+SegmentSource = Literal["bank", "template", "gated", "llm_ru"]
+SegmentStatus = Literal["ok", "fallback"]
+
+_ACTIONS = frozenset(
+    {
+        "explain",
+        "ask_question",
+        "start_exercise",
+        "repeat_content",
+        "recast",
+        "micro_drill",
+        "backchannel",
+        "wrap_up",
+    }
+)
+_JAPANESE_SCRIPT_RANGES = (
+    (0x3040, 0x30FF),
+    (0x31F0, 0x31FF),
+    (0x3400, 0x4DBF),
+    (0x4E00, 0x9FFF),
+    (0xF900, 0xFAFF),
+    (0xFF66, 0xFF9D),
+    (0x20000, 0x2FA1F),
+)
+_SENTENCE_END_RE = re.compile(r"[.!?。！？…]+(?:[\"'»）】\]]*)")
+
+SYSTEM_PROMPT = """Ты — русскоязычный текстовый слот локального учителя японского.
+Верни только JSON по схеме. Не создавай, не цитируй и не транслитерируй японский.
+Японские фразы уже подготовлены кодом и не передаются тебе. Выбери только
+запрошенное кодом действие и заполни каждый русский слот коротким естественным
+текстом ровно в одном или двух предложениях. Не добавляй полей и не меняй
+учебное решение."""
+
+
+class ChatClient(Protocol):
+    def chat(
+        self,
+        model: str,
+        messages: list[dict[str, str]],
+        schema: dict[str, Any],
+        *,
+        temperature: float = 0.0,
+    ) -> tuple[str, dict[str, Any]]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Segment:
+    lang: SegmentLanguage
+    text: str
+    source: SegmentSource
+    unit_ids: tuple[str, ...] = ()
+    status: SegmentStatus = "ok"
+
+    def __post_init__(self) -> None:
+        if self.lang not in {"ru", "ja"}:
+            raise ValueError("segment lang must be 'ru' or 'ja'")
+        if self.source not in {"bank", "template", "gated", "llm_ru"}:
+            raise ValueError("unsupported segment source")
+        if self.status not in {"ok", "fallback"}:
+            raise ValueError("unsupported segment status")
+        if not isinstance(self.text, str) or not self.text.strip():
+            raise ValueError("segment text must be non-empty")
+        if self.lang == "ja" and self.source == "llm_ru":
+            raise ValueError("Japanese segments cannot come from the language model")
+        if self.lang == "ru" and self.source not in {"llm_ru", "template"}:
+            raise ValueError("Russian segments must come from an LLM slot or template")
+        if self.lang == "ru" and self.unit_ids:
+            raise ValueError("Russian segments cannot claim Japanese unit IDs")
+        if self.lang == "ja" and not self.unit_ids:
+            raise ValueError("Japanese segments must cite at least one unit ID")
+        if self.lang == "ru" and _contains_japanese_script(self.text):
+            raise ValueError("Japanese script is forbidden in Russian segments")
+
+
+@dataclass(frozen=True, slots=True)
+class RussianSlot:
+    id: str
+    instruction: str
+    fallback_text: str
+
+    def __post_init__(self) -> None:
+        if not self.id.strip():
+            raise ValueError("Russian slot ID must be non-empty")
+        if not self.instruction.strip() or not self.fallback_text.strip():
+            raise ValueError("Russian slot instruction and fallback must be non-empty")
+        if _contains_japanese_script(self.instruction) or _contains_japanese_script(
+            self.fallback_text
+        ):
+            raise ValueError("Japanese script is forbidden in Russian slot instructions/fallbacks")
+
+
+@dataclass(frozen=True, slots=True)
+class GateResult:
+    accepted: bool
+    issues: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+    grammar_pattern_ids: tuple[str, ...] = ()
+    diagnostic_reading: str = ""
+    grammar_status: str = "insufficient_confidence"
+
+
+@dataclass(frozen=True, slots=True)
+class TeacherTurnPlan:
+    """Director-owned action and ordered slots; Japanese text never comes from the LLM."""
+
+    action: str
+    allowed_actions: tuple[str, ...]
+    parts: tuple[Segment | RussianSlot, ...]
+    allowed_units: Mapping[str, Collection[str]]
+    allowed_grammar_ids: Collection[str]
+    validator: JapaneseValidator | None = field(default=None, repr=False, compare=False)
+    model: str = "qwen3.5:4b"
+    fallback_segments: Mapping[int, Segment] = field(default_factory=dict)
+    metrics: dict[str, Any] = field(default_factory=dict, compare=False)
+
+
+def gate_japanese(
+    text: str,
+    allowed_units: Mapping[str, Collection[str]],
+    allowed_grammar_ids: Collection[str],
+    *,
+    validator: JapaneseValidator,
+) -> GateResult:
+    """Validate a generated Japanese fragment against allowlisted units and grammar IDs.
+
+    `allowed_units` maps stable content IDs to the exact dictionary forms available
+    in those units. Unknown or unclassified multi-token grammar fails closed.
+    """
+    if not isinstance(text, str) or not text.strip():
+        return GateResult(False, ("empty_text",))
+    if not isinstance(allowed_units, Mapping) or not allowed_units:
+        return GateResult(False, ("no_allowed_units",))
+    known_terms: set[str] = set()
+    for unit_id, terms in allowed_units.items():
+        if not isinstance(unit_id, str) or not unit_id.strip() or isinstance(terms, (str, bytes)):
+            return GateResult(False, ("invalid_allowed_units",))
+        if not isinstance(terms, Collection) or any(
+            not isinstance(term, str) or not term.strip() for term in terms
+        ):
+            return GateResult(False, (f"invalid_unit_terms:{unit_id}",))
+        known_terms.update(terms)
+    if not known_terms:
+        return GateResult(False, ("no_allowed_terms",))
+    if any(
+        not isinstance(item, str) or not item.startswith("grammar:") for item in allowed_grammar_ids
+    ):
+        return GateResult(False, ("invalid_allowed_grammar_ids",))
+
+    result = validator.validate(text, known_terms=known_terms, max_new_terms=0)
+    issues = list(result.issues)
+    grammar_ids = tuple(result.grammar_pattern_ids)
+    unexpected_grammar = sorted(set(grammar_ids) - set(allowed_grammar_ids))
+    if unexpected_grammar:
+        issues.append(f"grammar_not_allowed:{','.join(unexpected_grammar)}")
+    if result.grammar_status == "insufficient_confidence":
+        issues.append("grammar_insufficient_confidence")
+    elif result.grammar_status == "unclassified" and len(result.tokens) > 1:
+        issues.append("grammar_unclassified_multi_token")
+
+    return GateResult(
+        accepted=result.accepted and not issues,
+        issues=tuple(issues),
+        warnings=tuple(result.warnings),
+        grammar_pattern_ids=grammar_ids,
+        diagnostic_reading=result.diagnostic_reading,
+        grammar_status=result.grammar_status,
+    )
+
+
+def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
+    """Fill Russian slots once (one retry maximum), then compose validated segments."""
+    _validate_plan(plan)
+    started = time.perf_counter()
+    slots = [part for part in plan.parts if isinstance(part, RussianSlot)]
+    payload: dict[str, Any] | None = None
+    metrics: dict[str, Any] = {}
+    errors: list[str] = []
+    attempts = 0
+    if slots:
+        schema = {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["action", "ru_slots"],
+            "properties": {
+                "action": {"type": "string", "enum": list(plan.allowed_actions)},
+                "ru_slots": {
+                    "type": "array",
+                    "minItems": len(slots),
+                    "maxItems": len(slots),
+                    "items": {"type": "string", "minLength": 1, "maxLength": 400},
+                },
+            },
+        }
+        user_payload = {
+            "required_action": plan.action,
+            "allowed_actions": list(plan.allowed_actions),
+            "ru_slots": [{"id": slot.id, "instruction": slot.instruction} for slot in slots],
+        }
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+        ]
+        for attempt in range(2):
+            attempts = attempt + 1
+            raw = ""
+            try:
+                raw, metrics = llm.chat(plan.model, messages, schema, temperature=0.0)
+                candidate = json.loads(raw)
+                _validate_llm_payload(candidate, plan, len(slots))
+                payload = candidate
+                break
+            except Exception as exc:
+                errors.append(f"{type(exc).__name__}:{str(exc)[:160]}")
+                if attempt == 0:
+                    messages.extend(
+                        [
+                            {"role": "assistant", "content": raw},
+                            {
+                                "role": "user",
+                                "content": (
+                                    "Исправь ответ: только JSON по схеме. "
+                                    "Сократи каждый русский слот до одного или двух предложений, "
+                                    "не более 400 символов, только по-русски."
+                                ),
+                            },
+                        ]
+                    )
+
+    ru_values = iter(
+        payload["ru_slots"] if payload is not None else [slot.fallback_text for slot in slots]
+    )
+    output: list[Segment] = []
+    for index, part in enumerate(plan.parts):
+        if isinstance(part, RussianSlot):
+            if payload is None:
+                output.append(Segment("ru", next(ru_values), "template", status="fallback"))
+            else:
+                output.append(Segment("ru", next(ru_values), "llm_ru"))
+            continue
+        if part.lang == "ja" and part.source == "gated":
+            if plan.validator is None:
+                raise ValueError("a JapaneseValidator is required for gated Japanese segments")
+            gate = gate_japanese(
+                part.text,
+                {unit_id: plan.allowed_units[unit_id] for unit_id in part.unit_ids},
+                plan.allowed_grammar_ids,
+                validator=plan.validator,
+            )
+            if not gate.accepted:
+                fallback = plan.fallback_segments.get(index)
+                if fallback is None:
+                    raise ValueError(
+                        f"gated Japanese segment at index {index} failed without a bank fallback"
+                    )
+                output.append(
+                    Segment(
+                        "ja",
+                        fallback.text,
+                        fallback.source,
+                        fallback.unit_ids,
+                        "fallback",
+                    )
+                )
+                continue
+        output.append(part)
+    plan.metrics.clear()
+    plan.metrics.update(
+        {
+            "attempts": attempts,
+            "first_attempt_valid": attempts == 1 and payload is not None,
+            "fallback_used": payload is None,
+            "slot_errors": errors,
+            "wall_time_ms": (time.perf_counter() - started) * 1000,
+            "client_metrics": metrics,
+        }
+    )
+    return output
+
+
+def _validate_plan(plan: TeacherTurnPlan) -> None:
+    if plan.action not in _ACTIONS or plan.action not in plan.allowed_actions:
+        raise ValueError("Director action must be in the closed allowed action set")
+    if not plan.allowed_actions or any(action not in _ACTIONS for action in plan.allowed_actions):
+        raise ValueError("allowed_actions must be a non-empty subset of the closed action set")
+    if not plan.parts or not any(isinstance(part, RussianSlot) for part in plan.parts):
+        raise ValueError("turn plan must contain at least one Russian slot")
+    slot_ids = [part.id for part in plan.parts if isinstance(part, RussianSlot)]
+    if len(slot_ids) != len(set(slot_ids)):
+        raise ValueError("Russian slot IDs must be unique")
+    for index, part in enumerate(plan.parts):
+        if not isinstance(part, (Segment, RussianSlot)):
+            raise ValueError("turn plan contains an unsupported part")
+        if isinstance(part, Segment) and part.lang == "ja":
+            if any(unit_id not in plan.allowed_units for unit_id in part.unit_ids):
+                raise ValueError("Japanese segment references a unit outside the plan allowlist")
+            if part.source == "gated":
+                if any(not plan.allowed_units[unit_id] for unit_id in part.unit_ids):
+                    raise ValueError("gated Japanese segment has an empty unit term allowlist")
+                if plan.validator is None:
+                    raise ValueError("gated Japanese segment requires a JapaneseValidator")
+                fallback = plan.fallback_segments.get(index)
+                if fallback is None:
+                    raise ValueError(
+                        "gated Japanese segment requires a deterministic bank fallback"
+                    )
+                if fallback.lang != "ja" or fallback.source not in {"bank", "template"}:
+                    raise ValueError("gated Japanese fallback must be a bank/template segment")
+                if any(unit_id not in plan.allowed_units for unit_id in fallback.unit_ids):
+                    raise ValueError(
+                        "Japanese fallback references a unit outside the plan allowlist"
+                    )
+
+
+def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) -> None:
+    if not isinstance(payload, dict) or set(payload) != {"action", "ru_slots"}:
+        raise ValueError("model response must contain exactly action and ru_slots")
+    if payload["action"] != plan.action or payload["action"] not in plan.allowed_actions:
+        raise ValueError("model action differs from the Director-owned action")
+    values = payload["ru_slots"]
+    if not isinstance(values, list) or len(values) != slot_count:
+        raise ValueError("model ru_slots count does not match the turn plan")
+    for value in values:
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value) > 400
+            or _contains_japanese_script(value)
+            or _sentence_count(value) > 2
+        ):
+            raise ValueError(
+                "each ru_slot must be 1–400 Russian characters and at most two sentences"
+            )
+
+
+def _sentence_count(value: str) -> int:
+    return len([match for match in _SENTENCE_END_RE.finditer(value) if match.group(0).strip()])
+
+
+def _contains_japanese_script(value: str) -> bool:
+    return any(
+        start <= ord(character) <= end
+        for character in value
+        for start, end in _JAPANESE_SCRIPT_RANGES
+    )
