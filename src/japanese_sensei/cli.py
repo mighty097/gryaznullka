@@ -11,6 +11,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from japanese_sensei.backup import create_learner_backup, restore_learner_backup
+from japanese_sensei.content_builder import load_content, machine_content_hash
 from japanese_sensei.content_reader import ContentRepository
 from japanese_sensei.database import Database
 from japanese_sensei.dictionary import DictionaryRepository
@@ -213,6 +214,12 @@ def _talk_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--fake-llm", action="store_true", help="offline deterministic fake model")
     parser.add_argument("--model", default="qwen3.5:4b")
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+    parser.add_argument(
+        "--machine-label",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="помечать японские фразы как проверенные машиной (по умолчанию включено)",
+    )
 
 
 def main(
@@ -347,8 +354,46 @@ def main(
             database = Database(args.learner_db)
             learner = LearnerStore(database)
             known_terms: set[str] = set()
+            verified_bank: list[dict[str, object]] = []
             validator = None
-            if args.content_db.is_file() and args.dictionary_db.is_file():
+            content_source = Path(__file__).resolve().parents[2] / "content" / "levels"
+            if content_source.is_dir():
+                for source_unit in load_content(content_source):
+                    metadata = source_unit.data["metadata"]
+                    machine = metadata.get("machine_verification", {})
+                    unit_hash = machine_content_hash(source_unit.data)
+                    if (
+                        metadata.get("publication_status") != "machine_verified"
+                        or machine.get("status") != "machine_verified"
+                        or machine.get("content_hash") != unit_hash
+                    ):
+                        continue
+                    terms = (
+                        {source_unit.data["headword"]} if source_unit.data["headword"] else set()
+                    )
+                    for pattern in source_unit.data["patterns"]:
+                        phrase_machine = pattern["checked"].get("machine", {})
+                        if (
+                            phrase_machine.get("status") != "machine_verified"
+                            or phrase_machine.get("content_hash") != unit_hash
+                        ):
+                            continue
+                        phrase_terms = terms | {
+                            value for value in (pattern.get("ja"), pattern.get("kana")) if value
+                        }
+                        verified_bank.append(
+                            {
+                                "unit_id": source_unit.data["id"],
+                                "unit_status": "machine_verified",
+                                "phrase_status": "machine_verified",
+                                "ja": pattern["ja"],
+                                "grammar_pattern_id": pattern.get("grammar_pattern_id"),
+                                "terms": sorted(phrase_terms),
+                            }
+                        )
+                        known_terms.update(phrase_terms)
+                    known_terms.update(terms)
+            if args.content_db.is_file():
                 content = ContentRepository(args.content_db)
                 card_ids = {
                     row["content_id"]
@@ -364,7 +409,7 @@ def main(
                             known_terms.add(pattern["ja"])
                         if pattern.get("kana"):
                             known_terms.add(pattern["kana"])
-                if known_terms:
+                if known_terms and args.dictionary_db.is_file():
                     dictionary = DictionaryRepository(args.dictionary_db)
                     validator = JapaneseValidator(dictionary)
             persona = load_persona(args.persona)
@@ -379,6 +424,8 @@ def main(
                 persona=persona,
                 validator=validator,
                 known_terms=known_terms,
+                verified_bank=verified_bank,
+                show_machine_label=args.machine_label,
             )
             output_fn(f"Сессия сохранена. Ходов учителя: {result.turns}.")
             return 0

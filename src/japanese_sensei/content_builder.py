@@ -78,6 +78,8 @@ EXERCISE_ALLOWED = EXERCISE_REQUIRED | {
 }
 SOURCE_ALLOWED = {"name", "ref", "license"}
 CHECKED_REQUIRED = {"cloud", "native"}
+CHECKED_ALLOWED = CHECKED_REQUIRED | {"machine"}
+MACHINE_CHECKED_REQUIRED = {"status", "content_hash", "report", "date"}
 
 
 class ContentBuildError(ValueError):
@@ -414,7 +416,7 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
     for index, item in enumerate(patterns_raw):
         pattern = _mapping(item, path, f"patterns[{index}]", PATTERN_ALLOWED)
         _required_keys(pattern, PATTERN_REQUIRED, path, f"patterns[{index}]")
-        checked = _mapping(pattern["checked"], path, f"patterns[{index}].checked", CHECKED_REQUIRED)
+        checked = _mapping(pattern["checked"], path, f"patterns[{index}].checked", CHECKED_ALLOWED)
         _required_keys(checked, CHECKED_REQUIRED, path, f"patterns[{index}].checked")
         for reviewer in CHECKED_REQUIRED:
             if not isinstance(checked[reviewer], bool):
@@ -422,6 +424,26 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
                     path,
                     f"'patterns[{index}].checked.{reviewer}' must be true or false",
                 )
+        machine_check = checked.get("machine")
+        if machine_check is not None:
+            machine_check = _mapping(
+                machine_check,
+                path,
+                f"patterns[{index}].checked.machine",
+                MACHINE_CHECKED_REQUIRED,
+            )
+            _required_keys(
+                machine_check,
+                MACHINE_CHECKED_REQUIRED,
+                path,
+                f"patterns[{index}].checked.machine",
+            )
+            if machine_check["status"] not in {"draft_unverified", "machine_verified"}:
+                raise _error(path, f"patterns[{index}].checked.machine.status is invalid")
+            if not re.fullmatch(r"[0-9a-f]{64}", str(machine_check["content_hash"])):
+                raise _error(path, f"patterns[{index}].checked.machine.content_hash is invalid")
+            for field in ("report", "date"):
+                _text(machine_check[field], path, f"patterns[{index}].checked.machine.{field}")
         grammar_pattern_id = pattern.get("grammar_pattern_id")
         if grammar_pattern_id is not None:
             grammar_pattern_id = _text(
@@ -446,7 +468,10 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
                 "kana": _text(pattern["kana"], path, f"patterns[{index}].kana"),
                 "tts": _text(pattern["tts"], path, f"patterns[{index}].tts"),
                 "ru": _text(pattern["ru"], path, f"patterns[{index}].ru"),
-                "checked": {reviewer: checked[reviewer] for reviewer in sorted(CHECKED_REQUIRED)},
+                "checked": {
+                    **{reviewer: checked[reviewer] for reviewer in sorted(CHECKED_REQUIRED)},
+                    **({"machine": machine_check} if machine_check is not None else {}),
+                },
                 "grammar_pattern_id": grammar_pattern_id,
             }
         )
@@ -655,12 +680,41 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
     publication_status = metadata.get("publication_status", "draft_unverified")
     if not isinstance(publication_status, str) or publication_status not in {
         "draft_unverified",
+        "machine_verified",
         "published",
     }:
         raise _error(
             path,
-            "metadata.publication_status must be 'draft_unverified' or 'published'",
+            "metadata.publication_status must be 'draft_unverified', "
+            "'machine_verified' or 'published'",
         )
+    machine_verification = metadata.get("machine_verification")
+    if machine_verification is not None:
+        machine_verification = _mapping(
+            machine_verification,
+            path,
+            "metadata.machine_verification",
+            MACHINE_CHECKED_REQUIRED,
+        )
+        _required_keys(
+            machine_verification, MACHINE_CHECKED_REQUIRED, path, "metadata.machine_verification"
+        )
+        if machine_verification["status"] not in {"draft_unverified", "machine_verified"}:
+            raise _error(path, "metadata.machine_verification.status is invalid")
+        if not re.fullmatch(r"[0-9a-f]{64}", str(machine_verification["content_hash"])):
+            raise _error(path, "metadata.machine_verification.content_hash is invalid")
+        for field in ("report", "date"):
+            _text(machine_verification[field], path, f"metadata.machine_verification.{field}")
+    if publication_status == "machine_verified":
+        if machine_verification is None or machine_verification["status"] != "machine_verified":
+            raise _error(path, "machine_verified content requires metadata.machine_verification")
+        if not all(
+            pattern["checked"].get("machine", {}).get("status") == "machine_verified"
+            and pattern["checked"]["machine"].get("content_hash")
+            == machine_verification["content_hash"]
+            for pattern in patterns
+        ):
+            raise _error(path, "machine_verified content requires every pattern machine_verified")
     if publication_status == "published" and not all(
         pattern["checked"]["native"] for pattern in patterns
     ):
@@ -871,6 +925,17 @@ def load_content(source_root: str | Path) -> list[_Unit]:
 
 def _json_dumps(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def machine_content_hash(unit_data: dict[str, Any]) -> str:
+    """Hash authored unit content while excluding the verifier's own status stamp."""
+    value = json.loads(_json_dumps(unit_data))
+    metadata = value.get("metadata", {})
+    metadata.pop("machine_verification", None)
+    metadata.pop("publication_status", None)
+    for pattern in value.get("patterns", []):
+        pattern.get("checked", {}).pop("machine", None)
+    return hashlib.sha256(_json_dumps(value).encode("utf-8")).hexdigest()
 
 
 def _content_digest(units: list[_Unit]) -> str:
@@ -1366,6 +1431,17 @@ def build_content(
 ) -> ContentBuildResult:
     """Build a fresh SQLite content artifact atomically from validated YAML files."""
     units = load_content(source_root)
+    for unit in units:
+        metadata = unit.data["metadata"]
+        if metadata.get("publication_status") != "machine_verified":
+            continue
+        verification = metadata.get("machine_verification", {})
+        actual_hash = machine_content_hash(unit.data)
+        if verification.get("content_hash") != actual_hash:
+            raise ContentBuildError(
+                f"machine verification is stale for {unit.data['id']}; "
+                "run tools/verify_content.py --check before building"
+            )
     output_path = Path(destination).expanduser().resolve()
     has_dictionary_references = any(
         unit.data["metadata"].get("jmdict_entry_id") is not None for unit in units

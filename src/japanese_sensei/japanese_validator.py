@@ -45,6 +45,7 @@ _GRAMMAR_ERROR_PREFIXES = (
     "invalid_",
     "nonstandard_",
     "repeated_particle:",
+    "adjacent_wa_ga_particles:",
     "incompatible_case_particle_sequence:",
 )
 _KANJI_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
@@ -667,6 +668,7 @@ def _validate_local_constructions(tokens: list[tuple[str, Any, str | None]]) -> 
     """Validate adjacent particle and predicate patterns without semantic parsing."""
     return [
         *_validate_repeated_particles(tokens),
+        *_validate_adjacent_wa_ga_particles(tokens),
         *_validate_particle_constructions(tokens),
         *_validate_adjective_attributive(tokens),
     ]
@@ -706,6 +708,22 @@ def _validate_repeated_particles(tokens: list[tuple[str, Any, str | None]]) -> l
             and str(getattr(feature, "pos1", "")) == "助詞"
         ):
             issues.append(f"repeated_particle:{surface}{surface}")
+    return issues
+
+
+def _validate_adjacent_wa_ga_particles(tokens: list[tuple[str, Any, str | None]]) -> list[str]:
+    """Flag an immediately adjacent は/が particle pair without semantic inference."""
+    issues: list[str] = []
+    for previous, current in zip(tokens, tokens[1:], strict=False):
+        previous_surface, previous_feature, _ = previous
+        surface, feature, _ = current
+        if (
+            {previous_surface, surface} == {"は", "が"}
+            and previous_surface != surface
+            and str(getattr(previous_feature, "pos1", "")) == "助詞"
+            and str(getattr(feature, "pos1", "")) == "助詞"
+        ):
+            issues.append(f"adjacent_wa_ga_particles:{previous_surface}{surface}")
     return issues
 
 

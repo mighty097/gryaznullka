@@ -572,6 +572,15 @@ def test_validator_rejects_immediately_repeated_core_particles(text, validator):
     assert any(issue.startswith("repeated_particle:") for issue in result.issues)
 
 
+@pytest.mark.parametrize("text", ["わたしはが学生です。", "わたしがは学生です。"])
+def test_validator_classifies_only_immediately_adjacent_wa_ga_particle_pair(text, validator):
+    result = validator.validate(text, max_new_terms=20)
+
+    assert not result.accepted
+    assert any(issue.startswith("adjacent_wa_ga_particles:") for issue in result.issues)
+    assert "grammar:adjacent-wa-ga-particles" in result.grammar_pattern_ids
+
+
 @pytest.mark.parametrize("text", ["東京にへ行きます。", "東京へに行きます。"])
 def test_validator_rejects_incompatible_adjacent_direction_particles(text, validator):
     result = validator.validate(text, max_new_terms=20)

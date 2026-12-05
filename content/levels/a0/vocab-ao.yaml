@@ -30,6 +30,18 @@ patterns:
   checked:
     cloud: false
     native: false
+    machine:
+      status: machine_verified
+      content_hash: 0cbb5eb25ad3fd8a338ee0537b803e1384eb1505051330f8b2d837518ff036d8
+      report: content/verification_report.json
+      date: "2026-12-05"
+
+
+
+
+
+
+
 exercises:
 - id: vocab:ao:ex:meaning
   kind: ja_to_ru
@@ -79,7 +91,12 @@ source:
   ref: https://www.edrdg.org/jmdict/j_jmdict.html
   license: JMdict/EDRDG licence
 metadata:
-  publication_status: draft_unverified
+  publication_status: machine_verified
+  machine_verification:
+    status: machine_verified
+    content_hash: 0cbb5eb25ad3fd8a338ee0537b803e1384eb1505051330f8b2d837518ff036d8
+    report: content/verification_report.json
+    date: "2026-12-05"
   i_plus_one: true
   script: hiragana
   jmdict_entry_id: '1381380'

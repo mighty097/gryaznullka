@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-05T17:08:57.889780+00:00",
+  "dictionary": "/Users/mighty093/Projects/japanese-sensei/data/dictionaries/jmdict.sqlite",
+  "checks": [
+    "content_builder_schema_and_references",
+    "fugashi_unidic_unknown_tokens",
+    "jmdict_word_lookup",
+    "grammar_catalog_id_match",
+    "unidic_reading_match",
+    "polite_plain_form_consistency",
+    "level_phrase_length",
+    "russian_translation_nonempty_and_no_japanese",
+    "japanese_validator_issues"
+  ],
+  "summary": {
+    "units_total": 20,
+    "units_machine_verified": 20,
+    "units_draft_unverified": 0,
+    "phrases_total": 20,
+    "phrases_machine_verified": 20,
+    "phrases_draft_unverified": 0,
+    "unit_pass_rate": 1.0,
+    "phrase_pass_rate": 1.0
+  },
+  "failure_histogram": {},
+  "units": [
+    {
+      "id": "kana:a",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "f9475614bd41182e414ae50eed7d7e81c84f90f0820f4a20993e3a98fcc02515",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "あ",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "あ",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:i",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "31b1e4025321622165c725d99252c9c0d4680c5ceb272316954a039566cb601a",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "い",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "い",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:u",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "655f2d97f1b1817989edb7676aa608a2b529ddf56027e8bc0e24a417895ab0c5",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "う",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "う",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:e",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "4ff1a2ad134a259df1830e02458f31a3d0773229691cff0944160afea8125cce",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "え",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "え",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:o",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "35c592838db4b885643dfd3592b7d1580cda0906149ed7d84cceff398db910c6",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "お",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "お",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:ka",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "70c325802816159fa2ee8efc2410d4587b032558272f6860389623ff836831dc",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "か",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "か",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:ki",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "b5e0d719c8df90a5864f681fd02bd8619404cee7a5f6997ba6786ff39961bbd7",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "き",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "き",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:ku",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "03032f40a929b5aadea37aa973d800ecb91563930bc07a10b5bd45a2a138dfc1",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "く",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "く",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:ke",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "89b1866812de22089fe5693186a5d4eb2277d818ed7e3e1c4e2b0d7649dfc4dd",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "け",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "け",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "kana:ko",
+      "type": "kana",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "f1a36ba2d362db1fb5131be29823fa6151e352273e0736eef53c9ba432bc9681",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "こ",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "こ",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:ai",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "a15d73b383b06654d080cc419194ff7f29e5660e4f154ffdcab035a7e5f1008e",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "あい",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "あい",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:ao",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "0cbb5eb25ad3fd8a338ee0537b803e1384eb1505051330f8b2d837518ff036d8",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "あお",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "あお",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:ie",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "fd11228bed4213952a41dcdf42bf78041f7f09033d59ed8a3240734a5d08136e",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "いえ",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "いえ",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:ike",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "97e15dad8a43d9f56e32b6dc8278e399f44deded78df5a8dddbb9171cc3c1957",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "いけ",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "いけ",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:ue",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "30ccc7b936e8c091aae5b1df6364bc484e243c868887532807fe62e5334c2a44",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "うえ",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "うえ",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:e",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "93d64e580506af6c74c564e94df0be445f5bab3622b19b7ed0bf4f95fde482dc",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "え",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "え",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:kao",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "96e726cf18c7731f19b7712aff94f194a85f0ffea521f22edb77064ea056ba56",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "かおです。",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "かおです",
+          "grammar_pattern_ids": [
+            "grammar:noun-copula-desu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vocab:ki",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "6f2410adb057901f6e58c37fba58e4cda82829fed9ad984278f63afcc4bcbbe1",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "き",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "き",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:kiku",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "074256effc04194ff55d060924986998b62d0d05b8185c0b7c8e8f0923003b1b",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "きく",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "きく",
+          "grammar_pattern_ids": []
+        }
+      ]
+    },
+    {
+      "id": "vocab:koe",
+      "type": "vocabulary",
+      "level": "A0",
+      "status": "machine_verified",
+      "content_hash": "aecc5797442f4ca865e02be6a7f10926de0359250f53bfe8af1ff1fefdbb5b6b",
+      "reasons": [],
+      "patterns": [
+        {
+          "ja": "こえ",
+          "status": "machine_verified",
+          "reasons": [],
+          "checks": {
+            "validator": true,
+            "jmdict": true,
+            "unidic_reading": true,
+            "grammar_ids": true,
+            "politeness": true,
+            "length": true,
+            "russian_translation": true
+          },
+          "unidic_reading": "こえ",
+          "grammar_pattern_ids": []
+        }
+      ]
+    }
+  ]
+}

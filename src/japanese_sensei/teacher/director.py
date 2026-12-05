@@ -35,6 +35,37 @@ class Move:
     unit_ids: tuple[str, ...] = ()
 
 
+def _verified_phrase(
+    memory: dict[str, Any],
+    *,
+    grammar_ids: set[str] | None = None,
+    unit_ids: set[str] | None = None,
+) -> tuple[str, tuple[str, ...]] | None:
+    bank = memory.get("verified_bank", ())
+    if not isinstance(bank, (list, tuple)):
+        return None
+    candidates = [
+        item
+        for item in bank
+        if isinstance(item, dict)
+        and item.get("unit_status") == "machine_verified"
+        and item.get("phrase_status") == "machine_verified"
+        and isinstance(item.get("ja"), str)
+        and item["ja"].strip()
+        and isinstance(item.get("unit_id"), str)
+        and item["unit_id"].strip()
+    ]
+    if grammar_ids:
+        candidates = [item for item in candidates if item.get("grammar_pattern_id") in grammar_ids]
+    if unit_ids:
+        candidates = [item for item in candidates if item.get("unit_id") in unit_ids]
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item["unit_id"], item["ja"]))
+    selected = candidates[0]
+    return selected["ja"], (selected["unit_id"],)
+
+
 @dataclass(frozen=True, slots=True)
 class DirectorState:
     seed: int = 1
@@ -65,17 +96,18 @@ def decide(
         return Move("ASK_QUESTION", "japanese_error_not_classified")
     if isinstance(analysis, dict) and analysis.get("classified"):
         tag = analysis.get("tag")
-        recast = analysis.get("verified_recast")
         if tag and tag != "unclassified":
             if int(analysis.get("repeat_count", 1)) >= 2:
                 return Move("EXPLAIN", "repeated_classified_error")
-            if not recast:
+            grammar_ids = set(analysis.get("grammar_pattern_ids", ()))
+            recast = _verified_phrase(memory, grammar_ids=grammar_ids) if grammar_ids else None
+            if recast is None:
                 return Move("ASK_QUESTION", "classified_error_without_verified_recast")
             return Move(
                 "RECAST",
                 "first_classified_error",
-                verified_recast=str(recast),
-                unit_ids=tuple(analysis.get("unit_ids", ())),
+                verified_recast=recast[0],
+                unit_ids=recast[1],
             )
 
     if not text or any(token in text for token in _SLOW_REQUESTS):
@@ -83,7 +115,10 @@ def decide(
             return Move("SLOW_DOWN", "repeated_comprehension_signal")
         return Move("BACKCHANNEL", "first_comprehension_signal")
     if any(token in text for token in _DRILL_REQUESTS):
-        return Move("MICRO_DRILL", "learner_requested_practice")
+        phrase = _verified_phrase(memory)
+        if phrase is not None:
+            return Move("MICRO_DRILL", "learner_requested_practice", phrase[0], phrase[1])
+        return Move("ASK_QUESTION", "no_machine_verified_drill_material")
     if any(token in text for token in _CALLBACK_REQUESTS) and memory.get("last_topic"):
         return Move("CALLBACK", "explicit_reference_to_previous_topic")
     if any(token in text for token in _POSITIVE_REQUESTS):
@@ -98,6 +133,9 @@ def decide(
         return Move("JOKE", "seeded_humor_budget")
     if "?" in text or "？" in text or any(word in text for word in ("почему", "как", "что значит")):
         return Move("EXPLAIN", "learner_question")
+    phrase = _verified_phrase(memory)
+    if phrase is not None:
+        return Move("ASK_QUESTION", "continue_conversation", phrase[0], phrase[1])
     return Move("ASK_QUESTION", "continue_conversation")
 
 

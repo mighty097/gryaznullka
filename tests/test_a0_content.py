@@ -192,13 +192,16 @@ def test_a0_vocabulary_uses_only_introduced_hiragana() -> None:
         }
 
 
-def test_a0_draft_content_is_never_marked_as_verified() -> None:
+def test_a0_machine_verification_never_claims_native_review() -> None:
     units = load_content(CONTENT_ROOT)
 
     for unit in units:
-        assert unit.data["metadata"]["publication_status"] == "draft_unverified"
+        assert unit.data["metadata"]["publication_status"] == "machine_verified"
+        assert unit.data["metadata"]["machine_verification"]["status"] == "machine_verified"
         assert all(
-            pattern["checked"] == {"cloud": False, "native": False}
+            pattern["checked"]["cloud"] is False
+            and pattern["checked"]["native"] is False
+            and pattern["checked"]["machine"]["status"] == "machine_verified"
             for pattern in unit.data["patterns"]
         )
 

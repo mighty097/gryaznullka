@@ -26,11 +26,23 @@ patterns:
 - ja: かおです。
   kana: かおです。
   tts: かおです。
-  ru: Вежливый именной ответ «Лицо» с помощью です.
+  ru: Вежливый именной ответ «Лицо» с помощью вежливой связки.
   grammar_pattern_id: grammar:noun-copula-desu
   checked:
     cloud: false
     native: false
+    machine:
+      status: machine_verified
+      content_hash: 96e726cf18c7731f19b7712aff94f194a85f0ffea521f22edb77064ea056ba56
+      report: content/verification_report.json
+      date: "2026-12-05"
+
+
+
+
+
+
+
 exercises:
 - id: vocab:kao:ex:meaning
   kind: ja_to_ru
@@ -106,7 +118,12 @@ source:
   ref: https://www.edrdg.org/jmdict/j_jmdict.html
   license: JMdict/EDRDG licence
 metadata:
-  publication_status: draft_unverified
+  publication_status: machine_verified
+  machine_verification:
+    status: machine_verified
+    content_hash: 96e726cf18c7731f19b7712aff94f194a85f0ffea521f22edb77064ea056ba56
+    report: content/verification_report.json
+    date: "2026-12-05"
   i_plus_one: true
   script: hiragana
   jmdict_entry_id: '1217730'

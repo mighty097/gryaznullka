@@ -18,6 +18,30 @@ patterns:
     unit_id: vocab:kao
     required_skills: [recognize, write]
     notes_ru: Минимальная именная конструкция; более длинные фразы требуют отдельной проверки.
+  - id: grammar:wa-ga-topic-marker
+    level: A0
+    level_rank: 0
+    classification: context_sensitive
+    matcher: none
+    title_ru: Частицы は и が в теме предложения
+    unit_id: null
+    required_skills: []
+    notes_ru: >
+      Идентификатор для выбора темы по слабому месту ученика. В текущем A0 нет
+      machine_verified примеров контраста は/が; этот ID не классифицирует ответы,
+      не разрешает японские фразы и не подтверждает mastery.
+  - id: grammar:adjacent-wa-ga-particles
+    level: A0
+    level_rank: 0
+    classification: known_error
+    matcher: none
+    title_ru: Непосредственно соседние частицы は и が
+    unit_id: null
+    required_skills: []
+    issue_prefixes: ["adjacent_wa_ga_particles:"]
+    notes_ru: >
+      Узкая проверка только двух соседних частиц は/が или が/は. Не определяет,
+      какая из частиц нужна в предложении, и не классифицирует семантический выбор.
   - id: grammar:noun-copula-question-ka
     level: N5
     level_rank: 10

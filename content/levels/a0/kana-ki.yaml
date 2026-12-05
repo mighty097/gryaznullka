@@ -33,6 +33,18 @@ patterns:
   checked:
     cloud: false
     native: false
+    machine:
+      status: machine_verified
+      content_hash: b5e0d719c8df90a5864f681fd02bd8619404cee7a5f6997ba6786ff39961bbd7
+      report: content/verification_report.json
+      date: "2026-12-05"
+
+
+
+
+
+
+
 exercises:
 - id: kana:ki:ex:write
   kind: sound_ru_to_kana
@@ -77,6 +89,11 @@ source:
   ref: Проектная спецификация Sensei, раздел «Язык урока»
   license: project-authored
 metadata:
-  publication_status: draft_unverified
+  publication_status: machine_verified
+  machine_verification:
+    status: machine_verified
+    content_hash: b5e0d719c8df90a5864f681fd02bd8619404cee7a5f6997ba6786ff39961bbd7
+    report: content/verification_report.json
+    date: "2026-12-05"
   script: hiragana
   sound_ru_approximation: приблизительно «ки»; точное описание произношения требует фонетической проверки

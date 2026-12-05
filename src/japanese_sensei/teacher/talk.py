@@ -17,6 +17,7 @@ from japanese_sensei.learner_store import LearnerStore
 from japanese_sensei.model_gateway import OllamaChatClient
 from japanese_sensei.teacher.director import DirectorState, Move, advance_state, decide
 from japanese_sensei.teacher.protocol import RussianSlot, Segment, TeacherTurnPlan, compose_turn
+from japanese_sensei.teacher.topics import propose_topics
 
 _JAPANESE_RE = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff\uf900-\ufaff]")
 _TOPICS = (
@@ -75,7 +76,7 @@ class FakeTeacherLLM:
     """Deterministic fake for offline CLI acceptance; never emits Japanese."""
 
     _TEXT = {
-        "greet_and_propose_topic": "Привет. Давай начнём со знакомства: как тебя зовут?",
+        "greet_and_propose_topic": "Привет. Выбери одну из трёх тем выше.",
         "ask_question": "Что ты хотел бы обсудить? Можно отвечать коротко.",
         "explain": "Разберём это спокойно и по шагам.",
         "recast": "Сравни свою фразу с проверенным вариантом.",
@@ -139,6 +140,7 @@ def classify_learner_japanese(
     tags: set[str] = set()
     grammar_tag_map = {
         "grammar:repeated-particle": "particle",
+        "grammar:adjacent-wa-ga-particles": "particle",
         "grammar:incompatible-case-particle-sequence": "particle",
         "grammar:invalid-wo-stative-predicate": "particle",
         "grammar:invalid-wo-verb-frame": "particle",
@@ -174,8 +176,8 @@ def classify_learner_japanese(
         "classified": tag in ERROR_TAGS and tag != "unclassified",
         "tag": tag,
         "issues": list(issues),
+        "grammar_pattern_ids": list(result.grammar_pattern_ids),
         "grammar_status": result.grammar_status,
-        "verified_recast": None,
     }
 
 
@@ -188,7 +190,8 @@ def _slot_for_move(
         ", ".join(_ERROR_LABELS_RU.get(str(item), str(item)) for item in weak_spots[:2])
         or "текущий материал"
     )
-    topic = _TOPICS[0]
+    selected_topic = memory.get("selected_topic")
+    topic = selected_topic.get("title_ru") if isinstance(selected_topic, dict) else _TOPICS[0]
     style = (
         f"Тон: {', '.join(persona.get('tone', []))}. "
         "Ты локальный AI-учитель, не человек; не выдумывай прошлое; "
@@ -196,12 +199,12 @@ def _slot_for_move(
     )
     if move.kind == "GREET_AND_PROPOSE_TOPIC":
         instruction = (
-            f"Представься как {persona['name']}, предложи тему «{topic}» "
-            "и задай один простой вопрос. "
+            f"Представься как {persona['name']}, предложи выбрать одну из трёх тем, "
+            "которые перечислены отдельным блоком кода, и задай один простой вопрос. "
             f"Уровень {level}; целевая доля ru={language_ratio['ru']:.0%}, "
             f"ja={language_ratio['ja']:.0%}."
         )
-        fallback = f"Привет. Давай начнём с темы «{topic}»: как тебя зовут?"
+        fallback = f"Привет. Выбери тему «{topic}» или назови другую из списка."
     elif move.kind == "SLOW_DOWN":
         instruction = (
             "Снизь темп, используй больше русского и короткие фразы. Не добавляй японский."
@@ -249,7 +252,49 @@ def _slot_for_move(
             f"Задай один короткий вопрос для продолжения беседы; учти слабые места: {weak_hint}."
         )
         fallback = "Что ты хотел бы обсудить? Можно отвечать коротко."
-    return RussianSlot("teacher_reply", style + instruction, fallback)
+    # These moves carry safety-sensitive meaning: a free-form slot previously
+    # hallucinated corrections after vague confusion and invented mastery at exit.
+    # Keep their wording code-owned until a grounded response policy exists.
+    use_model = move.kind not in {"BACKCHANNEL", "WRAP_UP"}
+    return RussianSlot("teacher_reply", style + instruction, fallback, use_model=use_model)
+
+
+def _is_topic_decline(text: str) -> bool:
+    normalized = text.strip().casefold()
+    if normalized in {"нет", "другая", "другую", "не хочу"}:
+        return True
+    return any(
+        phrase in normalized
+        for phrase in (
+            "другая тема",
+            "другую тему",
+            "не хочу эту",
+            "не подходит",
+            "не интересно",
+            "следующая тема",
+        )
+    )
+
+
+def _choose_topic(
+    text: str,
+    proposals: list[dict[str, Any]],
+    current: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    normalized = text.strip().casefold()
+    if not normalized or _is_topic_decline(normalized):
+        return None
+    if normalized in {"1", "2", "3"}:
+        index = int(normalized) - 1
+        return proposals[index] if index < len(proposals) else None
+    for topic in proposals:
+        title = topic["title_ru"].casefold()
+        if title in normalized or normalized in title:
+            return topic
+        title_words = [word for word in re.findall(r"[а-яёa-z0-9]+", title) if len(word) >= 5]
+        if title_words and any(word in normalized for word in title_words):
+            return topic
+    return current
 
 
 def run_talk(
@@ -264,6 +309,9 @@ def run_talk(
     persona: dict[str, Any] | None = None,
     validator: JapaneseValidator | None = None,
     known_terms: set[str] | None = None,
+    verified_bank: list[dict[str, Any]] | None = None,
+    show_machine_label: bool = True,
+    topic_catalog: list[dict[str, Any]] | None = None,
 ) -> TalkResult:
     persona = persona or load_persona()
     llm = FakeTeacherLLM() if fake_llm else OllamaChatClient(base_url=ollama_url)
@@ -272,14 +320,60 @@ def run_talk(
     state = DirectorState(seed=seed)
     recent_mistakes = learner.list_recent_mistakes(days=14, limit=3)
     weakness_notes = learner.list_memory_notes(limit=3, category="weakness")
+    profile_preferences = profile.get("preferences", {})
+    interest_tags = (
+        profile_preferences.get("interest_tags", profile_preferences.get("interests", []))
+        if isinstance(profile_preferences, dict)
+        else []
+    )
+    due_cards = learner.list_due_cards(limit=100)
+    verified_bank_items = [
+        item
+        for item in (verified_bank or [])
+        if item.get("unit_status") == "machine_verified"
+        and item.get("phrase_status") == "machine_verified"
+    ]
+    available_unit_ids = {str(item["unit_id"]) for item in verified_bank_items}
+    known_unit_ids = {
+        row["content_id"]
+        for row in learner.connection.execute("SELECT DISTINCT content_id FROM cards")
+    }
+    proposals = [
+        proposal.as_dict()
+        for proposal in propose_topics(
+            {
+                "level": level,
+                "available_unit_ids": available_unit_ids,
+                "known_unit_ids": known_unit_ids,
+                "due_ids": {row["content_id"] for row in due_cards},
+                "weak_spots": [row["tag"] for row in recent_mistakes]
+                + [note["title"] for note in weakness_notes],
+                "weak_grammar_ids": {
+                    row["content_id"]
+                    for row in recent_mistakes
+                    if str(row["content_id"]).startswith("grammar:")
+                },
+                "interest_tags": interest_tags if isinstance(interest_tags, list) else [],
+                "recent_topic_ids": learner.list_recent_topic_ids(limit=3),
+                "seed": seed,
+            },
+            k=12,
+            topics=topic_catalog,
+        )
+    ]
     memory: dict[str, Any] = {
         "weak_spots": [note["title"] for note in weakness_notes]
         + [row["tag"] for row in recent_mistakes],
         "error_counts": {},
+        "verified_bank": verified_bank_items,
+        "topic_proposals": proposals,
+        "displayed_topic_ids": [item["id"] for item in proposals[:3]],
+        "selected_topic": proposals[0] if proposals else None,
+        "last_topic": proposals[0]["title_ru"] if proposals else None,
     }
     session_id = learner.start_session(
         "conversation",
-        focus="terminal conversation",
+        focus=(f"topic:{proposals[0]['id']}" if proposals else "terminal conversation"),
         model_provider="fake" if fake_llm else "ollama",
         model_name="fake-llm" if fake_llm else model,
     )
@@ -287,6 +381,31 @@ def run_talk(
 
     def emit_turn(learner_input: str) -> Move:
         nonlocal state, turn_count
+        extra_topic_note: Segment | None = None
+        if state.turn_index > 0 and proposals:
+            selected = _choose_topic(learner_input, proposals, memory.get("selected_topic"))
+            if selected is not None and selected["id"] != memory.get("selected_topic", {}).get(
+                "id"
+            ):
+                memory["selected_topic"] = selected
+                learner.update_session_focus(session_id, f"topic:{selected['id']}")
+            elif _is_topic_decline(learner_input):
+                next_topic = next(
+                    (item for item in proposals if item["id"] not in memory["displayed_topic_ids"]),
+                    None,
+                )
+                if next_topic is not None:
+                    memory["selected_topic"] = next_topic
+                    memory["displayed_topic_ids"].append(next_topic["id"])
+                    learner.update_session_focus(session_id, f"topic:{next_topic['id']}")
+                    extra_topic_note = Segment(
+                        "ru",
+                        f"Тогда следующая тема — «{next_topic['title_ru']}».",
+                        "template",
+                    )
+            selected_topic = memory.get("selected_topic")
+            if isinstance(selected_topic, dict):
+                memory["last_topic"] = selected_topic["title_ru"]
         analysis = classify_learner_japanese(
             learner_input,
             validator,
@@ -298,20 +417,41 @@ def run_talk(
             error_counts = memory["error_counts"]
             error_counts[error_key] = error_counts.get(error_key, 0) + 1
             analysis["repeat_count"] = error_counts[error_key]
-        turn_memory = {**memory, "japanese_analysis": analysis}
+        selected_topic = memory.get("selected_topic")
+        selected_unit_ids = (
+            set(selected_topic.get("unit_ids", [])) if isinstance(selected_topic, dict) else set()
+        )
+        topic_bank = [
+            item for item in memory["verified_bank"] if item["unit_id"] in selected_unit_ids
+        ]
+        turn_memory = {**memory, "verified_bank": topic_bank, "japanese_analysis": analysis}
         move = decide(state, learner_input, turn_memory)
         action = move.kind.casefold()
         slot = _slot_for_move(move, persona, level, memory)
         parts: tuple[Segment | RussianSlot, ...]
         allowed_units: dict[str, set[str]] = {}
-        if move.kind == "RECAST" and move.verified_recast and move.unit_ids:
-            parts = (
-                Segment("ja", move.verified_recast, "bank", move.unit_ids),
-                slot,
+        parts_list: list[Segment | RussianSlot] = []
+        if move.kind == "GREET_AND_PROPOSE_TOPIC" and proposals:
+            titles = [item["title_ru"] for item in proposals[:3]]
+            options_text = (
+                "Темы на выбор: "
+                + "; ".join(f"{index + 1}) {title}" for index, title in enumerate(titles))
+                + "."
             )
-            allowed_units = {unit_id: known_terms or set() for unit_id in move.unit_ids}
-        else:
-            parts = (slot,)
+            parts_list.append(Segment("ru", options_text, "template"))
+        if extra_topic_note is not None:
+            parts_list.append(extra_topic_note)
+        if move.verified_recast and move.unit_ids:
+            parts_list.append(
+                Segment("ja", move.verified_recast, "bank", move.unit_ids),
+            )
+            allowed_units = {
+                str(item["unit_id"]): set(item.get("terms", []))
+                for item in topic_bank
+                if item["unit_id"] in move.unit_ids
+            }
+        parts_list.append(slot)
+        parts = tuple(parts_list)
         plan = TeacherTurnPlan(
             action=action,
             allowed_actions=(action,),
@@ -327,14 +467,14 @@ def run_talk(
         ]
         learner.record_dialog_turn(session_id, state.turn_index, move.kind, stored_segments)
         for item in segments:
-            output_fn(f"{item.lang.upper()}> {item.text}")
+            label = " (проверено машиной)" if item.lang == "ja" and show_machine_label else ""
+            output_fn(f"{item.lang.upper()}> {item.text}{label}")
         turn_count += 1
         state = advance_state(state, learner_input, move)
         return move
 
     try:
         emit_turn("")
-        memory["last_topic"] = _TOPICS[0]
         while True:
             try:
                 learner_input = input_fn("Ты> ")
