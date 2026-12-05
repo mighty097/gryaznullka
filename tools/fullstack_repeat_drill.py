@@ -40,6 +40,7 @@ SAMPLE_RATE = 16_000
 MAX_AUDIO_BYTES = 1_000_000
 MAX_AUDIO_SECONDS = 12
 STREAMING_INTERVAL = 0.25
+MAX_UPSTREAM_NDJSON_LINE_BYTES = 1024 * 1024
 STREAM_SPEAKER = "serena"
 STREAM_SPEAKERS = ("ono_anna", "serena", "uncle_fu", "ryan")
 DRILLS = {
@@ -142,7 +143,13 @@ def iter_upstream_stream_lines(response, downstream_socket):
             while True:
                 newline = pending.find(b"\n")
                 if newline < 0:
+                    if len(pending) > MAX_UPSTREAM_NDJSON_LINE_BYTES:
+                        raise RuntimeError(
+                            "Qwen upstream NDJSON event exceeds the 1 MiB framing limit"
+                        )
                     break
+                if newline + 1 > MAX_UPSTREAM_NDJSON_LINE_BYTES:
+                    raise RuntimeError("Qwen upstream NDJSON event exceeds the 1 MiB framing limit")
                 line = bytes(pending[: newline + 1])
                 del pending[: newline + 1]
                 yield line

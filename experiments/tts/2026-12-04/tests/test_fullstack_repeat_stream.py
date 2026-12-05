@@ -381,6 +381,100 @@ def test_upstream_reader_reassembles_partial_ndjson_lines() -> None:
         downstream_peer.close()
 
 
+@pytest.mark.parametrize("terminator", [b"", b"\n"])
+def test_upstream_reader_rejects_oversized_ndjson_record_promptly(terminator: bytes) -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+    upstream.settimeout(0.05)
+    payload = b"x" * (drill.MAX_UPSTREAM_NDJSON_LINE_BYTES + 64) + terminator
+    sent = threading.Event()
+    failures: list[BaseException] = []
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class Response:
+        fp = FilePointer()
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    def send_oversized_record() -> None:
+        try:
+            upstream_peer.sendall(payload)
+            sent.set()
+        except OSError as exc:
+            failures.append(exc)
+
+    sender = threading.Thread(target=send_oversized_record, daemon=True)
+    sender.start()
+    try:
+        started = time.monotonic()
+        with pytest.raises(RuntimeError, match="NDJSON event exceeds the 1 MiB framing limit"):
+            next(drill.iter_upstream_stream_lines(Response(), downstream))
+        assert time.monotonic() - started < 0.5
+        sender.join(timeout=1)
+        assert not sender.is_alive()
+        assert sent.is_set()
+        assert failures == []
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_oversized_upstream_record_closes_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    upstream_closed = threading.Event()
+    payload = b"x" * (drill.MAX_UPSTREAM_NDJSON_LINE_BYTES + 64)
+
+    class OversizedStreamHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(payload)
+            self.wfile.flush()
+            self.connection.settimeout(1)
+            if self.connection.recv(1) == b"":
+                upstream_closed.set()
+
+        def log_message(self, _fmt: str, *_args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), OversizedStreamHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    downstream, downstream_peer = socket.socketpair()
+    monkeypatch.setattr(drill, "TTS_STREAM_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setattr(
+        drill, "transcribe", lambda _audio: pytest.fail("ASR must not run for invalid framing")
+    )
+    try:
+        with pytest.raises(RuntimeError, match="NDJSON event exceeds the 1 MiB framing limit"):
+            drill.stream_synthesize(
+                "こんにちは", ["こんにちは"], lambda _event: None, downstream_socket=downstream
+            )
+        assert upstream_closed.wait(1), "proxy did not close upstream after framing rejection"
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+        assert not thread.is_alive()
+
+
 def test_upstream_reader_consumes_http_body_already_buffered_with_headers() -> None:
     upstream, upstream_peer = socket.socketpair()
     downstream, downstream_peer = socket.socketpair()
