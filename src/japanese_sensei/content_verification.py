@@ -67,6 +67,8 @@ def _verify_pattern(
 ) -> dict[str, Any]:
     reasons: list[str] = []
     text = pattern["ja"]
+    unknown_tokens = [token.surface for token in tagger(text) if getattr(token, "is_unk", False)]
+    reasons.extend(f"unidic_unknown_token:{surface}" for surface in unknown_tokens)
     if not pattern.get("ru", "").strip():
         reasons.append("empty_russian_translation")
     if _JAPANESE_RE.search(pattern.get("ru", "")):
@@ -112,6 +114,7 @@ def _verify_pattern(
         "status": "machine_verified" if not reasons else "draft_unverified",
         "reasons": sorted(set(reasons)),
         "checks": {
+            "unidic_unknown_tokens": not unknown_tokens,
             "validator": not result.issues,
             "jmdict": not any(reason.startswith("word_not_in_jmdict:") for reason in reasons),
             "unidic_reading": actual_reading == expected_reading,

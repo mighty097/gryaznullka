@@ -77,3 +77,105 @@ def test_content_builder_refuses_machine_verified_unit_without_phrase_stamps(tmp
     unit_path.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
     with pytest.raises(ContentBuildError, match="machine_verified content requires every pattern"):
         load_content(copied_root)
+
+
+def test_negative_control_rejects_ten_independently_corrupted_units(tmp_path):
+    corruptions = [
+        (
+            "unknown_jmdict_word",
+            "vocab:ike",
+            lambda pattern: pattern.update(ja="ぴょるぴょる", kana="ぴょるぴょる"),
+            "word_not_in_jmdict:",
+        ),
+        (
+            "unknown_unidic_token",
+            "vocab:ue",
+            lambda pattern: pattern.update(ja="ゔゔゔ", kana="ゔゔゔ"),
+            "unidic_unknown_token:",
+        ),
+        (
+            "incorrect_kana_reading",
+            "vocab:ao",
+            lambda pattern: pattern.update(kana="あおい"),
+            "unidic_reading_mismatch",
+        ),
+        (
+            "mixed_polite_and_plain_forms",
+            "vocab:kao",
+            lambda pattern: pattern.update(ja="かおだです。", kana="かおだです。"),
+            "mixed_polite_and_plain_forms",
+        ),
+        (
+            "nonexistent_grammar_id",
+            "vocab:kao",
+            lambda pattern: pattern.update(grammar_pattern_id="grammar:not-real"),
+            "schema_rejection",
+        ),
+        (
+            "empty_translation",
+            "vocab:ai",
+            lambda pattern: pattern.update(ru=""),
+            "schema_rejection",
+        ),
+        (
+            "japanese_script_in_translation",
+            "vocab:e",
+            lambda pattern: pattern.update(ru="рисунок 絵"),
+            "japanese_script_in_russian_translation",
+        ),
+        (
+            "phrase_over_level_length",
+            "vocab:ki",
+            lambda pattern: pattern.update(kana="あ" * 21),
+            "phrase_exceeds_level_length",
+        ),
+        (
+            "validator_detects_adjacent_particles",
+            "vocab:koe",
+            lambda pattern: pattern.update(
+                ja="わたしはが学生です。", kana="わたしはがくせいです。"
+            ),
+            "validator:adjacent_wa_ga_particles",
+        ),
+        (
+            "grammar_detection_mismatch",
+            "vocab:kao",
+            lambda pattern: pattern.update(ja="かお", kana="かお"),
+            "grammar_ids_do_not_match_catalog",
+        ),
+    ]
+
+    rejected: list[str] = []
+    for name, unit_id, corrupt, expected_reason in corruptions:
+        case_root = tmp_path / name / "levels"
+        shutil.copytree(CONTENT_ROOT, case_root)
+        unit_path = next(
+            path
+            for path in case_root.glob("a0/*.yaml")
+            if yaml.safe_load(path.read_text(encoding="utf-8"))["id"] == unit_id
+        )
+        raw = yaml.safe_load(unit_path.read_text(encoding="utf-8"))
+        corrupt(raw["patterns"][0])
+        unit_path.write_text(
+            yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8"
+        )
+
+        try:
+            report = verify_content(case_root, DICTIONARY, apply_status=False)
+        except ContentBuildError:
+            assert expected_reason == "schema_rejection", name
+            rejected.append(name)
+            continue
+
+        result = next(unit for unit in report["units"] if unit["id"] == unit_id)
+        assert result["status"] == "draft_unverified", (
+            f"negative control escaped verification: {name}"
+        )
+        reasons = result["reasons"] + [
+            reason for pattern in result["patterns"] for reason in pattern["reasons"]
+        ]
+        assert any(expected_reason in reason for reason in reasons), (name, reasons)
+        rejected.append(name)
+
+    assert len(rejected) == 10
+    assert set(rejected) == {case[0] for case in corruptions}
