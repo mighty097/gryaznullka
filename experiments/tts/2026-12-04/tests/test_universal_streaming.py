@@ -915,6 +915,85 @@ def test_stop_worker_logs_terminate_and_kill_failures_without_dropping_reference
     assert "PermissionError: synthetic kill denied" in server_log.getvalue()
 
 
+@pytest.mark.parametrize("terminator", [b"", b"\n"])
+def test_worker_stream_rejects_oversized_jsonl_record_and_stops_worker(
+    monkeypatch, terminator: bytes
+) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+    writer_errors: list[OSError] = []
+    sent = threading.Event()
+
+    class Process:
+        def __init__(self) -> None:
+            self.stdin = FakeStdin()
+            self.stdout = stdout
+            self.returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = 0
+
+        def wait(self, timeout):
+            return self.returncode
+
+        def kill(self):
+            self.returncode = -9
+
+    process = Process()
+    log = io.StringIO()
+    monkeypatch.setattr(server, "worker", process)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(server, "worker_log", log)
+    monkeypatch.setattr(server, "worker_stop_failed", False)
+    monkeypatch.setattr(server, "WORKER_STREAM_IDLE_TIMEOUT_SECONDS", 0.1)
+    monkeypatch.setattr(server, "ensure_worker", lambda _engine, **_kwargs: {"load_seconds": 0.0})
+    server.worker_stdout_buffer.clear()
+
+    payload = b"x" * (server.MAX_WORKER_JSONL_LINE_BYTES + 64) + terminator
+
+    def write_oversized_record() -> None:
+        try:
+            view = memoryview(payload)
+            while view:
+                view = view[os.write(write_fd, view) :]
+            sent.set()
+        except OSError as exc:
+            writer_errors.append(exc)
+
+    writer = threading.Thread(target=write_oversized_record, daemon=True)
+    writer.start()
+    try:
+        with pytest.raises(server.WorkerIOError, match="Qwen worker I/O failure") as raised:
+            server.worker_synthesize_stream(
+                "qwen", {"text": "こんにちは"}, lambda _event: None, downstream_socket=downstream
+            )
+
+        assert isinstance(raised.value.__cause__, OSError)
+        assert "JSONL record exceeds" in str(raised.value.__cause__)
+        assert server.worker is None
+        assert process.stdin.closed
+        assert stdout.closed
+        assert log.closed
+        assert len(server.worker_stdout_buffer) == 0
+        writer.join(timeout=1)
+        assert not writer.is_alive()
+        assert sent.is_set() or writer_errors
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        try:
+            os.close(write_fd)
+        except OSError:
+            pass
+        writer.join(timeout=1)
+        server.worker_stdout_buffer.clear()
+
+
 def test_first_reference_upload_creates_missing_directory(monkeypatch, tmp_path) -> None:
     references = tmp_path / "first-launch" / "references"
     monkeypatch.setattr(server, "REFS", references)

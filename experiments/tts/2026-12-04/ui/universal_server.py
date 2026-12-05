@@ -114,6 +114,7 @@ worker_stop_failed = False
 WORKER_LOG_MAX_BYTES = 2 * 1024 * 1024
 WORKER_LOG_BACKUP_COUNT = 3
 WORKER_STREAM_IDLE_TIMEOUT_SECONDS = 180
+MAX_WORKER_JSONL_LINE_BYTES = 1024 * 1024
 
 
 class DownstreamClientDisconnected(Exception):
@@ -279,9 +280,13 @@ def read_worker_line(downstream_socket=None, timeout=None):
     while True:
         newline = worker_stdout_buffer.find(b"\n")
         if newline >= 0:
+            if newline + 1 > MAX_WORKER_JSONL_LINE_BYTES:
+                raise OSError("Qwen worker JSONL record exceeds the 1 MiB framing limit")
             raw = bytes(worker_stdout_buffer[: newline + 1])
             del worker_stdout_buffer[: newline + 1]
             return raw.decode("utf-8")
+        if len(worker_stdout_buffer) > MAX_WORKER_JSONL_LINE_BYTES:
+            raise OSError("Qwen worker JSONL record exceeds the 1 MiB framing limit")
 
         read_fds = [stdout_fd]
         exceptional_fds = []
@@ -377,7 +382,11 @@ def ensure_worker(engine, downstream_socket=None, timeout=None):
         worker_log = None
         raise
     worker_engine = engine
-    line = read_worker_line(downstream_socket=downstream_socket, timeout=timeout)
+    try:
+        line = read_worker_line(downstream_socket=downstream_socket, timeout=timeout)
+    except OSError:
+        stop_worker()
+        raise
     if not line:
         code = worker.poll()
         stop_worker()
@@ -412,7 +421,11 @@ def worker_synthesize(engine, payload):
             raise RuntimeError(f"{engine} worker недоступен")
         worker.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
         worker.stdin.flush()
-        line = read_worker_line()
+        try:
+            line = read_worker_line()
+        except OSError:
+            stop_worker()
+            raise
         if not line:
             code = worker.poll()
             stop_worker()
