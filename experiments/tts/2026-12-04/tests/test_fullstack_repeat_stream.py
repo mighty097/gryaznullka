@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import json
+import socket
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from pathlib import Path
 
@@ -154,6 +158,305 @@ def test_stream_synthesize_closes_upstream_response_on_browser_disconnect(
         drill.stream_synthesize("こんにちは", ["こんにちは"], disconnect)
 
     assert response.closed is True
+
+
+def test_upstream_reader_detects_browser_eof_during_silent_upstream_wait() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class Response:
+        fp = FilePointer()
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    failures: list[BaseException] = []
+
+    def wait_for_event() -> None:
+        try:
+            next(drill.iter_upstream_stream_lines(Response(), downstream))
+        except BaseException as exc:
+            failures.append(exc)
+
+    thread = threading.Thread(target=wait_for_event, daemon=True)
+    thread.start()
+    downstream_peer.shutdown(socket.SHUT_WR)
+    thread.join(timeout=2)
+    try:
+        assert not thread.is_alive(), "downstream EOF did not wake the upstream wait"
+        assert len(failures) == 1
+        assert isinstance(failures[0], drill.DownstreamClientDisconnected)
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_upstream_reader_reassembles_partial_ndjson_lines() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class Response:
+        fp = FilePointer()
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    try:
+        upstream_peer.sendall(b'{"type":"do')
+        upstream_peer.sendall(b'ne","meta":{}}\n')
+        upstream_peer.shutdown(socket.SHUT_WR)
+        lines = list(drill.iter_upstream_stream_lines(Response(), downstream))
+        assert lines == [b'{"type":"done","meta":{}}\n']
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_upstream_reader_preserves_socket_inactivity_timeout() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    upstream.settimeout(0.02)
+    downstream, downstream_peer = socket.socketpair()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class Response:
+        fp = FilePointer()
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    try:
+        with pytest.raises(TimeoutError, match="upstream stream read timed out"):
+            next(drill.iter_upstream_stream_lines(Response(), downstream))
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_upstream_descriptor_failure_is_not_misclassified_as_browser_disconnect() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class Response:
+        fp = FilePointer()
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return b""
+
+    upstream.close()
+    try:
+        with pytest.raises(OSError, match="upstream socket descriptor"):
+            next(drill.iter_upstream_stream_lines(Response(), downstream))
+    finally:
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_upstream_reader_handles_fragmented_close_delimited_http_body() -> None:
+    class FragmentedHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(b'{"type":"do')
+            self.wfile.flush()
+            time.sleep(0.03)
+            self.wfile.write(b'ne","meta":{}}\n')
+            self.wfile.flush()
+
+    httpd = HTTPServer(("127.0.0.1", 0), FragmentedHandler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    downstream, downstream_peer = socket.socketpair()
+    request = drill.urllib.request.Request(
+        f"http://127.0.0.1:{httpd.server_port}/stream",
+        data=b"{}",
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with drill.urllib.request.urlopen(request, timeout=2) as response:
+            assert response.will_close is True
+            lines = list(drill.iter_upstream_stream_lines(response, downstream))
+        assert lines == [b'{"type":"done","meta":{}}\n']
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=2)
+
+
+def test_stream_synthesize_closes_upstream_when_browser_disconnects_during_pause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class TrackingResponse:
+        status = 200
+        fp = FilePointer()
+        closed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            self.closed = True
+            upstream.close()
+            return False
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    response = TrackingResponse()
+    monkeypatch.setattr(drill.urllib.request, "urlopen", lambda *_args, **_kwargs: response)
+    monkeypatch.setattr(
+        drill, "transcribe", lambda _audio: pytest.fail("ASR must not run after disconnect")
+    )
+    failures: list[BaseException] = []
+
+    def synthesize() -> None:
+        try:
+            drill.stream_synthesize(
+                "こんにちは",
+                ["こんにちは"],
+                lambda _event: None,
+                downstream_socket=downstream,
+            )
+        except BaseException as exc:
+            failures.append(exc)
+
+    thread = threading.Thread(target=synthesize, daemon=True)
+    thread.start()
+    downstream_peer.close()
+    thread.join(timeout=2)
+    try:
+        assert not thread.is_alive(), "stream did not cancel after downstream EOF"
+        assert len(failures) == 1
+        assert isinstance(failures[0], drill.DownstreamClientDisconnected)
+        assert response.closed is True
+    finally:
+        if not upstream.fileno() == -1:
+            upstream.close()
+        upstream_peer.close()
+        downstream.close()
+
+
+def test_proxy_stream_route_cancels_upstream_and_serves_next_request(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    upstream, upstream_peer = socket.socketpair()
+    closed = threading.Event()
+
+    class Raw:
+        _sock = upstream
+
+    class FilePointer:
+        raw = Raw()
+
+    class TrackingResponse:
+        status = 200
+        fp = FilePointer()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            upstream.close()
+            closed.set()
+            return False
+
+        @staticmethod
+        def read1(_size: int) -> bytes:
+            return upstream.recv(65536)
+
+    response = TrackingResponse()
+    monkeypatch.setattr(drill.urllib.request, "urlopen", lambda *_args, **_kwargs: response)
+    httpd = HTTPServer(("127.0.0.1", 0), drill.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    client = socket.create_connection(httpd.server_address, timeout=2)
+    body = b'{"speaker":"serena"}'
+    client.sendall(
+        b"POST /api/prompt/hello/stream HTTP/1.1\r\nHost: localhost\r\n"
+        b"Content-Type: application/json\r\nConnection: close\r\nContent-Length: "
+        + str(len(body)).encode()
+        + b"\r\n\r\n"
+        + body
+    )
+    headers = bytearray()
+    try:
+        while b"\r\n\r\n" not in headers:
+            part = client.recv(4096)
+            if not part:
+                break
+            headers.extend(part)
+        assert b"200 OK" in headers
+        client.shutdown(socket.SHUT_WR)
+        assert closed.wait(2), "proxy did not close upstream after browser EOF"
+        client.settimeout(2)
+        trailing = bytearray()
+        while True:
+            part = client.recv(4096)
+            if not part:
+                break
+            trailing.extend(part)
+        assert b"0\r\n\r\n" not in trailing
+        with drill.urllib.request.urlopen(
+            f"http://127.0.0.1:{httpd.server_port}/api/drills", timeout=2
+        ) as next_response:
+            assert next_response.status == 200
+    finally:
+        client.close()
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=2)
+        upstream_peer.close()
 
 
 @pytest.mark.parametrize(

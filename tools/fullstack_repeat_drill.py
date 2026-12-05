@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import select
+import socket
 import sys
 import time
 import traceback
@@ -43,7 +45,87 @@ DRILLS = {
 
 
 class DownstreamClientDisconnected(Exception):
-    """The browser connection failed while writing a streamed response."""
+    """The downstream request socket closed or a streamed response write failed."""
+
+
+def downstream_socket_is_closed(downstream_socket) -> bool:
+    """Return whether the peer has ended its request-side TCP stream."""
+    try:
+        readable, _, exceptional = select.select([downstream_socket], [], [downstream_socket], 0)
+    except (OSError, ValueError):
+        return True
+    if downstream_socket not in readable and downstream_socket not in exceptional:
+        return False
+    try:
+        data = downstream_socket.recv(1, socket.MSG_PEEK | getattr(socket, "MSG_DONTWAIT", 0))
+    except BlockingIOError:
+        return False
+    except OSError:
+        return True
+    return not data
+
+
+def iter_upstream_stream_lines(response, downstream_socket):
+    """Read decoded NDJSON while also waiting for browser-side disconnects."""
+    upstream_socket = response.fp.raw._sock
+    pending = bytearray()
+    while True:
+        read_fds = [upstream_socket]
+        if downstream_socket is not None:
+            read_fds.append(downstream_socket)
+        try:
+            exceptional_fds = [downstream_socket] if downstream_socket is not None else []
+            readable, _, exceptional = select.select(
+                read_fds, [], exceptional_fds, upstream_socket.gettimeout()
+            )
+        except (OSError, ValueError) as exc:
+            if downstream_socket_is_closed(downstream_socket):
+                raise DownstreamClientDisconnected(
+                    "downstream socket failed while waiting for upstream stream"
+                ) from exc
+            if isinstance(exc, ValueError):
+                raise OSError("upstream socket descriptor is not selectable") from exc
+            raise
+
+        if not readable:
+            raise TimeoutError("upstream stream read timed out")
+
+        if downstream_socket is not None and (
+            downstream_socket in exceptional or downstream_socket in readable
+        ):
+            try:
+                data = downstream_socket.recv(
+                    1, socket.MSG_PEEK | getattr(socket, "MSG_DONTWAIT", 0)
+                )
+            except BlockingIOError:
+                data = b"connected"
+            except OSError as exc:
+                raise DownstreamClientDisconnected(
+                    "downstream socket closed while waiting for upstream stream"
+                ) from exc
+            if not data:
+                raise DownstreamClientDisconnected(
+                    "downstream client disconnected while waiting for upstream stream"
+                )
+            # The downstream response is Connection: close; do not mistake
+            # pipelined request bytes for EOF or spin on a readable socket.
+            downstream_socket = None
+
+        if upstream_socket in readable:
+            raw = response.read1(65536)
+            if not raw:
+                break
+            pending.extend(raw)
+            while True:
+                newline = pending.find(b"\n")
+                if newline < 0:
+                    break
+                line = bytes(pending[: newline + 1])
+                del pending[: newline + 1]
+                yield line
+
+    if pending.strip():
+        raise RuntimeError("Qwen upstream ended with an incomplete NDJSON event")
 
 
 def log_private_exception(exc: BaseException) -> bool:
@@ -144,7 +226,11 @@ def synthesize(text: str, expected_variants: list[str]) -> tuple[bytes, dict]:
 
 
 def stream_synthesize(
-    text: str, expected_variants: list[str], emit_event, speaker: str = STREAM_SPEAKER
+    text: str,
+    expected_variants: list[str],
+    emit_event,
+    speaker: str = STREAM_SPEAKER,
+    downstream_socket=None,
 ) -> dict:
     """Forward Qwen PCM chunks immediately, then verify the completed WAV."""
     speaker = str(speaker).strip().lower()
@@ -176,7 +262,12 @@ def stream_synthesize(
     with urllib.request.urlopen(request, timeout=180) as response:
         if response.status != 200:
             raise RuntimeError(f"Qwen streaming backend returned HTTP {response.status}")
-        for raw_line in response:
+        upstream_lines = (
+            iter_upstream_stream_lines(response, downstream_socket)
+            if downstream_socket is not None
+            else iter(response)
+        )
+        for raw_line in upstream_lines:
             if not raw_line.strip():
                 continue
             event = json.loads(raw_line)
@@ -328,9 +419,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
             self.send_header("Transfer-Encoding", "chunked")
+            self.send_header("Connection", "close")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
+            self.close_connection = True
             client_connected = True
 
             def emit_stream_event(event: dict) -> None:
@@ -348,10 +441,21 @@ class Handler(BaseHTTPRequestHandler):
                     ) from exc
 
             try:
-                stream_synthesize(
-                    drill["text"], drill["variants"], emit_stream_event, speaker=speaker
-                )
+                downstream_socket = getattr(self, "connection", None)
+                if downstream_socket is None:
+                    stream_synthesize(
+                        drill["text"], drill["variants"], emit_stream_event, speaker=speaker
+                    )
+                else:
+                    stream_synthesize(
+                        drill["text"],
+                        drill["variants"],
+                        emit_stream_event,
+                        speaker=speaker,
+                        downstream_socket=downstream_socket,
+                    )
             except DownstreamClientDisconnected:
+                client_connected = False
                 self.log_message("stream client disconnected")
             except Exception as exc:
                 if client_connected:

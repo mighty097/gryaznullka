@@ -3,6 +3,8 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
+import socket
 from pathlib import Path
 
 import pytest
@@ -151,6 +153,129 @@ def test_upstream_stream_disconnect_stops_the_qwen_worker(
 
     assert stopped == [True]
     assert isinstance(raised.value.__cause__, disconnect_error)
+
+
+def test_stream_worker_cancels_after_downstream_eof_before_first_chunk(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        stdin = FakeInput()
+
+        @staticmethod
+        def poll():
+            return None
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        downstream_peer.close()
+        with pytest.raises(SERVER.DownstreamClientDisconnected):
+            SERVER.worker_synthesize_stream(
+                "qwen",
+                {"text": "こんにちは"},
+                lambda _event: None,
+                downstream_socket=downstream,
+            )
+        assert stopped == [True]
+    finally:
+        downstream.close()
+        os.close(write_fd)
+        stdout.close()
+        SERVER.worker_stdout_buffer.clear()
+
+
+def test_stream_worker_idle_timeout_stops_worker_and_preserves_timeout_cause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        stdin = FakeInput()
+
+        @staticmethod
+        def poll():
+            return None
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
+    monkeypatch.setattr(SERVER, "WORKER_STREAM_IDLE_TIMEOUT_SECONDS", 0.01)
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        with pytest.raises(SERVER.WorkerIOError) as raised:
+            SERVER.worker_synthesize_stream(
+                "qwen",
+                {"text": "こんにちは"},
+                lambda _event: None,
+                downstream_socket=downstream,
+            )
+        assert isinstance(raised.value.__cause__, TimeoutError)
+        assert stopped == [True]
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        os.close(write_fd)
+        stdout.close()
+        SERVER.worker_stdout_buffer.clear()
+
+
+def test_closed_worker_stdout_is_reported_as_worker_io_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    stdout.close()
+    downstream, downstream_peer = socket.socketpair()
+
+    class PipeWorker:
+        stdin = FakeInput()
+
+        @staticmethod
+        def poll():
+            return None
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: {"load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "stop_worker", lambda: stopped.append(True))
+    SERVER.worker_stdout_buffer.clear()
+    try:
+        with pytest.raises(SERVER.WorkerIOError) as raised:
+            SERVER.worker_synthesize_stream(
+                "qwen",
+                {"text": "こんにちは"},
+                lambda _event: None,
+                downstream_socket=downstream,
+            )
+        assert isinstance(raised.value.__cause__, OSError)
+        assert stopped == [True]
+    finally:
+        downstream.close()
+        downstream_peer.close()
+        os.close(write_fd)
+        SERVER.worker_stdout_buffer.clear()
 
 
 def test_worker_io_failure_is_not_misclassified_as_downstream_disconnect() -> None:

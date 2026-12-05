@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import pathlib
+import select
+import socket
 import subprocess
 import sys
 import threading
@@ -106,12 +109,15 @@ worker = None
 worker_engine = None
 worker_log = None
 worker_ready = None
+worker_stdout_buffer = bytearray()
+worker_stop_failed = False
 WORKER_LOG_MAX_BYTES = 2 * 1024 * 1024
 WORKER_LOG_BACKUP_COUNT = 3
+WORKER_STREAM_IDLE_TIMEOUT_SECONDS = 180
 
 
 class DownstreamClientDisconnected(Exception):
-    """The browser connection failed while the server was forwarding PCM."""
+    """The downstream request socket closed or a streamed response write failed."""
 
 
 class WorkerIOError(RuntimeError):
@@ -180,7 +186,8 @@ def open_worker_log(engine):
 
 
 def stop_worker():
-    global worker, worker_engine, worker_log, worker_ready
+    global worker, worker_engine, worker_log, worker_ready, worker_stdout_buffer
+    global worker_stop_failed
     process = worker
     if process is not None and process.poll() is None:
         try:
@@ -209,10 +216,13 @@ def stop_worker():
         if process.poll() is None:
             # Keep the process and log references: starting another MLX worker
             # here could leave an orphan consuming memory beside its replacement.
+            worker_stop_failed = True
             return False
+    worker_stop_failed = False
     worker = None
     worker_engine = None
     worker_ready = None
+    worker_stdout_buffer.clear()
     if worker_log is not None:
         try:
             worker_log.close()
@@ -222,25 +232,129 @@ def stop_worker():
     return True
 
 
+def downstream_socket_is_closed(downstream_socket):
+    """Return whether the peer has ended its request-side TCP stream."""
+    try:
+        readable, _, exceptional = select.select([downstream_socket], [], [downstream_socket], 0)
+    except (OSError, ValueError):
+        return True
+    if downstream_socket not in readable and downstream_socket not in exceptional:
+        return False
+    try:
+        pending = downstream_socket.recv(1, socket.MSG_PEEK | getattr(socket, "MSG_DONTWAIT", 0))
+    except BlockingIOError:
+        return False
+    except OSError:
+        return True
+    return not pending
+
+
+def read_worker_line(downstream_socket=None, timeout=None):
+    """Read one JSONL record, optionally waking on downstream TCP disconnect."""
+    global worker_stdout_buffer
+    if worker is None or worker.stdout is None:
+        return ""
+    try:
+        stdout_fd = worker.stdout.fileno()
+    except (AttributeError, io.UnsupportedOperation):
+        # Lightweight test doubles retain the historical readline interface.
+        line = worker.stdout.readline()
+        return line.decode("utf-8") if isinstance(line, bytes) else line
+    except ValueError as exc:
+        raise OSError("worker stdout descriptor is closed") from exc
+
+    while True:
+        newline = worker_stdout_buffer.find(b"\n")
+        if newline >= 0:
+            raw = bytes(worker_stdout_buffer[: newline + 1])
+            del worker_stdout_buffer[: newline + 1]
+            return raw.decode("utf-8")
+
+        read_fds = [stdout_fd]
+        exceptional_fds = []
+        if downstream_socket is not None:
+            read_fds.append(downstream_socket)
+            exceptional_fds.append(downstream_socket)
+        try:
+            readable, _, exceptional = select.select(read_fds, [], exceptional_fds, timeout)
+        except (OSError, ValueError) as exc:
+            if downstream_socket is not None and downstream_socket_is_closed(downstream_socket):
+                raise DownstreamClientDisconnected(
+                    "downstream socket failed while waiting for worker output"
+                ) from exc
+            if isinstance(exc, ValueError):
+                raise OSError("worker stdout descriptor is not selectable") from exc
+            raise
+
+        if not readable:
+            raise TimeoutError("Qwen worker stdout idle timeout")
+
+        # Prefer an already-ready worker record when both descriptors become
+        # readable together. In particular, consume a final `done` record before
+        # reacting to EOF so a completed, reusable worker is not killed merely
+        # because the browser closed at the same instant.
+        if stdout_fd in readable:
+            try:
+                chunk = os.read(stdout_fd, 65536)
+            except OSError:
+                raise
+            if chunk:
+                worker_stdout_buffer.extend(chunk)
+                continue
+            if worker_stdout_buffer:
+                raw = bytes(worker_stdout_buffer)
+                worker_stdout_buffer.clear()
+                return raw.decode("utf-8")
+            return ""
+
+        if downstream_socket is not None and (
+            downstream_socket in exceptional or downstream_socket in readable
+        ):
+            try:
+                pending = downstream_socket.recv(
+                    1, socket.MSG_PEEK | getattr(socket, "MSG_DONTWAIT", 0)
+                )
+            except BlockingIOError:
+                pending = b"connected"
+            except OSError as exc:
+                raise DownstreamClientDisconnected(
+                    "downstream socket closed while waiting for worker output"
+                ) from exc
+            if not pending:
+                raise DownstreamClientDisconnected(
+                    "downstream client disconnected while waiting for worker output"
+                )
+            # The streaming response explicitly disables keep-alive. If a client
+            # nevertheless pipelines another request, stop monitoring readable
+            # data rather than misclassifying those bytes as a disconnect.
+            downstream_socket = None
+
+
 def ensure_worker(engine):
-    global worker, worker_engine, worker_log, worker_ready
-    if worker is not None and worker.poll() is None and worker_engine == engine:
-        return worker_ready
+    global worker, worker_engine, worker_log, worker_ready, worker_stdout_buffer
+    if worker is not None and worker.poll() is None:
+        if worker_stop_failed:
+            raise RuntimeError("Предыдущий worker всё ещё жив после неудачной остановки")
+        if worker_engine == engine:
+            return worker_ready
     if not stop_worker():
         raise RuntimeError("Предыдущий worker не завершился; новый процесс не запущен")
     py, script = WORKERS[engine]
     if not pathlib.Path(py).is_file() or not script.is_file():
         raise RuntimeError(f"Окружение или worker для {engine} не найден")
     worker_log = open_worker_log(engine)
+    worker_stdout_buffer.clear()
     try:
         worker = subprocess.Popen(
             [py, str(script)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=worker_log if worker_log is not None else subprocess.DEVNULL,
-            text=True,
-            bufsize=1,
+            text=False,
+            bufsize=0,
         )
+        if hasattr(worker.stdin, "fileno"):
+            worker.stdin = io.TextIOWrapper(worker.stdin, encoding="utf-8", line_buffering=True)
     except OSError:
         if worker_log is not None:
             try:
@@ -250,7 +364,7 @@ def ensure_worker(engine):
         worker_log = None
         raise
     worker_engine = engine
-    line = worker.stdout.readline()
+    line = read_worker_line()
     if not line:
         code = worker.poll()
         stop_worker()
@@ -282,7 +396,7 @@ def worker_synthesize(engine, payload):
             raise RuntimeError(f"{engine} worker недоступен")
         worker.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
         worker.stdin.flush()
-        line = worker.stdout.readline()
+        line = read_worker_line()
         if not line:
             code = worker.poll()
             stop_worker()
@@ -307,7 +421,7 @@ def worker_synthesize(engine, payload):
         return wav_path.read_bytes(), result["meta"]
 
 
-def worker_synthesize_stream(engine, payload, emit_event):
+def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None):
     if engine != "qwen":
         raise ValueError("Chunked PCM streaming is currently supported only by Qwen")
     with worker_lock:
@@ -328,7 +442,10 @@ def worker_synthesize_stream(engine, payload, emit_event):
             worker.stdin.write(json.dumps(request, ensure_ascii=False) + "\n")
             worker.stdin.flush()
             while True:
-                line = worker.stdout.readline()
+                line = read_worker_line(
+                    downstream_socket=downstream_socket,
+                    timeout=WORKER_STREAM_IDLE_TIMEOUT_SECONDS,
+                )
                 if not line:
                     code = worker.poll()
                     stop_worker()
@@ -562,10 +679,11 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 self.send_response(200)
                 self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
-                self.send_header("Transfer-Encoding", "chunked")
+                self.send_header("Connection", "close")
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.end_headers()
+                self.close_connection = True
                 client_connected = True
 
                 def emit_event(event):
@@ -574,7 +692,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise DownstreamClientDisconnected("downstream client disconnected")
                     raw = (json.dumps(event, ensure_ascii=False) + "\n").encode()
                     try:
-                        self.wfile.write(f"{len(raw):X}\r\n".encode() + raw + b"\r\n")
+                        self.wfile.write(raw)
                         self.wfile.flush()
                     except OSError as exc:
                         client_connected = False
@@ -583,7 +701,13 @@ class Handler(BaseHTTPRequestHandler):
                         ) from exc
 
                 try:
-                    meta = worker_synthesize_stream(engine, body, emit_event)
+                    downstream_socket = getattr(self, "connection", None)
+                    if downstream_socket is None:
+                        meta = worker_synthesize_stream(engine, body, emit_event)
+                    else:
+                        meta = worker_synthesize_stream(
+                            engine, body, emit_event, downstream_socket=downstream_socket
+                        )
                     emit_event({"type": "done", "meta": meta})
                 except DownstreamClientDisconnected:
                     client_connected = False
@@ -595,13 +719,6 @@ class Handler(BaseHTTPRequestHandler):
                             emit_event({"type": "error", "error": public_stream_error(exc)})
                         except DownstreamClientDisconnected:
                             client_connected = False
-                finally:
-                    if client_connected:
-                        try:
-                            self.wfile.write(b"0\r\n\r\n")
-                            self.wfile.flush()
-                        except OSError:
-                            pass
                 return
             if engine == "sbv2":
                 with worker_lock:

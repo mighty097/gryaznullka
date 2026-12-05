@@ -5,6 +5,7 @@ import importlib.util
 import io
 import json
 import os
+import socket
 import sys
 import threading
 import urllib.error
@@ -12,6 +13,8 @@ import urllib.request
 import wave
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+
+import pytest
 
 SERVER_PATH = Path(__file__).resolve().parents[1] / "ui" / "universal_server.py"
 ROOT = SERVER_PATH.parents[4]
@@ -177,7 +180,135 @@ def test_worker_stream_terminates_inference_when_client_disconnects(monkeypatch)
     assert stopped == [True]
 
 
-def test_http_endpoint_sends_chunked_ndjson(monkeypatch) -> None:
+def test_worker_stdout_wait_treats_tcp_write_half_close_as_stream_cancel(monkeypatch) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    client, peer = socket.socketpair()
+
+    class PipeWorker:
+        pass
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    monkeypatch.setattr(server, "worker", worker)
+    server.worker_stdout_buffer.clear()
+    try:
+        peer.shutdown(socket.SHUT_WR)
+        with pytest.raises(server.DownstreamClientDisconnected):
+            server.read_worker_line(downstream_socket=client)
+    finally:
+        client.close()
+        peer.close()
+        os.close(write_fd)
+        stdout.close()
+        server.worker_stdout_buffer.clear()
+
+
+def test_worker_stdout_reader_preserves_multiple_buffered_jsonl_records(monkeypatch) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+
+    class PipeWorker:
+        pass
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    monkeypatch.setattr(server, "worker", worker)
+    server.worker_stdout_buffer.clear()
+    try:
+        os.write(write_fd, b'{"type":"chunk"}\n{"type":"done"}\n')
+        assert json.loads(server.read_worker_line()) == {"type": "chunk"}
+        assert json.loads(server.read_worker_line()) == {"type": "done"}
+    finally:
+        os.close(write_fd)
+        stdout.close()
+        server.worker_stdout_buffer.clear()
+
+
+def test_worker_done_record_wins_race_with_downstream_eof(monkeypatch) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    client, peer = socket.socketpair()
+
+    class PipeWorker:
+        pass
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    monkeypatch.setattr(server, "worker", worker)
+    server.worker_stdout_buffer.clear()
+    try:
+        os.write(write_fd, b'{"type":"done"}\n')
+        peer.close()
+        assert json.loads(server.read_worker_line(downstream_socket=client)) == {"type": "done"}
+    finally:
+        client.close()
+        os.close(write_fd)
+        stdout.close()
+        server.worker_stdout_buffer.clear()
+
+
+def test_http_stream_route_cancels_silent_worker_and_serves_next_request(monkeypatch) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    stopped = threading.Event()
+
+    class PipeWorker:
+        stdin = FakeStdin()
+
+        @staticmethod
+        def poll():
+            return None
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    monkeypatch.setattr(server, "worker", worker)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_ready", {"load_seconds": 0.0})
+
+    def stop_worker():
+        stopped.set()
+        server.worker = None
+        return True
+
+    monkeypatch.setattr(server, "stop_worker", stop_worker)
+    server.worker_stdout_buffer.clear()
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    client = socket.create_connection(httpd.server_address, timeout=2)
+    body = json.dumps({"engine": "qwen", "text": "あ"}).encode()
+    client.sendall(
+        b"POST /synthesize-stream HTTP/1.1\r\nHost: localhost\r\n"
+        b"Content-Type: application/json\r\nConnection: close\r\nContent-Length: "
+        + str(len(body)).encode()
+        + b"\r\n\r\n"
+        + body
+    )
+    headers = bytearray()
+    try:
+        while b"\r\n\r\n" not in headers:
+            headers.extend(client.recv(4096))
+        client.close()
+        assert stopped.wait(2), "worker was not stopped after browser EOF"
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{httpd.server_port}/models", timeout=2
+        ) as response:
+            assert response.status == 200
+    finally:
+        try:
+            client.close()
+        except OSError:
+            pass
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=2)
+        os.close(write_fd)
+        stdout.close()
+        server.worker_stdout_buffer.clear()
+
+
+def test_http_endpoint_sends_close_delimited_ndjson(monkeypatch) -> None:
     chunk = {
         "type": "chunk",
         "index": 0,
@@ -188,7 +319,7 @@ def test_http_endpoint_sends_chunked_ndjson(monkeypatch) -> None:
         "format": "pcm_s16le",
     }
 
-    def fake_stream(engine, payload, emit_event):
+    def fake_stream(engine, payload, emit_event, **_kwargs):
         assert engine == "qwen"
         assert payload["text"] == "あ"
         emit_event(chunk)
@@ -207,7 +338,8 @@ def test_http_endpoint_sends_chunked_ndjson(monkeypatch) -> None:
             method="POST",
         )
         with urllib.request.urlopen(request, timeout=5) as response:
-            assert response.headers.get("Transfer-Encoding") == "chunked"
+            assert response.headers.get("Transfer-Encoding") is None
+            assert response.headers.get("Connection") == "close"
             events = [json.loads(line) for line in response.read().decode().splitlines()]
         assert events[0] == chunk
         assert events[1] == {
@@ -221,7 +353,7 @@ def test_http_endpoint_sends_chunked_ndjson(monkeypatch) -> None:
 
 
 def test_http_endpoint_reports_worker_io_failure_to_connected_client(monkeypatch) -> None:
-    def failed_worker_stream(_engine, _payload, _emit_event):
+    def failed_worker_stream(_engine, _payload, _emit_event, **_kwargs):
         raise server.WorkerIOError("Qwen worker I/O failure")
 
     monkeypatch.setattr(server, "worker_synthesize_stream", failed_worker_stream)
@@ -347,7 +479,7 @@ def test_voice_loop_client_reassembles_streamed_pcm(monkeypatch) -> None:
         "format": "pcm_s16le",
     }
 
-    def fake_stream(engine, payload, emit_event):
+    def fake_stream(engine, payload, emit_event, **_kwargs):
         emit_event(chunk)
         return {"first_chunk_seconds": 0.1, "audio_seconds": round(2 / 24000, 6)}
 
@@ -482,7 +614,8 @@ def test_stream_handler_hides_private_exception_text_from_browser(monkeypatch) -
     assert logged and isinstance(logged[0], RuntimeError)
     assert b"/Users/private-user" not in payload
     assert "приватном журнале".encode() in payload
-    assert writer.writes[-1] == b"0\r\n\r\n"
+    assert writer.writes[-1].endswith(b"\n")
+    assert b"0\r\n\r\n" not in payload
 
 
 def test_non_stream_handler_hides_private_exception_text_from_browser_even_if_logging_fails(
@@ -606,6 +739,10 @@ def test_stop_worker_retains_live_process_after_terminate_and_kill_failure(monke
     assert server.worker_engine == "qwen"
     assert server.worker_log is log
     assert not log.closed
+    assert server.worker_stop_failed is True
+    with pytest.raises(RuntimeError, match="неудачной остановки"):
+        server.ensure_worker("qwen")
+    assert server.worker is process
 
 
 def test_stop_worker_logs_terminate_and_kill_failures_without_dropping_reference(
