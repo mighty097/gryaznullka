@@ -1062,6 +1062,101 @@ def test_fullstack_stream_error_hides_private_exception_text(
     assert writer.writes[-1] == b"0\r\n\r\n"
 
 
+def test_fullstack_nonstream_prompt_error_hides_private_exception_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Writer:
+        writes: list[bytes] = []
+
+        def write(self, value: bytes) -> None:
+            self.writes.append(value)
+
+    class Headers(dict):
+        pass
+
+    class TestHandler(drill.Handler):
+        def send_response(self, _status: int) -> None:
+            pass
+
+        def send_header(self, _name: str, _value: str) -> None:
+            pass
+
+        def end_headers(self) -> None:
+            pass
+
+    private_path = "/Users/private-user/Library/Application Support/tts/model.bin"
+    monkeypatch.setattr(
+        drill,
+        "synthesize",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            RuntimeError(f"failed to load {private_path}")
+        ),
+    )
+    logged: list[BaseException] = []
+    monkeypatch.setattr(drill, "log_private_exception", lambda exc: logged.append(exc) or True)
+    writer = Writer()
+    writer.writes = []
+    handler = object.__new__(TestHandler)
+    handler.path = "/api/prompt/hello"
+    handler.headers = Headers({"Content-Length": "0"})
+    handler.rfile = BytesIO(b"")
+    handler.wfile = writer
+
+    handler.do_POST()
+
+    payload = b"".join(writer.writes)
+    assert private_path.encode() not in payload
+    assert logged and isinstance(logged[0], RuntimeError)
+    assert "локальном журнале".encode() in payload
+
+
+def test_fullstack_validation_error_hides_private_exception_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Writer:
+        writes: list[bytes] = []
+
+        def write(self, value: bytes) -> None:
+            self.writes.append(value)
+
+    class Headers(dict):
+        def get_content_type(self) -> str:
+            return "audio/wav"
+
+    class TestHandler(drill.Handler):
+        def send_response(self, _status: int) -> None:
+            pass
+
+        def send_header(self, _name: str, _value: str) -> None:
+            pass
+
+        def end_headers(self) -> None:
+            pass
+
+    private_path = "/Users/private-user/Library/Application Support/whisper/model.bin"
+    monkeypatch.setattr(
+        drill,
+        "validate_wav",
+        lambda _payload: (_ for _ in ()).throw(RuntimeError(f"failed to read {private_path}")),
+    )
+    logged: list[BaseException] = []
+    monkeypatch.setattr(drill, "log_private_exception", lambda exc: logged.append(exc) or True)
+    writer = Writer()
+    writer.writes = []
+    handler = object.__new__(TestHandler)
+    handler.path = "/api/validate/hello"
+    handler.headers = Headers({"Content-Length": "4"})
+    handler.rfile = BytesIO(b"RIFF")
+    handler.wfile = writer
+
+    handler.do_POST()
+
+    payload = b"".join(writer.writes)
+    assert private_path.encode() not in payload
+    assert logged and isinstance(logged[0], RuntimeError)
+    assert "локальном журнале".encode() in payload
+
+
 def test_fullstack_access_log_failure_does_not_escape_handler(monkeypatch) -> None:
     class BrokenLog:
         def write(self, _value: str) -> None:

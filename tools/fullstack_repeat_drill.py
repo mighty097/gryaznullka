@@ -177,6 +177,11 @@ def public_stream_error(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {detail}"
 
 
+def public_request_error(exc: BaseException) -> str:
+    """Keep private exception text and local paths out of browser JSON errors."""
+    return f"{type(exc).__name__}: ошибка обработки запроса; подробности в локальном журнале"
+
+
 class _PrefixedSocketRaw(io.RawIOBase):
     """Expose bytes read while waiting for HTTP headers, then the live socket."""
 
@@ -646,9 +651,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 audio, meta = synthesize(drill["text"], drill["variants"])
             except Exception as exc:
+                log_private_exception(exc)
                 return self.send_json(
                     502,
-                    {"error": f"TTS prompt rejected before playback: {type(exc).__name__}: {exc}"},
+                    {"error": f"TTS prompt rejected before playback: {public_request_error(exc)}"},
                 )
             self.send_response(200)
             self.send_header("Content-Type", "audio/wav")
@@ -708,7 +714,8 @@ class Handler(BaseHTTPRequestHandler):
                     },
                 )
             except Exception as exc:  # surface local pipeline errors in the browser
-                return self.send_json(400, {"error": f"{type(exc).__name__}: {exc}"})
+                log_private_exception(exc)
+                return self.send_json(400, {"error": public_request_error(exc)})
         self.send_json(404, {"error": "not found"})
 
     def log_message(self, fmt: str, *args: object) -> None:
