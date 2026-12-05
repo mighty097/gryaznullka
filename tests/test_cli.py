@@ -705,8 +705,8 @@ def test_init_is_safe_to_repeat_after_a_successful_first_run(tmp_path, monkeypat
     connection = sqlite3.connect(custom_home / "learner.sqlite")
     try:
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-        assert connection.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 11
-        assert connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 11
+        assert connection.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 12
+        assert connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 12
     finally:
         connection.close()
 

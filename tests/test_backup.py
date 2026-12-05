@@ -464,7 +464,7 @@ def test_restore_creates_a_safety_backup_and_restores_the_selected_snapshot(tmp_
             restored.execute("SELECT display_name FROM student_profile").fetchone()[0]
             == "Из резервной копии"
         )
-        assert restored.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 11
+        assert restored.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 12
     finally:
         restored.close()
 
@@ -483,7 +483,7 @@ def test_restore_rejects_invalid_backup_without_touching_destination(tmp_path):
     connection = sqlite3.connect(destination)
     try:
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-        assert connection.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 11
+        assert connection.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 12
     finally:
         connection.close()
 

@@ -20,6 +20,7 @@ from japanese_sensei.lesson_engine import ContentCurriculumEngine
 from japanese_sensei.lesson_runner import LessonExit, LessonRunner
 from japanese_sensei.model_gateway import ModelGateway, OllamaChatClient
 from japanese_sensei.paths import default_data_dir
+from japanese_sensei.teacher.talk import load_persona, run_talk
 
 
 def _validate_database_paths(*named_paths: tuple[str, Path]) -> None:
@@ -200,6 +201,20 @@ def _error_review_parser(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _talk_parser(parser: argparse.ArgumentParser) -> None:
+    data_dir = default_data_dir()
+    parser.add_argument("--learner-db", type=Path, default=data_dir / "learner.sqlite")
+    parser.add_argument("--content-db", type=Path, default=data_dir / "content.sqlite")
+    parser.add_argument(
+        "--dictionary-db", type=Path, default=data_dir / "dictionaries/jmdict.sqlite"
+    )
+    parser.add_argument("--persona", type=Path)
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--fake-llm", action="store_true", help="offline deterministic fake model")
+    parser.add_argument("--model", default="qwen3.5:4b")
+    parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
@@ -214,6 +229,8 @@ def main(
         "review-errors", help="разобрать две самые частые ошибки за последнюю неделю"
     )
     _error_review_parser(error_parser)
+    talk_parser = subparsers.add_parser("talk", help="поговорить с локальным учителем")
+    _talk_parser(talk_parser)
     backup_parser = subparsers.add_parser("backup", help="создать резервную копию прогресса")
     _backup_parser(backup_parser)
     restore_parser = subparsers.add_parser(
@@ -314,6 +331,74 @@ def main(
             output_fn(f"Ошибка сборки: {exc}")
             return 2
         return 0
+
+    if args.command == "talk":
+        database = None
+        learner = None
+        dictionary = None
+        content = None
+        try:
+            paths = [("ученика", args.learner_db)]
+            if args.content_db.exists():
+                paths.append(("учебного контента", args.content_db))
+            if args.dictionary_db.exists():
+                paths.append(("словаря", args.dictionary_db))
+            _validate_database_paths(*paths)
+            database = Database(args.learner_db)
+            learner = LearnerStore(database)
+            known_terms: set[str] = set()
+            validator = None
+            if args.content_db.is_file() and args.dictionary_db.is_file():
+                content = ContentRepository(args.content_db)
+                card_ids = {
+                    row["content_id"]
+                    for row in learner.connection.execute("SELECT DISTINCT content_id FROM cards")
+                }
+                for content_id in card_ids:
+                    unit = content.get_unit(content_id)
+                    if unit is None:
+                        continue
+                    known_terms.add(unit["surface"])
+                    for pattern in unit["patterns"]:
+                        if pattern.get("ja"):
+                            known_terms.add(pattern["ja"])
+                        if pattern.get("kana"):
+                            known_terms.add(pattern["kana"])
+                if known_terms:
+                    dictionary = DictionaryRepository(args.dictionary_db)
+                    validator = JapaneseValidator(dictionary)
+            persona = load_persona(args.persona)
+            result = run_talk(
+                learner,
+                input_fn=input_fn,
+                output_fn=output_fn,
+                seed=args.seed,
+                fake_llm=args.fake_llm,
+                model=args.model,
+                ollama_url=args.ollama_url,
+                persona=persona,
+                validator=validator,
+                known_terms=known_terms,
+            )
+            output_fn(f"Сессия сохранена. Ходов учителя: {result.turns}.")
+            return 0
+        except EOFError:
+            return 0
+        except KeyboardInterrupt:
+            output_fn("Беседа прервана. Ходы сохранены.")
+            return 130
+        except (OSError, sqlite3.Error, RuntimeError, ValueError, KeyError) as exc:
+            output_fn(f"Ошибка беседы: {exc}")
+            return 2
+        finally:
+            if content is not None:
+                content.close()
+            if dictionary is not None:
+                dictionary.close()
+            if learner is not None:
+                learner.close()
+            elif database is not None:
+                database.close()
 
     if args.command == "restore":
         try:

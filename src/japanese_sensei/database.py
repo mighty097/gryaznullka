@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 
 def _execute_sql_script(connection: sqlite3.Connection, script: str) -> None:
@@ -408,6 +408,22 @@ CREATE INDEX idx_grammar_pattern_progress_status
 """
 
 
+_MIGRATION_12 = """
+-- Conversation turns are append-only session records; existing learning tables
+-- and learner progress remain untouched.
+CREATE TABLE dialog_turns (
+    id INTEGER PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES learning_sessions(id) ON DELETE CASCADE,
+    turn_idx INTEGER NOT NULL CHECK (turn_idx >= 0),
+    move TEXT NOT NULL,
+    segments_json TEXT NOT NULL,
+    ts TEXT NOT NULL,
+    UNIQUE(session_id, turn_idx)
+);
+CREATE INDEX idx_dialog_turns_session_time ON dialog_turns(session_id, turn_idx);
+"""
+
+
 class Database:
     """Owns one SQLite connection and applies schema migrations on initialization.
 
@@ -483,6 +499,7 @@ class Database:
             9: _MIGRATION_9,
             10: _MIGRATION_10,
             11: _MIGRATION_11,
+            12: _MIGRATION_12,
         }
         from datetime import UTC, datetime
 

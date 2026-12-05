@@ -335,6 +335,52 @@ class LearnerStore:
             if cursor.rowcount != 1:
                 raise KeyError(f"Unknown or already finished session: {session_id}")
 
+    def record_dialog_turn(
+        self,
+        session_id: str,
+        turn_idx: int,
+        move: str,
+        segments: list[dict[str, str]],
+        *,
+        ts: str | None = None,
+    ) -> int:
+        """Persist one composed teacher turn without storing raw learner input."""
+        if not session_id.strip() or turn_idx < 0 or not move.strip():
+            raise ValueError("dialog turn requires a session, non-negative index and move")
+        if not segments or any(
+            not isinstance(segment, dict)
+            or set(segment) != {"lang", "text", "source", "status"}
+            or not isinstance(segment["lang"], str)
+            or segment["lang"] not in {"ru", "ja"}
+            or not isinstance(segment["source"], str)
+            or segment["source"] not in {"bank", "template", "gated", "llm_ru"}
+            or not isinstance(segment["status"], str)
+            or segment["status"] not in {"ok", "fallback"}
+            or not isinstance(segment["text"], str)
+            or not segment["text"].strip()
+            or (segment["lang"] == "ja" and segment["source"] == "llm_ru")
+            or (segment["lang"] == "ru" and segment["source"] not in {"llm_ru", "template"})
+            for segment in segments
+        ):
+            raise ValueError("dialog turn segments do not match the storage contract")
+        payload = _json(segments)
+        timestamp = ts or _iso(_now())
+        with self.connection:
+            cursor = self.connection.execute(
+                """INSERT INTO dialog_turns(session_id, turn_idx, move, segments_json, ts)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (session_id, turn_idx, move, payload, timestamp),
+            )
+        return int(cursor.lastrowid)
+
+    def list_dialog_turns(self, session_id: str) -> list[dict[str, Any]]:
+        rows = self.connection.execute(
+            """SELECT id, session_id, turn_idx, move, segments_json, ts
+               FROM dialog_turns WHERE session_id = ? ORDER BY turn_idx""",
+            (session_id,),
+        ).fetchall()
+        return [{**dict(row), "segments": json.loads(row["segments_json"])} for row in rows]
+
     def ensure_card(self, content_id: str, skill: str) -> dict[str, Any]:
         if not content_id.strip():
             raise ValueError("content_id cannot be empty")

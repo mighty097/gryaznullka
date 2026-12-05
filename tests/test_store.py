@@ -31,11 +31,11 @@ def test_database_initialization_is_idempotent(tmp_path):
     database.initialize()
     database.initialize()
     versions = database._connection().execute("SELECT version FROM schema_migrations").fetchall()
-    assert [row["version"] for row in versions] == list(range(1, 12))
+    assert [row["version"] for row in versions] == list(range(1, 13))
     database.close()
 
 
-def test_schema_v1_database_upgrades_to_v11_without_losing_legacy_state(tmp_path):
+def test_schema_v1_database_upgrades_to_v12_without_losing_legacy_state(tmp_path):
     path = tmp_path / "legacy-v1.sqlite3"
     connection = sqlite3.connect(path)
     connection.executescript(
@@ -87,7 +87,7 @@ def test_schema_v1_database_upgrades_to_v11_without_losing_legacy_state(tmp_path
         )
     }
 
-    assert [row["version"] for row in versions] == list(range(1, 12))
+    assert [row["version"] for row in versions] == list(range(1, 13))
     assert {"learning_cards", "learning_attempts", "learning_reviews"} <= tables
     assert {"cards", "attempts", "reviews", "mistakes"} <= tables
     legacy_state = (
@@ -148,10 +148,10 @@ def test_concurrent_initialization_applies_each_migration_once(tmp_path):
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(lambda _: initialize(), range(2)))
 
-    assert results == [list(range(1, 12)), list(range(1, 12))]
+    assert results == [list(range(1, 13)), list(range(1, 13))]
     check = sqlite3.connect(path)
     try:
-        assert check.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 11
+        assert check.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 12
         assert "duration_ms" in {row[1] for row in check.execute("PRAGMA table_info(attempts)")}
         assert "mastery_eligible" in {
             row[1] for row in check.execute("PRAGMA table_info(attempts)")

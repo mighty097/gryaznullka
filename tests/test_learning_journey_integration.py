@@ -134,7 +134,7 @@ def test_learning_journey_survives_delayed_retry_restart_and_backup_restore(tmp_
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("SELECT COUNT(*) FROM attempts").fetchone()[0] == 5
         assert connection.execute("SELECT COUNT(*) FROM reviews").fetchone()[0] == 4
-        assert connection.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 11
+        assert connection.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 12
     finally:
         connection.close()
 

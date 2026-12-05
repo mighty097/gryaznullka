@@ -7,8 +7,25 @@
 - Любой сегмент `source="gated"` проверяется существующим `JapaneseValidator` по allowlist unit terms и grammar IDs; при отказе он заменяется обязательным code-owned bank/template fallback. Банк и шаблоны считаются подготовленными кодом; независимая проверка преподавателем не заявляется.
 - Добавлены `tests/test_teacher_protocol.py` и `tools/measure_teacher_protocol.py`. Целевой набор — те же 40 сбалансированных кейсов v1.5 из предыдущего диагностического прогона. Live-замер `qwen3.5:4b` после двух циклов prompt-правок: **5/40 fallback после retry (12,5%)**, целевой порог ≤1% не достигнут. Остаток зафиксирован в `docs/BACKLOG.md`; ворота этапа 1 не закрыты. Замер оценивает только JSON/русские слоты, не японскую корректность, педагогику или естественность.
 - Полный локальный no-skips suite: **537 passed, 0 skipped**. Для этого прогона отсутствующая в ветке локальная JMdict DB была подключена временной read-only ссылкой на уже существующий словарь; ссылка удалена после теста. Learner DB и backups не открывались на запись и не менялись.
-- `ruff check src tests tools/measure_teacher_protocol.py`, `ruff format --check src tests tools/measure_teacher_protocol.py`, `compileall`, `uv lock --check`, `uv pip check` и `git diff --check` прошли. Отдельный `ruff check .` выявил 132 прежних lint-замечания в замороженном `experiments/`; эти файлы не изменялись. CI workflow всё ещё запускает repo-wide Ruff, это отдельный backlog-риск.
-- Текущая ветка `tts-research-2026-12-04` остаётся на месте; она на 46 коммитов впереди `main`. Merge/cherry-pick, commit, push и изменение visibility не выполнялись.
+- На исходном T1-срезе `ruff check src tests tools/measure_teacher_protocol.py`, форматирование, compileall, lock и dependency checks прошли. 132 замечания в frozen `experiments/` не исправлялись; CI scope впоследствии ограничен `src tests tools`.
+- Рабочая ветка продолжения — `teacher-v1`, создана локально от `tts-research-2026-12-04`. Первые три коммита: `8e9e030`, `d6e929d`, `c769d23`; push не выполнялся. Merge в `main` и изменение visibility остаются за владельцем.
+
+## Уточнение T1 и CI — 2026-12-05
+
+- Ворота T1 разделены: `hard_failure_rate` — 0 допустимых непроверенных японских/невалидных итоговых сегментов; `fallback_rate` — метрика качества, ориентир ≤5%, не блокирующие ворота.
+- Один live-раунд на 100 сбалансированных кейсах `qwen3.5:4b`: 7/100 fallback (7,0%); hard failures 0/100. Причины: 6 slot contract violations (предыдущий лог не позволил отдельно определить лимит длины против лимита предложений), 1 японский символ в русском слоте; action violations 0, truncation 0, gate failures 0. `done_reason=stop` во всех 100 ответах; `eval_count` максимум 79 при `num_predict=768`, поэтому признаков обрезания токен-бюджетом нет.
+- В общей гистограмме всех попыток: 12 slot contract violations, 2 случая японского в русском слоте и 1 невалидный JSON, исправленный retry. В fallback-гистограмму входят только последние неудачи: 6 slot contract violations и 1 Japanese contamination.
+- Ollama JSON Schema передаётся через `format`; это подтверждено кодом клиента и тестом payload. Средняя инструкция русского слота — 194,8 символа, максимум 244; признаков чрезмерной длины не обнаружено. Дополнительный live-раунд не выполнялся.
+- CI Ruff/format scope ограничен `src tests tools`; `experiments/` исключён из этих проверок.
+
+## T2 — Director, persona и `sensei talk` — 2026-12-05
+
+- Добавлены `content/teacher/persona.yaml`, детерминированные `teacher/director.py` и `teacher/talk.py`, CLI `sensei talk`, offline `--fake-llm` и миграция learner DB v12 (`dialog_turns`). Каждый ход сохраняет move и упорядоченные сегменты; исходный текст ученика не сохраняется.
+- Director реализует первый topic greeting, ASK/EXPLAIN/RECAST, MICRO_DRILL, PRAISE_SPECIFIC, JOKE, BACKCHANNEL, CALLBACK, SLOW_DOWN и WRAP_UP. Seed управляет выбором юмора; между шутками минимум 8 ходов. Первичная ошибка может быть recast только с переданной проверенной фразой из code-owned bank; повторная классифицированная ошибка переводится в EXPLAIN. Неизвестная ошибка не исправляется.
+- A0 content сейчас помечен `draft_unverified`; поэтому CLI не считает его проверенным источником для японского recast. До появления проверенного банка японские исправления не выдаются. Темы пока — три локальные заглушки; T3 и T4 не реализовывались.
+- Приёмка: `printf 'привет\\nне понимаю\\n' | SENSEI_HOME=<temp> sensei talk --fake-llm --seed 1` завершилась с кодом 0, вывела три реплики, первая предложила тему; тестовая БД имела schema v12, три `dialog_turns`, `integrity_check=ok`.
+- Проверка 200 синтетических диалогов покрывает детерминизм, лимит поправок, recast-first/repeated-explain, запрет шутки в ходе поправки, бюджет юмора и cooldown.
+- Полный no-skips suite после всех изменений: **556 passed, 0 skipped**. Ruff/format, compileall, `uv lock --check`, `uv pip check` и `git diff --check` прошли.
 
 **Срез:** 2026-12-04 (backup/restore, LaunchAgent and model-provenance reliability pass)\
 **Авторитет требований:** `docs/SPEC.md` — исходная спецификация продукта; опубликована в репозитории по согласованному объёму публикации.\
