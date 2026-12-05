@@ -31,6 +31,23 @@ No user-recorded voice clips are included. `audio/user-recorded/` and `scenarios
 
 `tools/measure_voice_loop.py` measures a 10-scenario A0 pipeline: persistent ASR → streaming Ollama plain text → exact-content sentence gate → Qwen TTS streaming worker. It records ASR, first token, first sentence, retry, validator, TTS model load, worker-internal first chunk, full HTTP response, RSS and system swap. The harness stores generated WAVs under `audio/voice-loop-qwen/<run-id>/`.
 
+### LLM/code protocol prototype (research-only)
+
+`teacher_protocol.py` is an isolated prototype of the expert's “skeleton + slots”
+approach. Japanese lesson segments, `next_action` and `new_units` are supplied by
+code; the model request contains only Russian context and a closed action list.
+The model may return exactly `action` and `explanation_ru`. The code rejects
+unknown actions, extra fields, Japanese script in Russian text and malformed
+responses, allows at most one retry, then uses a code-owned Russian fallback.
+The prototype has focused unit tests and is not connected to `LessonRunner`, the
+production `ModelGateway`, TTS playback or learner persistence.
+
+This is only the prepared-content half of P1. The separate free-Japanese mode
+(one or two sentences, per-sentence content validation before TTS, one retry,
+then a template fallback), metadata second call, 300+ `turns_v2` evaluation,
+model comparison and latency gates remain unimplemented/unverified. No model
+benchmark has been run for this prototype.
+
 For warm ASR measurements, start Kotoba's persistent server on port 8769:
 
 ```bash
