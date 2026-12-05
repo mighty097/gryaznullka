@@ -485,6 +485,49 @@ def test_stream_handler_hides_private_exception_text_from_browser(monkeypatch) -
     assert writer.writes[-1] == b"0\r\n\r\n"
 
 
+def test_non_stream_handler_hides_private_exception_text_from_browser(monkeypatch) -> None:
+    class Writer:
+        def __init__(self) -> None:
+            self.writes: list[bytes] = []
+
+        def write(self, value: bytes) -> None:
+            self.writes.append(value)
+
+        def flush(self) -> None:
+            pass
+
+    class TestHandler(server.Handler):
+        def send_response(self, _status: int) -> None:
+            pass
+
+        def send_header(self, _name: str, _value: str) -> None:
+            pass
+
+        def end_headers(self) -> None:
+            pass
+
+    body = json.dumps({"engine": "qwen", "text": "こんにちは"}).encode()
+    handler = object.__new__(TestHandler)
+    handler.path = "/synthesize"
+    handler.headers = {"Content-Length": str(len(body))}
+    handler.rfile = io.BytesIO(body)
+    writer = Writer()
+    handler.wfile = writer
+    logged: list[BaseException] = []
+
+    def fail_synthesis(*_args, **_kwargs):
+        raise RuntimeError("failed to load /Users/private-user/model/config.json")
+
+    monkeypatch.setattr(server, "worker_synthesize", fail_synthesis)
+    monkeypatch.setattr(server, "log_private_exception", lambda exc: logged.append(exc) or True)
+    handler.do_POST()
+
+    payload = b"".join(writer.writes)
+    assert logged and isinstance(logged[0], RuntimeError)
+    assert b"/Users/private-user" not in payload
+    assert "приватном журнале".encode() in payload
+
+
 def test_worker_log_storage_failure_falls_back_without_blocking_worker(
     monkeypatch, tmp_path
 ) -> None:

@@ -139,6 +139,11 @@ def public_stream_error(exc):
     return f"{type(exc).__name__}: {detail}"
 
 
+def public_request_error(exc):
+    """Keep arbitrary exception text out of browser-facing non-stream responses."""
+    return f"{type(exc).__name__}: ошибка обработки запроса; подробности в приватном журнале"
+
+
 def discard_worker_log():
     try:
         return open(os.devnull, "a", encoding="utf-8")
@@ -619,9 +624,10 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             print("[HTTP] client disconnected before response completed", flush=True)
         except Exception as exc:
+            log_private_exception(exc)
             try:
-                self.send_json(400, {"error": f"{type(exc).__name__}: {exc}"})
-            except (BrokenPipeError, ConnectionResetError):
+                self.send_json(400, {"error": public_request_error(exc)})
+            except OSError:
                 pass
 
 
