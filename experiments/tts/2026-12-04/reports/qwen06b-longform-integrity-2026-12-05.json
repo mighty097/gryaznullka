@@ -7,7 +7,7 @@
   "blind_key": "experiments/tts/2026-12-04/reports/qwen06b-longform-audition-key.json",
   "blind_key_sha256": "18adf07e029312293b3567c43f508bffefcc4ad5705a975a0c85a5a79b5c7f69",
   "blind_page": "experiments/tts/2026-12-04/ui/qwen06b-longform-audition.html",
-  "blind_page_sha256": "2cbf423c9068c11ea5061aa2608144ed8282cda823613afd1e5cc1dc7f060bd2",
+  "blind_page_sha256": "07f59625aaeadbae09ab56ae08b4eeca1c7289677b9cb2fde5b271f34f598c4e",
   "summary": {
     "phrases": 16,
     "primary_blind_clips": 32,

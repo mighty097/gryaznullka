@@ -41,6 +41,7 @@ import mlx.core as mx  # noqa: E402
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 from mlx_audio.tts.utils import load_model  # noqa: E402
+from qwen_stream_metrics import codec_token_counts  # noqa: E402
 
 load_start = time.perf_counter()
 model = load_model(MODEL_ID)
@@ -154,6 +155,7 @@ for raw in sys.stdin:
         if audio.size == 0 or sr <= 0:
             raise RuntimeError("Модель вернула пустой аудиобуфер")
         duration = len(audio) / sr
+        token_counts = codec_token_counts(generated)
         filename = datetime.now().strftime("%Y%m%d_%H%M%S_%f") + "_" + speaker + ".wav"
         path = OUT / filename
         sf.write(path, audio, sr, subtype="PCM_16")
@@ -173,6 +175,11 @@ for raw in sys.stdin:
             "streaming": streaming,
             "streaming_interval": streaming_interval if streaming else None,
             "streaming_chunks": len(generated) if streaming else 1,
+            "codec_token_count": sum(token_counts) if token_counts is not None else None,
+            "codec_token_counts_per_chunk": token_counts,
+            "codec_token_count_source": (
+                "mlx-audio GenerationResult.token_count" if token_counts is not None else None
+            ),
             "first_chunk_seconds": round(first_chunk_seconds, 4)
             if first_chunk_seconds is not None
             else None,

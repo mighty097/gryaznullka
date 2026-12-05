@@ -115,6 +115,11 @@ if(damagedStorage.fields.get('notes|greeting:A').value!=='kept')throw new Error(
 storage.set('qwen06b-longform-blind-ratings-2026-12-05','{broken');
 const brokenStorage=boot();
 if(!brokenStorage.save.textContent.includes('повреждены'))throw new Error('malformed localStorage was not reported');
+brokenStorage.ratings[0].value='5';
+brokenStorage.listeners.input({target:brokenStorage.ratings[0]});
+const recoveredStorage=boot();
+if(recoveredStorage.fields.get('rating|greeting:A').value!=='5')throw new Error('editing after malformed localStorage did not recover autosave');
+if(recoveredStorage.progress.textContent!=='Оценок: 1/32')throw new Error('recovered progress did not count the valid rating');
 process.stdout.write('PASS persistence/restore/CSV export (32 variants)\n');
 """
 

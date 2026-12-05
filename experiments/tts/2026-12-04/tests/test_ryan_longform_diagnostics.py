@@ -1,12 +1,28 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
 import wave
 from array import array
 from pathlib import Path
+from types import SimpleNamespace
 
 EXPERIMENT = Path(__file__).resolve().parents[1]
+METRICS_PATH = EXPERIMENT / "ui/qwen_stream_metrics.py"
+METRICS_SPEC = importlib.util.spec_from_file_location("qwen_stream_metrics_test", METRICS_PATH)
+assert METRICS_SPEC is not None and METRICS_SPEC.loader is not None
+METRICS = importlib.util.module_from_spec(METRICS_SPEC)
+METRICS_SPEC.loader.exec_module(METRICS)
+
+
+def test_worker_stream_metrics_preserve_exact_generation_result_token_counts() -> None:
+    parts = [SimpleNamespace(token_count=value) for value in (3, 3, 1)]
+    counts = METRICS.codec_token_counts(parts)
+    assert counts == [3, 3, 1]
+    assert sum(counts) == 7
+    assert METRICS.codec_token_counts([SimpleNamespace(token_count=3), object()]) is None
+    assert METRICS.codec_token_counts([SimpleNamespace(token_count=True)]) is None
 
 
 def test_ryan_tail_token_count_and_eos_budget_are_reproducible() -> None:
