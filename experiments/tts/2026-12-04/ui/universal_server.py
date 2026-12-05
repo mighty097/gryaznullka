@@ -492,6 +492,11 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
                 if event_type == "error" or event.get("ok") is False:
                     raise RuntimeError(event.get("error", "Ошибка Qwen streaming worker"))
                 if event_type != "done" or event.get("ok") is not True:
+                    # A worker-reported generation error above is recoverable,
+                    # but an unknown/malformed protocol record leaves request
+                    # framing ambiguous. Do not reuse this worker for a later
+                    # synthesis request.
+                    stop_worker()
                     raise RuntimeError(f"Unexpected Qwen streaming worker event: {event}")
                 meta = event.get("meta")
                 wav_path = pathlib.Path(event.get("wav_path", "")).resolve()

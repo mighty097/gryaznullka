@@ -145,6 +145,12 @@ The audit confirms 16 phrases, 32 primary blind clips, 38 benchmark WAVs, an 8/8
 
 The blind-rating page stores scores/notes in browser-local localStorage and exports a separate 32-row CSV. The export validates all 32 integer ratings (1–5), the complete 16-phrase A/B DOM structure and unique rating/note fields; progress counts only valid scores, and incomplete scores focus the first invalid input. Restore ignores malformed individual entries without accepting invalid ratings. Node regressions cover valid save/restore/CSV quoting, invalid/incomplete export, damaged localStorage entries and a missing DOM pair. Actual browser storage and file download have not been verified inside Firefox. The human long-form rating remains pending.
 
+### Worker protocol-state follow-up (2026-12-05)
+
+The 8770 streaming worker now gets stopped when it emits an unknown or malformed event type. A worker-reported `error` remains a recoverable synthesis failure and does not stop a healthy worker; an unrecognized record is different because the remaining JSONL records may belong to the failed request, so reusing the process could leak stale chunks or completion metadata into the next request. A regression was added before the fix and failed because the worker was left running; after the fix it verifies that the invalidation path is invoked. This is a controlled worker-protocol test, not a live MLX failure. If shutdown itself cannot be confirmed, the existing `worker_stop_failed` guard retains the process reference and prevents reuse or a duplicate worker.
+
+The safe TTS suite now completes **113 passed, 0 skipped**, excluding only the blind-answer-key test. Ruff check/format, Python 3.12 compileall and `git diff --check` pass. No frontend or JSON files changed, so Node syntax, fetch-route parity and JSON parsing were not repeated. The 8770 runtime still predates this source change; no service was restarted.
+
 ## Runtime route and Ryan-tail follow-up (2026-12-05)
 
 - The live 8770 route check confirms `GET /health`, `/models`, `/stream-player`, `/longform-audition` and a valid long-form WAV URL return 200. A path-traversal audio URL returns 404. Invalid engine and empty-text requests to `/synthesize-stream` return JSON 400 before inference; no model generation was triggered by this check.

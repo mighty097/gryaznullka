@@ -121,6 +121,29 @@ def test_worker_reported_generation_error_does_not_stop_reusable_worker(
     assert stopped == []
 
 
+def test_unexpected_worker_stream_event_invalidates_worker_protocol_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    worker = FakeWorker({"type": "progress", "step": 1})
+    stopped: list[bool] = []
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "worker_stop_failed", False)
+
+    def invalidate_worker() -> None:
+        stopped.append(True)
+        SERVER.worker = None
+
+    monkeypatch.setattr(SERVER, "stop_worker", invalidate_worker)
+
+    with pytest.raises(RuntimeError, match="Unexpected Qwen streaming worker event"):
+        SERVER.worker_synthesize_stream("qwen", {"text": "こんにちは"}, lambda _event: None)
+
+    assert stopped == [True]
+    assert SERVER.worker is None
+
+
 @pytest.mark.parametrize(
     "disconnect_error", [BrokenPipeError, ConnectionResetError, TimeoutError, OSError]
 )
