@@ -25,6 +25,17 @@ def test_worker_stream_metrics_preserve_exact_generation_result_token_counts() -
     assert METRICS.codec_token_counts([SimpleNamespace(token_count=True)]) is None
 
 
+def test_worker_stream_metrics_reject_inexact_or_invalid_token_counts() -> None:
+    for value in (None, -1, 1.0, "2", True):
+        assert METRICS.codec_token_counts([SimpleNamespace(token_count=value)]) is None
+
+
+def test_worker_stream_metrics_preserve_zero_and_chunk_boundaries() -> None:
+    parts = [SimpleNamespace(token_count=value) for value in (0, 4, 0, 2)]
+    assert METRICS.codec_token_counts(parts) == [0, 4, 0, 2]
+    assert sum(METRICS.codec_token_counts(parts) or []) == 6
+
+
 def test_ryan_tail_token_count_and_eos_budget_are_reproducible() -> None:
     benchmark = json.loads(
         (EXPERIMENT / "reports/qwen06b-longform-serena-ryan-2026-12-05.json").read_text(

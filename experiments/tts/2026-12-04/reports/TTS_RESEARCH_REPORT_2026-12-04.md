@@ -297,3 +297,13 @@ The installed `mlx-audio` 0.6.9 generator source provides a more precise account
 The same library's `GenerationResult` exposes `token_count` per emitted chunk. The previous worker did not persist this field, so the historical benchmark's 70/212 totals remain reconstructed from exact PCM frame counts. A dependency-free helper and new worker metadata now retain both total and per-chunk token counts for future runs. No model generation was repeated and the persistent worker process was not restarted; the new metadata will become available after its next normal start. The user-facing candidate choice remains unchanged: Serena primary, Ryan backup.
 
 The final affected regression set after these additions completed **45 pytest tests, 0 skipped**. Ruff check and format, Python 3.12 compileall, Node syntax for the changed frontend scripts, JSON parsing and `git diff --check` passed. Live HTTP health/page checks returned 200 for the current 8770, 8774, 8769 and 11434 services. These checks do not confirm Firefox playback or physical sound.
+
+### Streaming I/O and audition-storage fault follow-up (2026-12-05)
+
+The 8770 streaming proxy now treats any worker-pipe or downstream socket `OSError` as a failed stream and terminates the active Qwen worker. The HTTP handler applies the same disconnect handling to socket writes and chunked-response finalization, including socket timeouts rather than only broken-pipe/reset exceptions. A controlled regression now includes `TimeoutError` alongside the existing disconnect cases. This closes an exception-class gap in cleanup; it is not a live network-timeout reproduction.
+
+The token-count helper now has focused coverage for missing, negative, non-integer, boolean and zero values, as well as preservation of per-chunk boundaries. It returns exact counts only when every yielded part supplies a valid non-negative integer; otherwise worker metadata remains explicitly unavailable rather than mixing exact and reconstructed counts.
+
+Blind-audition runtime coverage now includes parseable but partially invalid localStorage objects (valid neighboring ratings survive while non-string notes are ignored), and a simulated storage quota/write failure. The page reports that autosave is unavailable but still permits a complete valid CSV export from in-memory fields. These are deterministic Node harness checks, not Firefox storage/quota/download acceptance.
+
+The expanded targeted regression group completed **48 pytest tests, 0 skipped**. Physical Firefox playback/Stop and the user's genuine 32-rating blind audition remain outstanding.

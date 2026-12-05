@@ -256,10 +256,11 @@ def worker_synthesize_stream(engine, payload, emit_event):
                 meta["model_load_seconds"] = ready.get("load_seconds", 0.0) if started else 0.0
                 meta["wav_path"] = str(wav_path.relative_to(BASE.resolve()))
                 return meta
-        except (BrokenPipeError, ConnectionResetError):
+        except OSError:
             # The worker cannot receive a cancellation command while its MLX
-            # generator is running. Terminating it is the only bounded way to
-            # stop inference and prevents an abandoned stream from wasting RAM.
+            # generator is running. Any pipe/socket I/O failure means the
+            # stream can no longer be delivered; terminate inference rather
+            # than leave an abandoned generation consuming memory.
             stop_worker()
             raise
 
@@ -459,7 +460,7 @@ class Handler(BaseHTTPRequestHandler):
                     try:
                         self.wfile.write(f"{len(raw):X}\r\n".encode() + raw + b"\r\n")
                         self.wfile.flush()
-                    except (BrokenPipeError, ConnectionResetError):
+                    except OSError:
                         client_connected = False
                         raise
 
@@ -473,7 +474,7 @@ class Handler(BaseHTTPRequestHandler):
                         try:
                             self.wfile.write(b"0\r\n\r\n")
                             self.wfile.flush()
-                        except (BrokenPipeError, ConnectionResetError):
+                        except OSError:
                             pass
                 return
             if engine == "sbv2":
@@ -491,7 +492,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Expose-Headers", "X-Voice-Meta")
             self.end_headers()
             self.wfile.write(wav)
-        except (BrokenPipeError, ConnectionResetError):
+        except OSError:
             print("[HTTP] client disconnected before response completed", flush=True)
         except Exception as exc:
             try:

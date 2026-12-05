@@ -50,10 +50,10 @@ function makeDocument() {
   return {doc,fields,ratings,notesFields,items,listeners,progress,save,button};
 }
 class FakeBlob {constructor(parts,options){this.parts=parts;this.options=options;}}
-function boot() {
+function boot(storageWriteFails=false) {
   const dom=makeDocument();
   let download=''; let revoked=''; let blob;
-  const context={document:dom.doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
+  const context={document:dom.doc,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>{if(storageWriteFails)throw new Error('quota exceeded');storage.set(k,v);}},
     Blob:class extends FakeBlob {constructor(parts,options){super(parts,options);blob=this;}},
     URL:{createObjectURL:()=> 'blob:ratings',revokeObjectURL:url=>{revoked=url;}},
     setTimeout:fn=>{fn();return 1;},
@@ -112,6 +112,10 @@ storage.set('qwen06b-longform-blind-ratings-2026-12-05',JSON.stringify({'rating|
 const damagedStorage=boot();
 if(damagedStorage.fields.get('rating|greeting:A').value!=='')throw new Error('invalid stored rating must be ignored');
 if(damagedStorage.fields.get('notes|greeting:A').value!=='kept')throw new Error('valid note beside corrupt data was not restored');
+storage.set('qwen06b-longform-blind-ratings-2026-12-05',JSON.stringify({'rating|greeting:A':'4','notes|greeting:A':17,'unknown|greeting:A':'ignored'}));
+const partialStorage=boot();
+if(partialStorage.fields.get('rating|greeting:A').value!=='4')throw new Error('valid rating beside invalid fields was not restored');
+if(partialStorage.fields.get('notes|greeting:A').value!=='')throw new Error('non-string note was restored');
 storage.set('qwen06b-longform-blind-ratings-2026-12-05','{broken');
 const brokenStorage=boot();
 if(!brokenStorage.save.textContent.includes('повреждены'))throw new Error('malformed localStorage was not reported');
@@ -120,6 +124,13 @@ brokenStorage.listeners.input({target:brokenStorage.ratings[0]});
 const recoveredStorage=boot();
 if(recoveredStorage.fields.get('rating|greeting:A').value!=='5')throw new Error('editing after malformed localStorage did not recover autosave');
 if(recoveredStorage.progress.textContent!=='Оценок: 1/32')throw new Error('recovered progress did not count the valid rating');
+const quota=boot(true);
+quota.ratings.forEach(field=>field.value='2');
+quota.listeners.input({target:quota.ratings[0]});
+if(!quota.save.textContent.includes('Автосохранение недоступно'))throw new Error('localStorage write failure was not reported');
+quota.listeners.input({target:quota.fields.get('notes|greeting:A')});
+quota.button.onclick();
+if(quota.getDownload()!=='qwen06b-longform-ratings.csv')throw new Error('CSV export must remain available when localStorage writes fail');
 process.stdout.write('PASS persistence/restore/CSV export (32 variants)\n');
 """
 

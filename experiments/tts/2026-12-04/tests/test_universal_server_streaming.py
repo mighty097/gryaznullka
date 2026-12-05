@@ -38,7 +38,7 @@ class FakeWorker:
         return None
 
 
-@pytest.mark.parametrize("disconnect_error", [BrokenPipeError, ConnectionResetError])
+@pytest.mark.parametrize("disconnect_error", [BrokenPipeError, ConnectionResetError, TimeoutError])
 def test_upstream_stream_disconnect_stops_the_qwen_worker(
     monkeypatch: pytest.MonkeyPatch, disconnect_error: type[Exception]
 ) -> None:
