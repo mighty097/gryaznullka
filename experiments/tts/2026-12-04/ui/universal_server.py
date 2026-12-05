@@ -362,8 +362,14 @@ def read_worker_line(downstream_socket=None, timeout=None):
 def ensure_worker(engine, downstream_socket=None, timeout=None):
     global worker, worker_engine, worker_log, worker_ready, worker_stdout_buffer
     if worker is not None and worker_stop_failed:
-        raise RuntimeError("Предыдущий worker всё ещё жив после неудачной остановки")
-    if worker is not None and worker.poll() is None:
+        try:
+            process_running = worker.poll() is None
+        except OSError as exc:
+            log_private_exception(exc)
+            raise RuntimeError("Предыдущий worker всё ещё в quarantine: статус неизвестен") from exc
+        if process_running:
+            raise RuntimeError("Предыдущий worker всё ещё жив после неудачной остановки")
+    if worker is not None and not worker_stop_failed and worker.poll() is None:
         if worker_engine == engine:
             return worker_ready
     if not stop_worker():

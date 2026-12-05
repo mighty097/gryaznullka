@@ -878,9 +878,77 @@ def test_stop_worker_retains_live_process_after_terminate_and_kill_failure(monke
     assert server.worker_stop_failed is True
     assert not process.stdin.closed
     assert not process.stdout.closed
-    with pytest.raises(RuntimeError, match="неудачной остановки"):
+    with pytest.raises(RuntimeError, match="worker"):
         server.ensure_worker("qwen")
     assert server.worker is process
+
+
+def test_ensure_worker_recovers_after_quarantined_process_exits(monkeypatch, tmp_path) -> None:
+    class ExitedWorker:
+        def __init__(self) -> None:
+            self.stdin = FakeStdin()
+            self.stdout = io.BytesIO()
+
+        @staticmethod
+        def poll() -> int:
+            return -9
+
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    old_process = ExitedWorker()
+    old_log = io.StringIO()
+    replacement = ReadyWorker()
+    monkeypatch.setattr(server, "LOGS", tmp_path / "logs")
+    monkeypatch.setattr(server, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(server.subprocess, "Popen", lambda *_args, **_kwargs: replacement)
+    monkeypatch.setattr(server, "worker", old_process)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_log", old_log)
+    monkeypatch.setattr(server, "worker_ready", {"type": "ready", "stale": True})
+    monkeypatch.setattr(server, "worker_stop_failed", True)
+
+    ready = server.ensure_worker("qwen")
+
+    assert ready["type"] == "ready"
+    assert server.worker is replacement
+    assert server.worker_stop_failed is False
+    assert old_process.stdin.closed
+    assert old_process.stdout.closed
+    assert old_log.closed
+
+
+def test_ensure_worker_keeps_quarantine_when_process_status_remains_unknown(monkeypatch) -> None:
+    class UnknownWorker:
+        stdin = FakeStdin()
+        stdout = io.BytesIO()
+
+        @staticmethod
+        def poll():
+            raise OSError("synthetic persistent waitpid failure")
+
+    process = UnknownWorker()
+    log = io.StringIO()
+    server_log = io.StringIO()
+    monkeypatch.setattr(server, "worker", process)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_log", log)
+    monkeypatch.setattr(server, "worker_ready", {"type": "ready"})
+    monkeypatch.setattr(server, "worker_stop_failed", True)
+    monkeypatch.setattr(server.sys, "stderr", server_log)
+
+    with pytest.raises(RuntimeError, match="статус неизвестен") as caught:
+        server.ensure_worker("qwen")
+
+    assert isinstance(caught.value.__cause__, OSError)
+    assert server.worker is process
+    assert server.worker_log is log
+    assert not log.closed
+    assert not process.stdin.closed
+    assert not process.stdout.closed
+    assert server.worker_stop_failed is True
+    assert "synthetic persistent waitpid failure" in server_log.getvalue()
 
 
 def test_stop_worker_logs_terminate_and_kill_failures_without_dropping_reference(
@@ -959,11 +1027,11 @@ def test_stop_worker_poll_failure_keeps_uncertain_worker_quarantined(
     if stop_result is None:
         # On the pre-fix path, a later successful poll incorrectly reuses the
         # stale ready state because the failed stop never set the guard.
-        with pytest.raises(RuntimeError, match="неудачной остановки"):
+        with pytest.raises(RuntimeError, match="worker"):
             server.ensure_worker("qwen")
     else:
         assert stop_result is False
-        with pytest.raises(RuntimeError, match="неудачной остановки"):
+        with pytest.raises(RuntimeError, match="worker"):
             server.ensure_worker("qwen")
 
     assert server.worker is process
