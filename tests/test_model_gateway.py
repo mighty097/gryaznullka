@@ -90,6 +90,24 @@ def test_ollama_chat_client_streams_and_measures_first_content():
     assert metrics["eval_count"] == 4
 
 
+def test_ollama_chat_client_allows_explicit_output_token_budget():
+    response = io.BytesIO(
+        (
+            json.dumps({"message": {"content": '{"answer":"ok"}'}, "done": False})
+            + "\n"
+            + json.dumps({"done": True, "eval_count": 8})
+        ).encode()
+    )
+    with patch("japanese_sensei.model_gateway.urlopen", return_value=response) as open_url:
+        OllamaChatClient(num_ctx=4096, num_predict=256).chat(
+            "test-model", [{"role": "user", "content": "test"}], {"type": "object"}
+        )
+    payload = json.loads(open_url.call_args.args[0].data)
+    assert payload["format"] == {"type": "object"}
+    assert payload["options"]["num_ctx"] == 4096
+    assert payload["options"]["num_predict"] == 256
+
+
 def test_ollama_chat_client_rejects_output_truncated_by_token_limit():
     events = [
         {"message": {"content": '{"answer":"ねこ"}'}, "done": False},

@@ -56,8 +56,8 @@ jobs:
 
       - name: Check lint and formatting
         run: |
-          uv run ruff check .
-          uv run ruff format --check .
+          uv run ruff check src tests tools
+          uv run ruff format --check src tests tools
 
       - name: Compile application, tests and tools
         run: uv run python -m compileall -q src tests tools

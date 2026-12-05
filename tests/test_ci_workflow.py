@@ -51,8 +51,8 @@ def test_ci_uses_locked_dependencies_and_supported_python_matrix() -> None:
         "tests/test_model_gateway.py::test_feedback_correction_confidence_uses_catalogued_noun_copula",
     ):
         assert f"--deselect={catalogue_dependent_test}" in commands
-    assert "ruff check ." in commands
-    assert "ruff format --check ." in commands
+    assert "ruff check src tests tools" in commands
+    assert "ruff format --check src tests tools" in commands
     assert "python -m compileall -q src tests tools" in commands
     whitespace_exclusion = ":(exclude)licenses/EDRDG-GENERAL-DICTIONARY-LICENCE.html"
     assert (

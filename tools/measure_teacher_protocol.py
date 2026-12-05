@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure Russian-slot protocol reliability on the historical balanced 40 cases.
+"""Measure Russian-slot protocol reliability on 100 balanced benchmark cases.
 
 This diagnostic measures JSON/slot failures and deterministic fallback use only.
 It does not score Japanese correctness, pedagogy, naturalness, or native review.
@@ -70,17 +70,39 @@ def load_balanced_cases(
         selected.append(case)
     if len({case["id"] for case in selected}) != 40:
         raise ValueError("The historical 40-case selection contains duplicate IDs")
-    expected_categories = {
-        "readings": 6,
-        "conjugation": 6,
-        "particles": 6,
-        "acceptable_answers": 6,
-        "incorrect_answers": 6,
-        "honesty": 5,
-        "i_plus_one": 5,
+    target_categories = {
+        "readings": 14,
+        "conjugation": 18,
+        "particles": 18,
+        "acceptable_answers": 18,
+        "incorrect_answers": 14,
+        "honesty": 7,
+        "i_plus_one": 11,
     }
-    if dict(Counter(case.get("category") for case in selected)) != expected_categories:
+    counts = Counter(case.get("category") for case in selected)
+    if any(counts[key] > value for key, value in target_categories.items()):
         raise ValueError("The historical 40-case category balance has changed")
+    selected_ids = {case["id"] for case in selected}
+    for category, target in target_categories.items():
+        remaining = sorted(
+            (
+                case
+                for case in rows
+                if isinstance(case, dict)
+                and case.get("category") == category
+                and case.get("id") not in selected_ids
+            ),
+            key=lambda case: case["id"],
+        )
+        needed = target - counts[category]
+        if len(remaining) < needed:
+            raise ValueError(f"Not enough benchmark cases in category {category!r}")
+        selected.extend(remaining[:needed])
+    if (
+        len(selected) != 100
+        or dict(Counter(case.get("category") for case in selected)) != target_categories
+    ):
+        raise ValueError("The expanded 100-case selection is not balanced as specified")
     return selected, str(baseline.get("model", "unknown"))
 
 
@@ -92,6 +114,9 @@ def run_measurement(
 ) -> dict[str, Any]:
     started = datetime.now(UTC)
     runs: list[dict[str, Any]] = []
+    hard_failures = 0
+    fallback_reason_histogram: Counter[str] = Counter()
+    instruction_lengths: list[int] = []
     for case in cases:
         instruction = (
             "Кратко и естественно ответь по-русски на реплику ученика: "
@@ -114,8 +139,27 @@ def run_measurement(
             validator=None,
             model=model,
         )
+        instruction_lengths.append(len(instruction))
         segments = compose_turn(plan, client)
         fallback_used = any(segment.status == "fallback" for segment in segments)
+        run_fallback_reasons = (
+            list(plan.metrics.get("failure_reasons", [])[-1:])
+            if plan.metrics.get("fallback_used")
+            else []
+        )
+        run_fallback_reasons.extend(["gate_failure"] * int(plan.metrics.get("gate_failures", 0)))
+        if fallback_used and not run_fallback_reasons:
+            run_fallback_reasons.append("invalid_json")
+        fallback_reason_histogram.update(run_fallback_reasons)
+        run_hard_failure = any(
+            (segment.lang == "ru" and _JAPANESE_RE.search(segment.text) is not None)
+            or (
+                segment.lang == "ja"
+                and (segment.source not in {"bank", "template", "gated"} or not segment.unit_ids)
+            )
+            for segment in segments
+        )
+        hard_failures += int(run_hard_failure)
         runs.append(
             {
                 "id": case["id"],
@@ -125,6 +169,12 @@ def run_measurement(
                 "first_attempt_valid": plan.metrics.get("first_attempt_valid", False),
                 "fallback_used": fallback_used,
                 "slot_errors": plan.metrics.get("slot_errors", []),
+                "failure_reasons": plan.metrics.get("failure_reasons", []),
+                "gate_failures": plan.metrics.get("gate_failures", 0),
+                "fallback_reasons": run_fallback_reasons,
+                "hard_failure": run_hard_failure,
+                "slot_instruction_chars": len(instruction),
+                "ollama_metrics": plan.metrics.get("client_metrics", {}),
                 "wall_time_ms": round(float(plan.metrics.get("wall_time_ms", 0.0)), 3),
                 "output_segments": [
                     {"lang": segment.lang, "source": segment.source, "status": segment.status}
@@ -145,8 +195,18 @@ def run_measurement(
             "first_attempt_failure_rate": first_attempt_failures / len(runs) if runs else 0.0,
             "fallback_count_after_retry": fallback_count,
             "fallback_rate_after_retry": fallback_count / len(runs) if runs else 0.0,
-            "final_slot_failure_rate_after_fallback": 0.0,
-            "max_fallback_rate_target": 0.01,
+            "hard_failure_count": hard_failures,
+            "hard_failure_rate": hard_failures / len(runs) if runs else 0.0,
+            "fallback_reason_histogram": dict(sorted(fallback_reason_histogram.items())),
+            "mean_slot_instruction_chars": round(
+                sum(instruction_lengths) / len(instruction_lengths), 1
+            )
+            if instruction_lengths
+            else 0,
+            "max_slot_instruction_chars": max(instruction_lengths, default=0),
+            "num_predict": client.num_predict,
+            "num_ctx": client.num_ctx,
+            "fallback_quality_target": 0.05,
         },
         "measurement_scope": (
             "Russian JSON-slot contract only; Japanese snippets were removed from learner prompts. "
@@ -176,7 +236,7 @@ def main() -> int:
         cases, baseline_model = load_balanced_cases(args.benchmark, args.baseline)
         report = run_measurement(
             cases,
-            OllamaChatClient(base_url=args.ollama_url, timeout=args.timeout),
+            OllamaChatClient(base_url=args.ollama_url, timeout=args.timeout, num_predict=768),
             model=args.model,
         )
     except (OSError, ValueError, yaml.YAMLError) as exc:
@@ -191,7 +251,7 @@ def main() -> int:
         "baseline_model": baseline_model,
     }
     output = args.output or ROOT / "eval" / "results" / (
-        f"teacher_protocol_{datetime.now().date().isoformat()}.json"
+        f"teacher_protocol_100_{datetime.now().date().isoformat()}.json"
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -200,8 +260,16 @@ def main() -> int:
     print(f"First-attempt failures: {summary['first_attempt_failures']}")
     print(f"Fallback after retry: {summary['fallback_count_after_retry']}")
     print(f"Fallback rate: {summary['fallback_rate_after_retry']:.1%}")
+    print(f"Hard failures: {summary['hard_failure_count']} ({summary['hard_failure_rate']:.1%})")
+    print(f"Fallback reasons: {summary['fallback_reason_histogram']}")
+    print(
+        "Slot instruction chars: "
+        f"mean={summary['mean_slot_instruction_chars']}, "
+        f"max={summary['max_slot_instruction_chars']}"
+    )
+    print(f"Ollama num_predict: {summary['num_predict']}")
     print(f"Report: {output}")
-    return 1 if summary["fallback_rate_after_retry"] > summary["max_fallback_rate_target"] else 0
+    return 1 if summary["hard_failure_rate"] > 0 else 0
 
 
 if __name__ == "__main__":

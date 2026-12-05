@@ -25,6 +25,11 @@ _ACTIONS = frozenset(
         "micro_drill",
         "backchannel",
         "wrap_up",
+        "greet_and_propose_topic",
+        "praise_specific",
+        "joke",
+        "callback",
+        "slow_down",
     }
 )
 _JAPANESE_SCRIPT_RANGES = (
@@ -113,6 +118,14 @@ class GateResult:
     grammar_status: str = "insufficient_confidence"
 
 
+class SlotProtocolError(ValueError):
+    """A model response violates one named part of the Russian-slot contract."""
+
+    def __init__(self, reason: str, message: str) -> None:
+        super().__init__(message)
+        self.reason = reason
+
+
 @dataclass(frozen=True, slots=True)
 class TeacherTurnPlan:
     """Director-owned action and ordered slots; Japanese text never comes from the LLM."""
@@ -189,6 +202,8 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
     payload: dict[str, Any] | None = None
     metrics: dict[str, Any] = {}
     errors: list[str] = []
+    failure_reasons: list[str] = []
+    gate_failures = 0
     attempts = 0
     if slots:
         schema = {
@@ -219,12 +234,17 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
             raw = ""
             try:
                 raw, metrics = llm.chat(plan.model, messages, schema, temperature=0.0)
-                candidate = json.loads(raw)
+                try:
+                    candidate = json.loads(raw)
+                except json.JSONDecodeError as exc:
+                    reason = "truncated_response" if _looks_truncated_json(exc) else "invalid_json"
+                    raise SlotProtocolError(reason, str(exc)) from exc
                 _validate_llm_payload(candidate, plan, len(slots))
                 payload = candidate
                 break
             except Exception as exc:
                 errors.append(f"{type(exc).__name__}:{str(exc)[:160]}")
+                failure_reasons.append(_classify_slot_failure(exc))
                 if attempt == 0:
                     messages.extend(
                         [
@@ -261,6 +281,7 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
                 validator=plan.validator,
             )
             if not gate.accepted:
+                gate_failures += 1
                 fallback = plan.fallback_segments.get(index)
                 if fallback is None:
                     raise ValueError(
@@ -284,6 +305,8 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
             "first_attempt_valid": attempts == 1 and payload is not None,
             "fallback_used": payload is None,
             "slot_errors": errors,
+            "failure_reasons": failure_reasons,
+            "gate_failures": gate_failures,
             "wall_time_ms": (time.perf_counter() - started) * 1000,
             "client_metrics": metrics,
         }
@@ -327,23 +350,45 @@ def _validate_plan(plan: TeacherTurnPlan) -> None:
 
 def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) -> None:
     if not isinstance(payload, dict) or set(payload) != {"action", "ru_slots"}:
-        raise ValueError("model response must contain exactly action and ru_slots")
+        raise SlotProtocolError(
+            "invalid_json", "model response must contain exactly action and ru_slots"
+        )
     if payload["action"] != plan.action or payload["action"] not in plan.allowed_actions:
-        raise ValueError("model action differs from the Director-owned action")
+        raise SlotProtocolError(
+            "action_outside_allowed_list", "model action differs from the Director-owned action"
+        )
     values = payload["ru_slots"]
     if not isinstance(values, list) or len(values) != slot_count:
-        raise ValueError("model ru_slots count does not match the turn plan")
+        raise SlotProtocolError("invalid_json", "model ru_slots count does not match the turn plan")
     for value in values:
-        if (
-            not isinstance(value, str)
-            or not value.strip()
-            or len(value) > 400
-            or _contains_japanese_script(value)
-            or _sentence_count(value) > 2
-        ):
-            raise ValueError(
-                "each ru_slot must be 1–400 Russian characters and at most two sentences"
+        if not isinstance(value, str) or not value.strip():
+            raise SlotProtocolError("invalid_json", "each ru_slot must be a non-empty string")
+        if _contains_japanese_script(value):
+            reason = "japanese_in_russian_slot"
+        elif len(value) > 400:
+            reason = "slot_too_long"
+        elif _sentence_count(value) > 2:
+            reason = "too_many_sentences"
+        else:
+            continue
+        if reason:
+            raise SlotProtocolError(
+                reason, "each ru_slot must be 1–400 Russian characters and at most two sentences"
             )
+
+
+def _looks_truncated_json(error: json.JSONDecodeError) -> bool:
+    return error.pos >= max(0, len(error.doc.rstrip()) - 1) or error.msg.startswith(
+        "Unterminated string"
+    )
+
+
+def _classify_slot_failure(error: Exception) -> str:
+    if isinstance(error, SlotProtocolError):
+        return error.reason
+    if "truncated" in str(error).lower() or "output token limit" in str(error).lower():
+        return "truncated_response"
+    return "invalid_json"
 
 
 def _sentence_count(value: str) -> int:

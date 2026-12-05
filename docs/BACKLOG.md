@@ -16,11 +16,16 @@
 
 - Дата: 2026-12-05
 - Подсистема: CI/lint
-- Строка: CI выполняет `ruff check .`, но frozen `experiments/` содержит 132 lint-ошибки; согласовать исключение замороженной исследовательской папки из repo-wide lint либо отдельный ограниченный CI scope. Не форматировать и не рефакторить experiments в обход freeze.
+- Строка: CI lint scope исправлен на `ruff check src tests tools` и `ruff format --check src tests tools`; локально проверить эти команды и workflow-тест. `experiments/` остаётся вне lint/format CI.
 - Источник: `.github/workflows/ci.yml`, AI_DEV_PROMPT_PLAN_2026-12-05.md, T0/T1.
 
 - Дата: 2026-12-05
 - Подсистема: teacher/protocol
-- Строка: Снизить fallback в live Russian-slot диагностике на историческом наборе 40 кейсов: после двух циклов prompt-правок qwen3.5:4b дал 5 fallback из 40 (12,5%) при целевом пороге ≤1%; не ослаблять запрет японского в ru-слотах и лимит двух предложений. Причины всех ValueError пока агрегированы.
-- Источник: AI_DEV_PROMPT_PLAN_2026-12-05.md, T1, шаг 5 и условие остановки.
+- Строка: Расширенный live-замер qwen3.5:4b: 7/100 fallback (7,0%), ориентир качества ≤5% не достигнут; hard_failure_rate = 0/100 (0%), ворота безопасности пройдены. Гистограмма: `slot_contract_violation` 6, `japanese_in_russian_slot` 1; действие вне списка, обрезание ответа и gate failure — 0. В шести случаях прежний лог сохранил только общее сообщение о нарушении длины/числа предложений, поэтому точное разбиение между этими двумя причинами восстановить нельзя. Не ослаблять контракт; дополнительный live-раунд в рамках этой задачи не проводить.
+- Источник: `eval/results/teacher_protocol_100_2026-12-05.json`, один расширенный live-замер T1.
+
+- Дата: 2026-12-05
+- Подсистема: teacher/recast-bank
+- Строка: T2 Director умеет выполнить RECAST только при наличии `verified_recast` и `unit_ids` из code-owned bank. Сейчас A0 YAML units имеют `publication_status: draft_unverified`, поэтому CLI не выбирает из них японские исправления; до публикации проверенного machine/native bank при неизвестной/неподтверждённой коррекции Sensei задаёт нейтральный вопрос, а не генерирует японский текст.
+- Источник: `content/levels/a0/*.yaml`, T2 safety constraints, `src/japanese_sensei/teacher/director.py`.
 

@@ -165,10 +165,17 @@ class OllamaChatClient:
         base_url: str = "http://127.0.0.1:11434",
         timeout: float = 30.0,
         options: Mapping[str, int | float] | None = None,
+        *,
+        num_ctx: int = 8192,
+        num_predict: int = 768,
     ) -> None:
+        if num_ctx < 1 or num_predict < 1:
+            raise ValueError("num_ctx and num_predict must be positive integers")
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.options = dict(options or {})
+        self.num_ctx = num_ctx
+        self.num_predict = num_predict
 
     def chat(
         self,
@@ -187,8 +194,8 @@ class OllamaChatClient:
             "options": {
                 **self.options,
                 "temperature": temperature,
-                "num_ctx": 8192,
-                "num_predict": 768,
+                "num_ctx": self.num_ctx,
+                "num_predict": self.num_predict,
             },
             "keep_alive": "5m",
         }

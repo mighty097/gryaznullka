@@ -147,6 +147,23 @@ def test_invalid_first_response_retries_and_accepts_valid_second_response(tmp_pa
     assert plan.metrics["attempts"] == 2
     assert not plan.metrics["fallback_used"]
     assert not plan.metrics["first_attempt_valid"]
+    assert plan.metrics["failure_reasons"] == ["invalid_json"]
+
+
+@pytest.mark.parametrize(
+    ("response", "expected_reason"),
+    [
+        ('{"action":"explain","ru_slots":["こんにちは"]}', "japanese_in_russian_slot"),
+        ('{"action":"ask_question","ru_slots":["Не то действие."]}', "action_outside_allowed_list"),
+        ('{"action":"explain","ru_slots":["Оборвано', "truncated_response"),
+        ("not-json", "invalid_json"),
+    ],
+)
+def test_fallback_failure_reason_is_classified(tmp_path, response, expected_reason):
+    validator = _validator(tmp_path)
+    plan = _plan(validator)
+    compose_turn(plan, FakeClient([response, response]))
+    assert plan.metrics["failure_reasons"] == [expected_reason, expected_reason]
 
 
 def test_gated_japanese_is_replaced_with_bank_fallback_when_lexically_invalid(tmp_path):
