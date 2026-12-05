@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import shutil
 import sqlite3
+from dataclasses import replace
 from pathlib import Path
 
 from japanese_sensei.cli import main
@@ -10,8 +12,20 @@ from japanese_sensei.database import Database, _execute_sql_script
 from japanese_sensei.dictionary import DictionaryRepository
 from japanese_sensei.japanese_validator import JapaneseValidator
 from japanese_sensei.learner_store import LearnerStore
-from japanese_sensei.teacher.director import DirectorState, advance_state, decide
-from japanese_sensei.teacher.talk import classify_learner_japanese, load_persona, run_talk
+from japanese_sensei.teacher.director import (
+    DirectorState,
+    Move,
+    advance_state,
+    decide,
+    humor_window,
+)
+from japanese_sensei.teacher.talk import (
+    _slot_for_move,
+    classify_learner_japanese,
+    load_humor_style,
+    load_persona,
+    run_talk,
+)
 from japanese_sensei.teacher.topics import propose_topics
 
 
@@ -22,6 +36,63 @@ def test_persona_has_valid_language_mix_for_each_level():
     assert all(
         abs(ratio["ru"] + ratio["ja"] - 1.0) < 0.001 for ratio in persona["language_mix"].values()
     )
+
+
+def test_humor_style_is_few_shot_guidance_not_a_fixed_line_bank():
+    style = load_humor_style()
+    assert 10 <= len(style["examples"]) <= 15
+    assert len(style["forbidden"]) >= 6
+    assert all("style" in example and "context" in example for example in style["examples"])
+
+
+def test_humor_window_closes_for_corrections_slowdown_tiredness_silence_and_cooldown():
+    state = DirectorState(seed=1, turn_index=20, last_joke_turn=1)
+    assert humor_window(state)
+    assert not humor_window(replace(state, correction_turn=True))
+    assert not humor_window(replace(state, slow_down_mode=True))
+    assert not humor_window(replace(state, learner_tired=True))
+    assert not humor_window(replace(state, learner_silent=True))
+    assert not humor_window(replace(state, last_joke_turn=13))
+
+
+def test_tired_state_persists_until_the_learner_signals_recovery():
+    state = DirectorState(turn_index=10)
+    tired = advance_state(state, "я устал", Move("ASK_QUESTION", "test"))
+    assert tired.learner_tired
+    assert not humor_window(replace(tired, turn_index=11))
+    recovered = advance_state(tired, "я готов продолжить", Move("ASK_QUESTION", "test"))
+    assert not recovered.learner_tired
+    assert humor_window(replace(recovered, turn_index=12))
+
+
+def test_500_simulated_turns_never_joke_during_correction_or_slowdown_and_respect_budget():
+    state = DirectorState(seed=19)
+    joke_turns: list[int] = []
+    for turn in range(500):
+        correction = turn % 19 == 0
+        slow_down = turn % 23 == 0
+        tired = turn % 37 == 0
+        silent = turn % 41 == 0
+        candidate = replace(
+            state,
+            correction_turn=correction,
+            slow_down_mode=slow_down,
+            learner_tired=tired,
+            learner_silent=silent,
+        )
+        permitted = humor_window(candidate)
+        emitted = permitted  # worst-case model: requests humor on every permitted turn
+        if correction or slow_down:
+            assert not emitted
+        if emitted:
+            joke_turns.append(turn)
+        move = Move(
+            "RECAST" if correction else "SLOW_DOWN" if slow_down else "ASK_QUESTION", "simulation"
+        )
+        state = advance_state(state, "вопрос?", move, humor_emitted=emitted)
+
+    assert len(joke_turns) <= 500 // 8
+    assert all(right - left >= 8 for left, right in zip(joke_turns, joke_turns[1:], strict=False))
 
 
 def test_director_first_turn_always_greets_and_proposes_a_topic():
@@ -321,6 +392,142 @@ def test_200_scripted_dialogues_obey_correction_and_humor_rules():
         assert all(
             right - left >= 8 for left, right in zip(joke_turns, joke_turns[1:], strict=False)
         )
+
+
+def test_backchannel_and_wrap_up_are_model_formulated_from_only_supplied_facts(tmp_path):
+    learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
+    inputs = iter(["не понимаю", "пока"])
+    output: list[str] = []
+    bank = [
+        {
+            "unit_id": "vocab:ao",
+            "unit_status": "machine_verified",
+            "phrase_status": "machine_verified",
+            "ja": "あお",
+            "terms": ["あお"],
+        }
+    ]
+    topic_catalog = [
+        {
+            "id": "topic:colors-test",
+            "title_ru": "Цвета",
+            "unit_ids": ["vocab:ao"],
+            "grammar_ids": [],
+            "min_level": "A0",
+            "interest_tags": ["colors"],
+        }
+    ]
+
+    def scripted_input(_prompt: str) -> str:
+        try:
+            return next(inputs)
+        except StopIteration as exc:
+            raise EOFError from exc
+
+    try:
+        run_talk(
+            learner,
+            input_fn=scripted_input,
+            output_fn=output.append,
+            fake_llm=True,
+            verified_bank=bank,
+            topic_catalog=topic_catalog,
+        )
+    finally:
+        learner.close()
+
+    assert any("Понял: ты написал, что пока не понимаешь." in line for line in output)
+    assert any("Сегодня мы выбрали тему «Цвета»." in line for line in output)
+    assert all(
+        "освоил" not in line.casefold() and "выучил" not in line.casefold() for line in output
+    )
+
+
+def test_backchannel_and_wrap_up_each_have_at_least_five_grounded_fallbacks():
+    persona = load_persona()
+    backchannel = _slot_for_move(Move("BACKCHANNEL", "test"), persona, "A0", {}, "не понимаю")
+    wrap_up = _slot_for_move(
+        Move("WRAP_UP", "test"), persona, "A0", {"last_topic": "Цвета"}, "пока"
+    )
+
+    for slot in (backchannel, wrap_up):
+        assert slot.use_model
+        assert slot.fact_mode
+        assert len(slot.fallback_variants) >= 5
+
+
+def test_talk_records_only_contextual_humor_that_passed_the_open_window(tmp_path):
+    class AlwaysHumorClient:
+        def __init__(self):
+            self.requests = []
+
+        def chat(self, model, messages, schema, *, temperature=0.0):
+            request = json.loads(messages[1]["content"])
+            if "humor" in schema.get("properties", {}):
+                self.requests.append(request)
+                return json.dumps(
+                    {"humor": "У этой темы уже появился первый набросок."}, ensure_ascii=False
+                ), {}
+            self.requests.append(request)
+            action = request["required_action"]
+            slot = request["ru_slots"][0]
+            if action == "wrap_up" and slot["facts"]:
+                reply = "Сегодня мы выбрали тему {fact:1}. Спасибо за разговор."
+            else:
+                reply = "Продолжим разговор спокойно."
+            return json.dumps({"action": action, "ru_slots": [reply]}, ensure_ascii=False), {}
+
+    learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
+    inputs = iter(
+        ["почему?", "как?", "почему?", "как?", "почему?", "как?", "почему?", "как?", "пока"]
+    )
+    output: list[str] = []
+    client = AlwaysHumorClient()
+    bank = [
+        {
+            "unit_id": "vocab:ao",
+            "unit_status": "machine_verified",
+            "phrase_status": "machine_verified",
+            "ja": "あお",
+            "terms": ["あお"],
+        }
+    ]
+    topics = [
+        {
+            "id": "topic:colors-test",
+            "title_ru": "Цвета",
+            "unit_ids": ["vocab:ao"],
+            "grammar_ids": [],
+            "min_level": "A0",
+            "interest_tags": ["colors"],
+        }
+    ]
+
+    def scripted_input(_prompt: str) -> str:
+        try:
+            return next(inputs)
+        except StopIteration as exc:
+            raise EOFError from exc
+
+    try:
+        result = run_talk(
+            learner,
+            input_fn=scripted_input,
+            output_fn=output.append,
+            verified_bank=bank,
+            topic_catalog=topics,
+            llm_client=client,
+        )
+    finally:
+        learner.close()
+
+    assert len(result.humor_samples) == 1
+    assert result.humor_samples[0]["humor"] == "У этой темы уже появился первый набросок."
+    assert len(result.humor_samples[0]["context"]) == 3
+    assert result.humor_samples[0]["topic"] == "Цвета"
+    open_requests = [item for item in client.requests if "last_messages" in item]
+    assert open_requests
+    assert all(len(item["last_messages"]) <= 3 for item in open_requests)
 
 
 def test_talk_cli_fake_llm_persists_initial_greeting_and_scripted_turns(tmp_path):

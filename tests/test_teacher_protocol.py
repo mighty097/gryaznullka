@@ -90,11 +90,15 @@ def _plan(validator, **overrides):
     return TeacherTurnPlan(**values)
 
 
-def _response(action="explain", ru_slots=None):
-    return json.dumps(
-        {"action": action, "ru_slots": ru_slots or ["Это обычное приветствие."]},
-        ensure_ascii=False,
-    )
+def _response(action="explain", ru_slots=None, humor=None, include_humor=False):
+    payload = {"action": action, "ru_slots": ru_slots or ["Это обычное приветствие."]}
+    if include_humor:
+        payload["humor"] = humor
+    return json.dumps(payload, ensure_ascii=False)
+
+
+def _humor_response(humor=None):
+    return json.dumps({"humor": humor}, ensure_ascii=False)
 
 
 def test_composes_ordered_code_owned_japanese_and_russian_llm_slot(tmp_path):
@@ -109,6 +113,7 @@ def test_composes_ordered_code_owned_japanese_and_russian_llm_slot(tmp_path):
     ]
     prompt = client.calls[0]["messages"][1]["content"]
     assert "こんにちは" not in prompt
+    assert '"id"' not in prompt
     assert client.calls[0]["schema"]["additionalProperties"] is False
 
 
@@ -187,6 +192,195 @@ def test_code_owned_russian_slot_does_not_call_the_model(tmp_path):
 
     assert segments == [Segment("ru", "На сегодня остановимся.", "template")]
     assert client.calls == []
+
+
+def test_humor_null_leaves_the_teacher_turn_unchanged(tmp_path):
+    validator = _validator(tmp_path)
+    plan = _plan(
+        validator,
+        humor_window=True,
+        humor_topic="Цвета",
+        humor_context=({"role": "learner", "text": "цвета"},),
+    )
+    client = FakeClient([_response(), _humor_response()])
+
+    segments = compose_turn(plan, client)
+
+    assert len(segments) == 2
+    assert plan.metrics["humor_offered"] is True
+    assert plan.metrics["humor_emitted"] is False
+    assert len(client.calls) == 2
+    request = json.loads(client.calls[1]["messages"][1]["content"])
+    assert request["topic"] == "Цвета"
+    assert request["last_messages"] == [{"role": "learner", "text": "цвета"}]
+
+
+def test_valid_contextual_humor_is_appended_as_one_optional_russian_segment(tmp_path):
+    validator = _validator(tmp_path)
+    plan = _plan(
+        validator,
+        humor_window=True,
+        humor_topic="Цвета и рисунок",
+        humor_context=({"role": "learner", "text": "давай про рисунок"},),
+        humor_style_examples=({"context": "рисунок", "style": "мягкая ремарка"},),
+    )
+    client = FakeClient(
+        [
+            _response(),
+            _humor_response("Похоже, у этой темы уже появился первый набросок."),
+        ]
+    )
+
+    segments = compose_turn(plan, client)
+
+    assert segments[-1] == Segment(
+        "ru", "Похоже, у этой темы уже появился первый набросок.", "llm_ru"
+    )
+    request = json.loads(client.calls[1]["messages"][1]["content"])
+    assert request["style_examples"] == [{"context": "рисунок", "style": "мягкая ремарка"}]
+
+
+@pytest.mark.parametrize(
+    "humor",
+    [
+        "こんにちは",
+        "A quick joke about the pond.",
+        "Первое предложение. Второе предложение.",
+        "слишком длинно " * 20,
+        "Похоже, у этой темы уже появился первый набросок.",
+    ],
+)
+def test_bad_or_repeated_humor_is_silently_removed_without_failing_the_turn(tmp_path, humor):
+    validator = _validator(tmp_path)
+    plan = _plan(
+        validator,
+        humor_window=True,
+        previous_humor="Похоже, у этой темы уже появился первый набросок.",
+    )
+    client = FakeClient([_response(), _humor_response(humor)])
+
+    segments = compose_turn(plan, client)
+
+    assert len(segments) == 2
+    assert plan.metrics["humor_emitted"] is False
+    assert plan.metrics["fallback_used"] is False
+
+
+def test_closed_humor_window_silently_discards_model_humor(tmp_path):
+    validator = _validator(tmp_path)
+    plan = _plan(validator, humor_window=False)
+    client = FakeClient([_response()])
+
+    segments = compose_turn(plan, client)
+
+    assert len(segments) == 2
+    assert plan.metrics["humor_emitted"] is False
+    assert len(client.calls) == 1
+
+
+def test_fact_slot_substitutes_only_explicitly_grounded_markers(tmp_path):
+    validator = _validator(tmp_path)
+    variants = tuple(f"Безопасный вариант завершения номер {index}." for index in range(5))
+    slot = RussianSlot(
+        "grounded_exit",
+        "Используй только связки и {fact:1}.",
+        variants[0],
+        fact_mode=True,
+        fact_values=("выбранную тему «Цвета»",),
+        fallback_variants=variants,
+    )
+    plan = _plan(validator, parts=(slot,))
+    client = FakeClient(
+        [_response(ru_slots=["Сегодня мы обсудили {fact:1}. Спасибо за разговор."])]
+    )
+
+    segments = compose_turn(plan, client)
+
+    assert segments == [
+        Segment("ru", "Сегодня мы обсудили выбранную тему «Цвета». Спасибо за разговор.", "llm_ru")
+    ]
+
+
+def test_fact_slot_allows_neutral_clarification_without_asserting_a_fact(tmp_path):
+    validator = _validator(tmp_path)
+    variants = tuple(f"Нейтральный запасной вариант {index}." for index in range(5))
+    slot = RussianSlot(
+        "grounded_backchannel",
+        "Уточни, что именно непонятно.",
+        variants[0],
+        fact_mode=True,
+        fact_values=("ты написал, что пока не понимаешь",),
+        fallback_variants=variants,
+    )
+    plan = _plan(validator, parts=(slot,))
+    client = FakeClient(
+        [_response(ru_slots=["Давай уточним, какая часть сейчас вызывает вопрос."])]
+    )
+
+    segments = compose_turn(plan, client)
+
+    assert segments == [
+        Segment("ru", "Давай уточним, какая часть сейчас вызывает вопрос.", "llm_ru")
+    ]
+
+
+def test_fact_slot_rejects_unsupported_mastery_claim_and_uses_a_varied_pool(tmp_path):
+    validator = _validator(tmp_path)
+    variants = tuple(f"Безопасная формулировка {index}." for index in range(5))
+    slot = RussianSlot(
+        "grounded_exit",
+        "Не утверждай освоение материала.",
+        variants[0],
+        fact_mode=True,
+        fact_values=("выбранную тему «Цвета»",),
+        fallback_variants=variants,
+    )
+    seen = set()
+    for turn_index in range(100):
+        plan = _plan(validator, parts=(slot,), seed=11, turn_index=turn_index)
+        bad = _response(ru_slots=["Вы освоили {fact:1}."])
+        segments = compose_turn(plan, FakeClient([bad, bad]))
+        assert segments[0].source == "template"
+        seen.add(segments[0].text)
+    assert seen == set(variants)
+
+
+def test_model_cannot_claim_mastery_when_no_facts_were_supplied(tmp_path):
+    validator = _validator(tmp_path)
+    variants = tuple(f"Нейтральное завершение {index}." for index in range(5))
+    slot = RussianSlot(
+        "grounded_exit",
+        "Не делай выводов об освоении.",
+        variants[0],
+        fact_mode=True,
+        fallback_variants=variants,
+    )
+    plan = _plan(validator, parts=(slot,))
+    bad = _response(ru_slots=["Вы освоили японскую связку."])
+
+    segments = compose_turn(plan, FakeClient([bad, bad]))
+
+    assert segments[0].source == "template"
+    assert segments[0].text in variants
+
+
+def test_model_cannot_make_any_past_progress_claim_without_a_fact_marker(tmp_path):
+    validator = _validator(tmp_path)
+    variants = tuple(f"Нейтральное завершение {index}." for index in range(5))
+    slot = RussianSlot(
+        "grounded_exit",
+        "Не сообщай факты, которых нет.",
+        variants[0],
+        fact_mode=True,
+        fallback_variants=variants,
+    )
+    plan = _plan(validator, parts=(slot,))
+    bad = _response(ru_slots=["Сегодня мы обсудили."])
+
+    segments = compose_turn(plan, FakeClient([bad, bad]))
+
+    assert segments[0].source == "template"
+    assert segments[0].text in variants
 
 
 def test_gated_japanese_is_replaced_with_bank_fallback_when_lexically_invalid(tmp_path):

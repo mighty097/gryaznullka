@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import random
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -25,6 +24,8 @@ _EXIT_REQUESTS = ("/выход", "/exit", "пока", "завершить бес
 _DRILL_REQUESTS = ("упражнение", "потренируем", "повторим")
 _CALLBACK_REQUESTS = ("вернёмся", "вернемся", "как раньше", "прошлая тема")
 _POSITIVE_REQUESTS = ("получилось", "понял", "поняла", "верно")
+_TIRED_SIGNALS = ("устал", "устала", "усталость", "нет сил", "хватит", "перерыв")
+_RECOVERED_SIGNALS = ("я готов", "я готова", "мне лучше", "можем продолжить", "давай дальше")
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +73,21 @@ class DirectorState:
     turn_index: int = 0
     consecutive_slow_requests: int = 0
     last_joke_turn: int = 0
+    correction_turn: bool = False
+    slow_down_mode: bool = False
+    learner_tired: bool = False
+    learner_silent: bool = False
+
+
+def humor_window(state: DirectorState) -> bool:
+    """Return permission for optional humor; this never requests a joke."""
+    return (
+        not state.correction_turn
+        and not state.slow_down_mode
+        and not state.learner_tired
+        and not state.learner_silent
+        and state.turn_index - state.last_joke_turn >= 8
+    )
 
 
 def decide(
@@ -124,13 +140,6 @@ def decide(
     if any(token in text for token in _POSITIVE_REQUESTS):
         return Move("PRAISE_SPECIFIC", "learner_reported_progress")
 
-    can_joke = (
-        state.turn_index - state.last_joke_turn >= 8
-        and not (isinstance(analysis, dict) and analysis.get("classified"))
-        and random.Random(state.seed + state.turn_index).randrange(8) == 0
-    )
-    if can_joke:
-        return Move("JOKE", "seeded_humor_budget")
     if "?" in text or "？" in text or any(word in text for word in ("почему", "как", "что значит")):
         return Move("EXPLAIN", "learner_question")
     phrase = _verified_phrase(memory)
@@ -143,15 +152,21 @@ def advance_state(
     state: DirectorState,
     learner_input: str,
     move: Move,
+    *,
+    humor_emitted: bool = False,
 ) -> DirectorState:
     """Return the next state; at least eight turns separate any two jokes."""
     normalized = learner_input.strip().casefold()
     slow_signal = state.turn_index > 0 and (
         not normalized or any(token in normalized for token in _SLOW_REQUESTS)
     )
+    recovered = any(signal in normalized for signal in _RECOVERED_SIGNALS)
+    tired = any(signal in normalized for signal in _TIRED_SIGNALS)
     return DirectorState(
         seed=state.seed,
         turn_index=state.turn_index + 1,
         consecutive_slow_requests=state.consecutive_slow_requests + 1 if slow_signal else 0,
-        last_joke_turn=state.turn_index if move.kind == "JOKE" else state.last_joke_turn,
+        last_joke_turn=state.turn_index if humor_emitted else state.last_joke_turn,
+        learner_tired=(state.learner_tired and not recovered) or tired,
+        learner_silent=not normalized,
     )

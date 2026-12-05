@@ -43,13 +43,44 @@ _JAPANESE_SCRIPT_RANGES = (
 )
 _SENTENCE_END_RE = re.compile(r"[.!?。！？…]+(?:[\"'»）】\]]*)")
 _PLACEHOLDER_SLOT_RE = re.compile(r"^\s*teacher_reply\s*:?(?:\s|$)", re.IGNORECASE)
+_FACT_MARKER_RE = re.compile(r"\{fact:(\d+)\}")
+_FACT_WORD_RE = re.compile(r"[а-яё]+", re.IGNORECASE)
+_FACT_CONNECTORS = frozenset(
+    "сегодня мы обсудили выбрали тему ты сказал что пока не понятно давай разберём разберем это "
+    "спокойно понял в следующий раз продолжим спасибо за разговор на этом остановимся "
+    "вернёмся вернемся к этому вопросу можно чуть позже тут сейчас обратим внимание "
+    "на одну вещь попробуем иначе без спешки ещё еще раз и дальше здесь коротко "
+    "завершим беседу поговорим снова до встречи".split()
+)
+_FACT_CONNECTORS_WITHOUT_FACTS = frozenset(
+    "давай разберём разберем это спокойно можно чуть позже на сегодня в следующий раз продолжим "
+    "спасибо за разговор на этом остановимся вернёмся вернемся к этому вопросу "
+    "здесь сейчас без спешки до встречи пока уточним какая часть вызывает вопрос "
+    "осталось непонятно именно что сказать где".split()
+)
 
 SYSTEM_PROMPT = """Ты — русскоязычный текстовый слот локального учителя японского.
 Верни только JSON по схеме. Не создавай, не цитируй и не транслитерируй японский.
 Японские фразы уже подготовлены кодом и не передаются тебе. Выбери только
 запрошенное кодом действие и заполни каждый русский слот коротким естественным
 текстом ровно в одном или двух предложениях. Не добавляй полей и не меняй
-учебное решение."""
+учебное решение. Не возвращай названия слотов, ID или заглушки вроде teacher_reply.
+Не вставляй шутки в ru_slots: юмор обрабатывается отдельно."""
+
+HUMOR_SYSTEM_PROMPT = """Ты — отдельный необязательный генератор контекстного юмора.
+Ты работаешь для локального учителя японского.
+Верни только JSON с полем humor: null или одной короткой русской фразой.
+Не обязан шутить: null — предпочтительный ответ, если естественная шутка не возникает.
+Шутка должна быть явно привязана к конкретному предмету или действию из последней реплики;
+по возможности назови этот предмет прямо. Не делай случайных скачков к технике, мемам
+или аналогиям, которых нет в разговоре. Избегай философских и поэтических формулировок;
+не используй гаджеты, приложения, интернет или селфи. Предпочитай простую, конкретную и
+слегка забавную наблюдательность. Не копируй few-shot примеры дословно. Если получается
+только красивая метафора, а не лёгкая шутка, верни null. Используй последние реплики и тему.
+Не шути над учеником, его ошибками,
+уровнем, темпом или незнанием. Запрещены обидное, политика, религия, внешность,
+сарказм, сексуальные темы, травма, болезни и уязвимые обстоятельства.
+Не используй японские символы и не повторяй предыдущую шутку."""
 
 
 class ChatClient(Protocol):
@@ -98,6 +129,9 @@ class RussianSlot:
     instruction: str
     fallback_text: str
     use_model: bool = True
+    fact_mode: bool = False
+    fact_values: tuple[str, ...] = ()
+    fallback_variants: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.id.strip():
@@ -108,6 +142,15 @@ class RussianSlot:
             self.fallback_text
         ):
             raise ValueError("Japanese script is forbidden in Russian slot instructions/fallbacks")
+        if self.fact_mode:
+            if any(
+                not value.strip() or _contains_japanese_script(value) for value in self.fact_values
+            ):
+                raise ValueError("fact slots require non-empty Russian-only facts")
+            if len(self.fallback_variants) < 5:
+                raise ValueError("fact slots require at least five safe fallback variants")
+            if any(_contains_japanese_script(value) for value in self.fallback_variants):
+                raise ValueError("Japanese script is forbidden in fact fallback variants")
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +184,13 @@ class TeacherTurnPlan:
     model: str = "qwen3.5:4b"
     fallback_segments: Mapping[int, Segment] = field(default_factory=dict)
     metrics: dict[str, Any] = field(default_factory=dict, compare=False)
+    humor_window: bool = False
+    humor_context: tuple[dict[str, str], ...] = ()
+    humor_topic: str = ""
+    humor_style_examples: tuple[dict[str, str], ...] = ()
+    previous_humor: str | None = None
+    seed: int = 1
+    turn_index: int = 0
 
 
 def gate_japanese(
@@ -225,7 +275,18 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
         user_payload = {
             "required_action": plan.action,
             "allowed_actions": list(plan.allowed_actions),
-            "ru_slots": [{"id": slot.id, "instruction": slot.instruction} for slot in slots],
+            "ru_slots": [
+                {
+                    "instruction": slot.instruction,
+                    "facts": [
+                        {"fact": index, "value": value}
+                        for index, value in enumerate(slot.fact_values, start=1)
+                    ]
+                    if slot.fact_mode
+                    else [],
+                }
+                for slot in slots
+            ],
         }
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -266,15 +327,26 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
         payload["ru_slots"] if payload is not None else [slot.fallback_text for slot in slots]
     )
     output: list[Segment] = []
+    humor_text: str | None = None
     for index, part in enumerate(plan.parts):
         if isinstance(part, RussianSlot):
             if not part.use_model:
                 output.append(Segment("ru", part.fallback_text, "template"))
                 continue
             if payload is None:
-                output.append(Segment("ru", next(ru_values), "template", status="fallback"))
+                fallback = (
+                    part.fallback_variants[
+                        (plan.seed + plan.turn_index) % len(part.fallback_variants)
+                    ]
+                    if part.fact_mode
+                    else next(ru_values)
+                )
+                output.append(Segment("ru", fallback, "template", status="fallback"))
             else:
-                output.append(Segment("ru", next(ru_values), "llm_ru"))
+                value = next(ru_values)
+                if part.fact_mode:
+                    value = _substitute_facts(value, part.fact_values)
+                output.append(Segment("ru", value, "llm_ru"))
             continue
         if part.lang == "ja" and part.source == "gated":
             if plan.validator is None:
@@ -303,6 +375,15 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
                 )
                 continue
         output.append(part)
+    humor_error = None
+    if plan.humor_window and payload is not None:
+        try:
+            humor_text = _request_humor(plan, llm)
+        except Exception as exc:
+            humor_error = type(exc).__name__
+            humor_text = None
+    if humor_text is not None:
+        output.append(Segment("ru", humor_text, "llm_ru"))
     plan.metrics.clear()
     plan.metrics.update(
         {
@@ -314,6 +395,9 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
             "gate_failures": gate_failures,
             "wall_time_ms": (time.perf_counter() - started) * 1000,
             "client_metrics": metrics,
+            "humor_offered": plan.humor_window,
+            "humor_emitted": humor_text is not None,
+            "humor_error": humor_error,
         }
     )
     return output
@@ -356,7 +440,7 @@ def _validate_plan(plan: TeacherTurnPlan) -> None:
 def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) -> None:
     if not isinstance(payload, dict) or set(payload) != {"action", "ru_slots"}:
         raise SlotProtocolError(
-            "invalid_json", "model response must contain exactly action and ru_slots"
+            "invalid_json", "model response must contain action, ru_slots and optional humor"
         )
     if payload["action"] != plan.action or payload["action"] not in plan.allowed_actions:
         raise SlotProtocolError(
@@ -365,9 +449,11 @@ def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) 
     values = payload["ru_slots"]
     if not isinstance(values, list) or len(values) != slot_count:
         raise SlotProtocolError("invalid_json", "model ru_slots count does not match the turn plan")
-    for value in values:
+    model_slots = [part for part in plan.parts if isinstance(part, RussianSlot) and part.use_model]
+    for slot, value in zip(model_slots, values, strict=True):
         if not isinstance(value, str) or not value.strip():
             raise SlotProtocolError("invalid_json", "each ru_slot must be a non-empty string")
+        reason = None
         if _PLACEHOLDER_SLOT_RE.match(value):
             reason = "placeholder_slot"
         elif _contains_japanese_script(value):
@@ -376,12 +462,91 @@ def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) 
             reason = "slot_too_long"
         elif _sentence_count(value) > 2:
             reason = "too_many_sentences"
-        else:
-            continue
         if reason:
             raise SlotProtocolError(
                 reason, "each ru_slot must be 1–400 Russian characters and at most two sentences"
             )
+        if slot.fact_mode:
+            _validate_fact_template(value, slot.fact_values)
+
+
+def _validate_fact_template(value: str, facts: tuple[str, ...]) -> None:
+    markers = [int(item) for item in _FACT_MARKER_RE.findall(value)]
+    if any(index < 1 or index > len(facts) for index in markers):
+        raise SlotProtocolError("ungrounded_fact_claim", "fact marker is outside the supplied list")
+    without_markers = _FACT_MARKER_RE.sub(" ", value)
+    if "{" in without_markers or "}" in without_markers:
+        raise SlotProtocolError("ungrounded_fact_claim", "malformed fact marker")
+    if re.sub(r"[а-яё\s.,!?;:—–()«»\"'…-]+", "", without_markers, flags=re.IGNORECASE):
+        raise SlotProtocolError(
+            "ungrounded_fact_claim", "slot contains non-Russian text or numbers"
+        )
+    words = _FACT_WORD_RE.findall(without_markers.casefold())
+    allowed_connectors = _FACT_CONNECTORS if markers else _FACT_CONNECTORS_WITHOUT_FACTS
+    if any(word not in allowed_connectors for word in words):
+        raise SlotProtocolError(
+            "ungrounded_fact_claim", "slot contains words outside facts/connectors"
+        )
+    if facts and not markers and any(word not in _FACT_CONNECTORS_WITHOUT_FACTS for word in words):
+        raise SlotProtocolError(
+            "ungrounded_fact_claim", "fact slot must cite facts or stay neutral"
+        )
+
+
+def _substitute_facts(value: str, facts: tuple[str, ...]) -> str:
+    return _FACT_MARKER_RE.sub(lambda match: facts[int(match.group(1)) - 1], value)
+
+
+def _validated_humor(value: Any, plan: TeacherTurnPlan) -> str | None:
+    if not plan.humor_window or not isinstance(value, str) or not value.strip():
+        return None
+    candidate = " ".join(value.split())
+    if len(candidate) > 160 or _sentence_count(candidate) > 1:
+        return None
+    if not re.search(r"[а-яё]", candidate, flags=re.IGNORECASE) or re.search(
+        r"[a-z]", candidate, flags=re.IGNORECASE
+    ):
+        return None
+    if _contains_japanese_script(_FACT_MARKER_RE.sub("", candidate)):
+        return None
+    if plan.previous_humor and candidate.casefold().rstrip(
+        ".!?…"
+    ) == plan.previous_humor.casefold().rstrip(".!?…"):
+        return None
+    return candidate
+
+
+def _request_humor(plan: TeacherTurnPlan, llm: ChatClient) -> str | None:
+    if not plan.humor_window:
+        return None
+    schema = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["humor"],
+        "properties": {"humor": {"type": ["string", "null"], "maxLength": 160, "default": None}},
+    }
+    context = {
+        "last_messages": list(plan.humor_context[-3:]),
+        "topic": plan.humor_topic,
+        "style_examples": list(plan.humor_style_examples),
+        "previous_humor": plan.previous_humor,
+    }
+    raw, _metrics = llm.chat(
+        plan.model,
+        [
+            {"role": "system", "content": HUMOR_SYSTEM_PROMPT},
+            {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
+        ],
+        schema,
+        temperature=0.2,
+    )
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(payload, dict) or set(payload) != {"humor"}:
+        return None
+    return _validated_humor(payload["humor"], plan)
 
 
 def _looks_truncated_json(error: json.JSONDecodeError) -> bool:

@@ -31,8 +31,13 @@
 
 - Дата: 2026-12-05
 - Подсистема: teacher/russian-slot-semantics
-- Строка: После исходного live-дефекта протокол отклоняет `teacher_reply` как точный placeholder и как префикс с продолжением; BACKCHANNEL и WRAP_UP переведены на code-owned русский шаблон, чтобы не допускать выдуманных коррекций после «не понимаю» и неподтверждённых claims об освоении. Повторный live-прогон не воспроизвёл эти два дефекта, но все прочие русские ходы в нём были консервативными шаблонами; CLI пока не сохраняет per-slot причины fallback. Семантические галлюцинации в свободных слотах ASK/EXPLAIN/PRAISE/JOKE остаются открытым риском — нужен кодовый policy/grounding, не ослабление Japanese gate.
-- Источник: `eval/results/teacher_talk_live_10_2026-12-05.md`, `eval/results/teacher_talk_live_10_postfix_2026-12-05.md`, `src/japanese_sensei/teacher/protocol.py`.
+- Строка: T4 заменил одиночные BACKCHANNEL/WRAP_UP шаблоны на model-formulated fact slots с `{fact:N}`, закрытым набором связок и дословной подстановкой; при провале — пул из пяти вариантов на каждый ход. 100 симуляций дали все пять формулировок. В live 20 BACKCHANNEL был отклонён из-за двух предложений, WRAP_UP — из-за слов вне fact/connective allowlist; безопасные пулы сработали, неподтверждённого mastery claim не было. Свободные ASK/EXPLAIN/PRAISE слоты всё ещё часто дают placeholder или нарушают длину/число предложений; live-прогон показал повторяющиеся fallback. Не ослаблять контракт; продолжить улучшение prompt/slot quality отдельно.
+- Источник: `eval/results/humor_samples_2026-12-05.md`, `src/japanese_sensei/teacher/protocol.py`, `tests/test_teacher_protocol.py`.
+
+- Дата: 2026-12-05
+- Подсистема: teacher/contextual-humor
+- Строка: Контекстный юмор технически ограничен (окно, cooldown 8 ходов, 160 символов, одно предложение, русский язык, Japanese gate, exact-repeat guard, no fallback); 500 симуляций прошли. Но единственный юмор в live 20 получил от ансамбля низкие оценки уместности 1,33/5 и естественности 2,67/5 при необидности 5/5. Это не hard gate по заданию, но качество пока слабое. Улучшить grounded relevance и простоту формулировки; не форсировать генерацию и не повышать частоту.
+- Источник: `eval/results/humor_samples_2026-12-05.md`, `content/teacher/humor_style.yaml`.
 
 - Дата: 2026-12-05
 - Подсистема: teacher/topic-coverage

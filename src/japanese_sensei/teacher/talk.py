@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -15,8 +15,20 @@ from japanese_sensei.error_tags import ERROR_TAGS
 from japanese_sensei.japanese_validator import JapaneseValidator
 from japanese_sensei.learner_store import LearnerStore
 from japanese_sensei.model_gateway import OllamaChatClient
-from japanese_sensei.teacher.director import DirectorState, Move, advance_state, decide
-from japanese_sensei.teacher.protocol import RussianSlot, Segment, TeacherTurnPlan, compose_turn
+from japanese_sensei.teacher.director import (
+    DirectorState,
+    Move,
+    advance_state,
+    decide,
+    humor_window,
+)
+from japanese_sensei.teacher.protocol import (
+    ChatClient,
+    RussianSlot,
+    Segment,
+    TeacherTurnPlan,
+    compose_turn,
+)
 from japanese_sensei.teacher.topics import propose_topics
 
 _JAPANESE_RE = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff\uf900-\ufaff]")
@@ -34,6 +46,22 @@ _ERROR_LABELS_RU = {
     "word-order": "порядок слов",
     "politeness": "вежливые формы",
 }
+_TIRED_SIGNALS = ("устал", "устала", "нет сил", "хватит", "перерыв")
+_RECOVERED_SIGNALS = ("я готов", "я готова", "мне лучше", "можем продолжить", "давай дальше")
+_BACKCHANNEL_FALLBACKS = (
+    "Давай разберём это спокойно и по одному шагу.",
+    "Можно не торопиться. С чего начнём разбор?",
+    "Остановимся на одном месте и посмотрим внимательнее.",
+    "Давай уточним, какая часть сейчас вызывает вопрос.",
+    "Пойдём медленнее и оставим только одну мысль за раз.",
+)
+_WRAP_UP_FALLBACKS = (
+    "На сегодня закончим. Спасибо за разговор.",
+    "Здесь поставим точку и продолжим в другой раз.",
+    "На этом остановимся. К теме можно будет вернуться позже.",
+    "Завершим на сегодня. Спасибо, что позанимался.",
+    "Пока закончим беседу. До следующего раза.",
+)
 
 
 def load_persona(path: str | Path | None = None) -> dict[str, Any]:
@@ -72,6 +100,35 @@ def load_persona(path: str | Path | None = None) -> dict[str, Any]:
     return raw
 
 
+def load_humor_style(path: str | Path | None = None) -> dict[str, Any]:
+    style_path = (
+        Path(path).expanduser().resolve()
+        if path is not None
+        else Path(__file__).resolve().parents[3] / "content" / "teacher" / "humor_style.yaml"
+    )
+    raw = yaml.safe_load(style_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict) or raw.get("version") != 1:
+        raise ValueError(f"Unsupported teacher humor style: {style_path}")
+    examples = raw.get("examples")
+    forbidden = raw.get("forbidden")
+    if not isinstance(examples, list) or not 10 <= len(examples) <= 15:
+        raise ValueError("Humor style must contain 10–15 few-shot examples")
+    if any(
+        not isinstance(item, dict)
+        or not isinstance(item.get("context"), str)
+        or not item["context"].strip()
+        or not isinstance(item.get("style"), str)
+        or not item["style"].strip()
+        or not isinstance(item.get("illustration"), str)
+        or not item["illustration"].strip()
+        for item in examples
+    ):
+        raise ValueError("Each humor style example needs context and style")
+    if not isinstance(forbidden, list) or len(forbidden) < 6:
+        raise ValueError("Humor style must define its prohibited topics")
+    return raw
+
+
 class FakeTeacherLLM:
     """Deterministic fake for offline CLI acceptance; never emits Japanese."""
 
@@ -97,12 +154,24 @@ class FakeTeacherLLM:
         *,
         temperature: float = 0.0,
     ) -> tuple[str, dict[str, Any]]:
+        if "humor" in schema.get("properties", {}):
+            return json.dumps({"humor": None}), {"fake": True, "eval_count": 0}
         request = json.loads(messages[1]["content"])
         action = request["required_action"]
         slots = request["ru_slots"]
+        facts = slots[0].get("facts", []) if slots else []
+        slot_text = self._TEXT.get(action, "Продолжим спокойно и по шагам.")
+        if action == "backchannel":
+            slot_text = (
+                "Понял: {fact:1}. Давай разберём это спокойно."
+                if facts
+                else "Давай разберём это спокойно."
+            )
+        elif action == "wrap_up" and facts:
+            slot_text = "Сегодня мы выбрали тему {fact:1}. Спасибо за разговор."
         result = {
             "action": action,
-            "ru_slots": [self._TEXT.get(action, "Продолжим спокойно и по шагам.") for _ in slots],
+            "ru_slots": [slot_text for _ in slots],
         }
         return json.dumps(result, ensure_ascii=False), {"fake": True, "eval_count": 0}
 
@@ -112,6 +181,8 @@ class TalkResult:
     session_id: str
     turns: int
     final_state: DirectorState
+    humor_samples: tuple[dict[str, Any], ...] = ()
+    turn_metrics: tuple[dict[str, Any], ...] = ()
 
 
 def classify_learner_japanese(
@@ -182,7 +253,11 @@ def classify_learner_japanese(
 
 
 def _slot_for_move(
-    move: Move, persona: dict[str, Any], level: str, memory: dict[str, Any]
+    move: Move,
+    persona: dict[str, Any],
+    level: str,
+    memory: dict[str, Any],
+    learner_input: str = "",
 ) -> RussianSlot:
     language_ratio = persona["language_mix"].get(level, persona["language_mix"]["A0"])
     weak_spots = memory.get("weak_spots", [])
@@ -252,11 +327,37 @@ def _slot_for_move(
             f"Задай один короткий вопрос для продолжения беседы; учти слабые места: {weak_hint}."
         )
         fallback = "Что ты хотел бы обсудить? Можно отвечать коротко."
-    # These moves carry safety-sensitive meaning: a free-form slot previously
-    # hallucinated corrections after vague confusion and invented mastery at exit.
-    # Keep their wording code-owned until a grounded response policy exists.
-    use_model = move.kind not in {"BACKCHANNEL", "WRAP_UP"}
-    return RussianSlot("teacher_reply", style + instruction, fallback, use_model=use_model)
+    fact_values: tuple[str, ...] = ()
+    fallback_variants: tuple[str, ...] = ()
+    fact_mode = move.kind in {"BACKCHANNEL", "WRAP_UP"}
+    if move.kind == "BACKCHANNEL":
+        if learner_input.strip():
+            fact_values = ("ты написал, что пока не понимаешь",)
+        fallback_variants = _BACKCHANNEL_FALLBACKS
+        instruction = (
+            "Сформулируй естественный короткий ответ только из разрешённых связок и маркеров "
+            "переданных фактов. Не делай выводов об освоении или ошибках. "
+            "Факт вставляй дословно через {fact:1}; можно вернуть только нейтральную "
+            "просьбу уточнить."
+        )
+    elif move.kind == "WRAP_UP":
+        if topic:
+            fact_values = (f"«{topic}»",)
+        fallback_variants = _WRAP_UP_FALLBACKS
+        instruction = (
+            "Естественно заверши разговор. Используй только разрешённые связки и переданные "
+            "маркеры фактов; не утверждай, что ученик что-либо освоил или выучил. "
+            "Можно сказать: «Сегодня мы выбрали тему {fact:1}». Если используешь факт, "
+            "вставь его дословно через маркер."
+        )
+    return RussianSlot(
+        "teacher_reply",
+        style + instruction,
+        fallback,
+        fact_mode=fact_mode,
+        fact_values=fact_values,
+        fallback_variants=fallback_variants,
+    )
 
 
 def _is_topic_decline(text: str) -> bool:
@@ -312,9 +413,11 @@ def run_talk(
     verified_bank: list[dict[str, Any]] | None = None,
     show_machine_label: bool = True,
     topic_catalog: list[dict[str, Any]] | None = None,
+    llm_client: ChatClient | None = None,
 ) -> TalkResult:
     persona = persona or load_persona()
-    llm = FakeTeacherLLM() if fake_llm else OllamaChatClient(base_url=ollama_url)
+    humor_style = load_humor_style()
+    llm = llm_client or (FakeTeacherLLM() if fake_llm else OllamaChatClient(base_url=ollama_url))
     profile = learner.get_profile() or {"current_level": "A0"}
     level = str(profile.get("current_level", "A0"))
     state = DirectorState(seed=seed)
@@ -371,6 +474,10 @@ def run_talk(
         "selected_topic": proposals[0] if proposals else None,
         "last_topic": proposals[0]["title_ru"] if proposals else None,
     }
+    dialogue_history: list[dict[str, str]] = []
+    last_humor: str | None = None
+    humor_samples: list[dict[str, Any]] = []
+    turn_metrics: list[dict[str, Any]] = []
     session_id = learner.start_session(
         "conversation",
         focus=(f"topic:{proposals[0]['id']}" if proposals else "terminal conversation"),
@@ -380,7 +487,8 @@ def run_talk(
     turn_count = 0
 
     def emit_turn(learner_input: str) -> Move:
-        nonlocal state, turn_count
+        nonlocal state, turn_count, last_humor
+        dialogue_history.append({"role": "learner", "text": learner_input})
         extra_topic_note: Segment | None = None
         if state.turn_index > 0 and proposals:
             selected = _choose_topic(learner_input, proposals, memory.get("selected_topic"))
@@ -427,7 +535,19 @@ def run_talk(
         turn_memory = {**memory, "verified_bank": topic_bank, "japanese_analysis": analysis}
         move = decide(state, learner_input, turn_memory)
         action = move.kind.casefold()
-        slot = _slot_for_move(move, persona, level, memory)
+        slot = _slot_for_move(move, persona, level, memory, learner_input)
+        humor_state = replace(
+            state,
+            correction_turn=bool(analysis.get("classified")) or move.kind == "RECAST",
+            slow_down_mode=move.kind == "SLOW_DOWN",
+            learner_tired=(
+                state.learner_tired
+                and not any(signal in learner_input.casefold() for signal in _RECOVERED_SIGNALS)
+            )
+            or any(signal in learner_input.casefold() for signal in _TIRED_SIGNALS),
+            learner_silent=not learner_input.strip(),
+        )
+        humor_allowed = humor_window(humor_state)
         parts: tuple[Segment | RussianSlot, ...]
         allowed_units: dict[str, set[str]] = {}
         parts_list: list[Segment | RussianSlot] = []
@@ -459,8 +579,22 @@ def run_talk(
             allowed_units=allowed_units,
             allowed_grammar_ids=set(),
             model=model,
+            humor_window=humor_allowed,
+            humor_context=tuple(dialogue_history[-3:]),
+            humor_topic=str(memory.get("last_topic") or ""),
+            humor_style_examples=tuple(humor_style["examples"]),
+            previous_humor=last_humor,
+            seed=seed,
+            turn_index=state.turn_index,
         )
         segments = compose_turn(plan, llm)
+        turn_metrics.append(
+            {
+                "turn_index": state.turn_index,
+                "move": move.kind,
+                **plan.metrics,
+            }
+        )
         stored_segments = [
             {"lang": item.lang, "text": item.text, "source": item.source, "status": item.status}
             for item in segments
@@ -469,8 +603,26 @@ def run_talk(
         for item in segments:
             label = " (проверено машиной)" if item.lang == "ja" and show_machine_label else ""
             output_fn(f"{item.lang.upper()}> {item.text}{label}")
+        humor_emitted = bool(plan.metrics.get("humor_emitted"))
+        if humor_emitted:
+            last_humor = next(
+                item.text
+                for item in reversed(segments)
+                if item.lang == "ru" and item.source == "llm_ru"
+            )
+            humor_samples.append(
+                {
+                    "turn_index": state.turn_index,
+                    "topic": str(memory.get("last_topic") or ""),
+                    "context": list(dialogue_history[-3:]),
+                    "humor": last_humor,
+                }
+            )
+        dialogue_history.append(
+            {"role": "teacher", "text": " ".join(item.text for item in segments)}
+        )
         turn_count += 1
-        state = advance_state(state, learner_input, move)
+        state = advance_state(state, learner_input, move, humor_emitted=humor_emitted)
         return move
 
     try:
@@ -485,4 +637,10 @@ def run_talk(
                 break
     finally:
         learner.finish_session(session_id, f"Диалоговых ходов: {turn_count}")
-    return TalkResult(session_id, turn_count, state)
+    return TalkResult(
+        session_id,
+        turn_count,
+        state,
+        tuple(humor_samples),
+        tuple(turn_metrics),
+    )
