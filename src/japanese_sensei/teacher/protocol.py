@@ -35,6 +35,7 @@ _ACTIONS = frozenset(
         "acknowledge_japanese",
         "continue",
         "acknowledge",
+        "evaluate_exercise",
     }
 )
 _JAPANESE_SCRIPT_RANGES = (
@@ -49,20 +50,38 @@ _JAPANESE_SCRIPT_RANGES = (
 _SENTENCE_END_RE = re.compile(r"[.!?。！？…]+(?:[\"'»）】\]]*)")
 _PLACEHOLDER_SLOT_RE = re.compile(r"^\s*teacher_reply\s*:?(?:\s|$)", re.IGNORECASE)
 _FACT_MARKER_RE = re.compile(r"\{fact:(\d+)\}")
+_INTERNAL_LEARNER_TERMS_RE = re.compile(
+    r"\bкаталог(?:а|е|у|ом|и|ов)?\b|\bслот(?:а|е|у|ом|ы|ов)?\b|"
+    r"\bfallback(?:_used)?\b|проверенн(?:ый|ого|ому|ым|ом)\s+курс(?:а|е|у|ом|ы)?|"
+    r"проверенн(?:ых|ыми)\s+машин",
+    re.IGNORECASE,
+)
+_UNSUPPORTED_PROGRESS_RE = re.compile(
+    r"\b(?:освоил[аи]?|выучил[аи]?|запомнил[аи]?|выучено|освоено|"
+    r"помню|помнишь|мы уже|ты стал|вы стали|я видел|я помню|"
+    r"теперь ты можешь|теперь вы можете|уже ты можешь|уже вы можете|"
+    r"можешь писать|можете писать|можешь читать|можете читать|"
+    r"можешь говорить|можете говорить|можешь использовать|можете использовать)\b",
+    re.IGNORECASE,
+)
+_COMMON_PERSON_NAMES = frozenset(
+    "матвей иван александр алексей андрей сергей дмитрий михаил николай "
+    "анна мария елена ольга наталья екатерина".split()
+)
 _FACT_WORD_RE = re.compile(r"[а-яё]+", re.IGNORECASE)
 _FACT_CONNECTORS = frozenset(
     "сегодня мы обсудили выбрали тему ты сказал что пока не понятно давай разберём разберем это "
     "спокойно понял в следующий раз продолжим спасибо за разговор на этом остановимся "
     "вернёмся вернемся к этому вопросу можно чуть позже тут сейчас обратим внимание "
     "на одну вещь попробуем иначе без спешки ещё еще раз и дальше здесь коротко "
-    "завершим беседу поговорим снова до встречи по проверенному курсу в каталоге указано "
+    "завершим беседу поговорим снова до встречи "
     "значение слова означает обозначает".split()
 )
 _FACT_CONNECTORS_WITHOUT_FACTS = frozenset(
     "давай разберём разберем это спокойно можно чуть позже на сегодня в следующий раз продолжим "
     "спасибо за разговор на этом остановимся вернёмся вернемся к этому вопросу "
     "здесь сейчас без спешки до встречи пока уточним какая часть вызывает вопрос "
-    "в проверенном курсе этого пока нет могу объяснить общую идею без примеров "
+    "могу объяснить общую идею без примеров "
     "осталось непонятно именно что сказать где".split()
 )
 
@@ -75,10 +94,9 @@ SYSTEM_PROMPT = """Ты — русскоязычный текстовый сло
 Не вставляй шутки в ru_slots: юмор обрабатывается отдельно."""
 
 FACT_ANSWER_SYSTEM_PROMPT = """Ты формулируешь короткий ответ на вопрос ученика по одному
-переданному проверенному факту. Верни только JSON по схеме. В ru_slots[0] используй
-строго шаблон «По проверенному курсу: {fact:1}». Не пересказывай и не дополняй факт,
-не добавляй других слов, японских символов, английских слов или цифр. Код подставит
-значение факта после проверки. Не меняй действие и не добавляй поля."""
+переданному факту. Верни только JSON по схеме. В ru_slots[0] верни ровно маркер
+«{fact:1}». Не пересказывай и не дополняй факт, не добавляй других слов, японских
+символов, английских слов или цифр. Код подставит готовое объяснение. Не меняй действие."""
 
 HUMOR_SYSTEM_PROMPT = """Ты — отдельный необязательный генератор контекстного юмора.
 Ты работаешь для локального учителя японского.
@@ -134,6 +152,8 @@ class Segment:
             raise ValueError("Japanese segments must cite at least one unit ID")
         if self.lang == "ru" and _contains_japanese_script(self.text):
             raise ValueError("Japanese script is forbidden in Russian segments")
+        if self.lang == "ru" and _INTERNAL_LEARNER_TERMS_RE.search(self.text):
+            raise ValueError("internal teacher terminology is forbidden in learner-facing Russian")
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,6 +175,12 @@ class RussianSlot:
             self.fallback_text
         ):
             raise ValueError("Japanese script is forbidden in Russian slot instructions/fallbacks")
+        if _INTERNAL_LEARNER_TERMS_RE.search(self.fallback_text) or any(
+            _INTERNAL_LEARNER_TERMS_RE.search(value) for value in self.fallback_variants
+        ):
+            raise ValueError(
+                "internal teacher terminology is forbidden in learner-facing fallbacks"
+            )
         if self.fact_mode:
             if any(
                 not value.strip() or _contains_japanese_script(value) for value in self.fact_values
@@ -162,6 +188,14 @@ class RussianSlot:
                 raise ValueError("fact slots require non-empty Russian-only facts")
             if len(self.fallback_variants) < 5:
                 raise ValueError("fact slots require at least five safe fallback variants")
+        if self.id == "backchannel":
+            _validate_backchannel(self.fallback_text)
+            for value in self.fallback_variants:
+                _validate_backchannel(value)
+        elif self.id == "wrap_up":
+            _validate_wrap_up(self.fallback_text, self.fact_values)
+            for value in self.fallback_variants:
+                _validate_wrap_up(value, self.fact_values)
             if any(_contains_japanese_script(value) for value in self.fallback_variants):
                 raise ValueError("Japanese script is forbidden in fact fallback variants")
 
@@ -338,14 +372,16 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
                                 "role": "user",
                                 "content": (
                                     "Исправь ответ: верни только JSON по схеме; "
-                                    "ru_slots[0] должен быть ровно "
-                                    "«По проверенному курсу: {fact:1}». "
+                                    "ru_slots[0] должен быть ровно «{fact:1}». "
                                     "Не добавляй иных слов, цифр или японских символов."
                                     if plan.action == "answer_question"
                                     else (
                                         "Исправь ответ: только JSON по схеме. "
                                         "Сократи каждый русский слот до одного или двух "
-                                        "предложений, не более 400 символов, только по-русски."
+                                        "предложений, не более 400 символов, только по-русски. "
+                                        "Для backchannel одна короткая фатическая фраза без новой "
+                                        "темы или действия. Для wrap_up только попрощайся, не "
+                                        "начинай упражнение и не задавай вопрос."
                                     )
                                 ),
                             },
@@ -393,9 +429,7 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
                 gate_failures += 1
                 fallback = plan.fallback_segments.get(index)
                 if fallback is None:
-                    raise ValueError(
-                        f"gated Japanese segment at index {index} failed without a bank fallback"
-                    )
+                    continue
                 output.append(
                     Segment(
                         "ja",
@@ -421,7 +455,7 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
         {
             "attempts": attempts,
             "first_attempt_valid": attempts == 1 and payload is not None,
-            "fallback_used": payload is None,
+            "fallback_used": bool(slots and payload is None),
             "slot_errors": errors,
             "failure_reasons": failure_reasons,
             "gate_failures": gate_failures,
@@ -457,16 +491,13 @@ def _validate_plan(plan: TeacherTurnPlan) -> None:
                 if plan.validator is None:
                     raise ValueError("gated Japanese segment requires a JapaneseValidator")
                 fallback = plan.fallback_segments.get(index)
-                if fallback is None:
-                    raise ValueError(
-                        "gated Japanese segment requires a deterministic bank fallback"
-                    )
-                if fallback.lang != "ja" or fallback.source not in {"bank", "template"}:
-                    raise ValueError("gated Japanese fallback must be a bank/template segment")
-                if any(unit_id not in plan.allowed_units for unit_id in fallback.unit_ids):
-                    raise ValueError(
-                        "Japanese fallback references a unit outside the plan allowlist"
-                    )
+                if fallback is not None:
+                    if fallback.lang != "ja" or fallback.source not in {"bank", "template"}:
+                        raise ValueError("gated Japanese fallback must be a bank/template segment")
+                    if any(unit_id not in plan.allowed_units for unit_id in fallback.unit_ids):
+                        raise ValueError(
+                            "Japanese fallback references a unit outside the plan allowlist"
+                        )
 
 
 def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) -> None:
@@ -490,6 +521,8 @@ def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) 
             reason = "placeholder_slot"
         elif _contains_japanese_script(value):
             reason = "japanese_in_russian_slot"
+        elif _INTERNAL_LEARNER_TERMS_RE.search(value):
+            reason = "internal_teacher_terminology"
         elif len(value) > 400:
             reason = "slot_too_long"
         elif _sentence_count(value) > 2:
@@ -498,13 +531,18 @@ def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) 
             raise SlotProtocolError(
                 reason, "each ru_slot must be 1–400 Russian characters and at most two sentences"
             )
-        if slot.fact_mode:
-            _validate_fact_template(value, slot.fact_values)
-            if plan.action == "answer_question" and _FACT_MARKER_RE.findall(value) != ["1"]:
+        if plan.action == "answer_question":
+            if value.strip() != "{fact:1}" or _FACT_MARKER_RE.findall(value) != ["1"]:
                 raise SlotProtocolError(
                     "ungrounded_fact_claim",
-                    "answer_question must use exactly the supplied {fact:1} marker",
+                    "answer_question must return only the supplied {fact:1} marker",
                 )
+        elif plan.action == "backchannel":
+            _validate_backchannel(value)
+        elif plan.action == "wrap_up":
+            _validate_wrap_up(value, slot.fact_values)
+        elif slot.fact_mode:
+            _validate_fact_template(value, slot.fact_values)
 
 
 def _validate_fact_template(value: str, facts: tuple[str, ...]) -> None:
@@ -528,6 +566,66 @@ def _validate_fact_template(value: str, facts: tuple[str, ...]) -> None:
         raise SlotProtocolError(
             "ungrounded_fact_claim", "fact slot must cite facts or stay neutral"
         )
+
+
+def _validate_backchannel(value: str) -> None:
+    if (
+        re.search(r"\d", value)
+        or _UNSUPPORTED_PROGRESS_RE.search(value)
+        or _sentence_count(value) > 1
+    ):
+        raise SlotProtocolError(
+            "unsafe_backchannel_claim", "backchannel must be one short phatic sentence"
+        )
+    if _contains_noninitial_proper_name(value):
+        raise SlotProtocolError("backchannel_name", "backchannel may not introduce a proper name")
+
+
+def _validate_wrap_up(value: str, facts: tuple[str, ...]) -> None:
+    markers = [int(item) for item in _FACT_MARKER_RE.findall(value)]
+    if any(index < 1 or index > len(facts) for index in markers):
+        raise SlotProtocolError(
+            "ungrounded_fact_claim", "wrap-up fact marker is outside supplied facts"
+        )
+    without_markers = _FACT_MARKER_RE.sub(" ", value)
+    duplicate_fact = any(
+        fact.strip("«» ").casefold() in without_markers.casefold()
+        for fact in facts
+        if fact.strip("«» ")
+    )
+    if (
+        "{" in without_markers
+        or "}" in without_markers
+        or re.search(r"[^а-яё\s.,!?;:—–()«»\"'…-]", without_markers, re.IGNORECASE)
+        or re.search(r"\d", without_markers)
+        or _UNSUPPORTED_PROGRESS_RE.search(without_markers)
+        or _INTERNAL_LEARNER_TERMS_RE.search(without_markers)
+        or duplicate_fact
+        or "?" in without_markers
+        or "？" in without_markers
+        or re.search(
+            r"\b(?:давай(?:те)?|попробуем|попробуй(?:те)?|произнес(?:ти|ём|ите)?|"
+            r"запиши(?:те)?|потренируем|упражнение|задание|движение|выполним|"
+            r"сделаем|начнём|начните|посмотри(?:те)?|проверь(?:те)?)\b",
+            without_markers,
+            re.IGNORECASE,
+        )
+    ):
+        raise SlotProtocolError(
+            "unsafe_wrap_up_claim", "wrap-up contains an unsupported progress claim"
+        )
+    if _contains_noninitial_proper_name(without_markers):
+        raise SlotProtocolError("wrap_up_name", "wrap-up may not introduce a proper name")
+
+
+def _contains_noninitial_proper_name(value: str) -> bool:
+    for match in re.finditer(r"\b[А-ЯЁ][а-яё]+\b", value):
+        if match.group(0).casefold() in _COMMON_PERSON_NAMES:
+            return True
+        prefix = value[: match.start()].rstrip()
+        if prefix and prefix[-1] not in ".!?…":
+            return True
+    return False
 
 
 def _substitute_facts(value: str, facts: tuple[str, ...]) -> str:

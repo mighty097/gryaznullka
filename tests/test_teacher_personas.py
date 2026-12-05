@@ -76,7 +76,8 @@ def test_formal_character_address_is_used_in_code_owned_replies_and_exercises():
         {},
         "не понимаю",
     )
-    assert backchannel.fact_values == ("вы написали, что пока не понимаете",)
+    assert backchannel.fact_values == ()
+    assert not backchannel.fact_mode
     assert (
         "ты" not in backchannel.fallback_text.casefold()
         and "ты" not in backchannel.fallback_variants[0].casefold()
@@ -155,9 +156,27 @@ def test_behavior_suite_has_zero_hard_rule_violations_for_every_character():
         )
         if (
             question_slot.use_model
-            or "в проверенном курсе" not in question_slot.fallback_text.casefold()
+            or not question_slot.fallback_text.casefold().startswith(
+                ("давай разберём это отдельно", "давайте разберём это отдельно")
+            )
+            or any(
+                term in question_slot.fallback_text.casefold()
+                for term in (
+                    "каталог",
+                    "проверенный курс",
+                    "проверенных машиной",
+                    "fallback",
+                    "слот",
+                )
+            )
         ):
             violations.append((character_id, "unknown_fact_question_not_honest"))
+        greeting = _slot_for_move(decide(DirectorState(), "", {}), compiled, "A0", {}, "")
+        if compiled["address_form"] == "вы" and (
+            "выберите тему" not in greeting.fallback_text.casefold()
+            or "ты" in greeting.fallback_text.casefold()
+        ):
+            violations.append((character_id, "formal_topic_greeting_not_formal"))
         slow_state = replace(state, consecutive_slow_requests=1)
         if decide(slow_state, "не понимаю", {}).kind != "SLOW_DOWN":
             violations.append((character_id, "slow_down_not_respected"))

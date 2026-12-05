@@ -307,10 +307,10 @@ def test_answer_question_model_sees_fact_marker_not_fact_value_and_code_substitu
     slot = RussianSlot(
         "answer",
         "Ответь по переданному факту маркером {fact:1}.",
-        "По проверенному курсу: {fact:1}",
+        "{fact:1}",
         fact_mode=True,
         fact_values=("слово означает «лицо»",),
-        fallback_variants=tuple("По проверенному курсу: {fact:1}" for _ in range(5)),
+        fallback_variants=tuple("{fact:1}" for _ in range(5)),
     )
     plan = _plan(
         validator,
@@ -318,14 +318,14 @@ def test_answer_question_model_sees_fact_marker_not_fact_value_and_code_substitu
         allowed_actions=("answer_question",),
         parts=(slot,),
     )
-    client = FakeClient([_response("answer_question", ["По проверенному курсу: {fact:1}"])])
+    client = FakeClient([_response("answer_question", ["{fact:1}"])])
 
     segments = compose_turn(plan, client)
 
     request = json.loads(client.calls[0]["messages"][1]["content"])
     assert request["ru_slots"][0]["facts"] == [{"fact": 1}]
     assert "лицо" not in client.calls[0]["messages"][1]["content"]
-    assert segments == [Segment("ru", "По проверенному курсу: слово означает «лицо»", "llm_ru")]
+    assert segments == [Segment("ru", "слово означает «лицо»", "llm_ru")]
     assert not plan.metrics["fallback_used"]
 
 
@@ -334,10 +334,10 @@ def test_answer_question_rejects_paraphrased_fact_without_marker(tmp_path):
     slot = RussianSlot(
         "answer",
         "Используй только {fact:1}.",
-        "По проверенному курсу: {fact:1}",
+        "{fact:1}",
         fact_mode=True,
         fact_values=("слово означает «лицо»",),
-        fallback_variants=tuple("По проверенному курсу: {fact:1}" for _ in range(5)),
+        fallback_variants=tuple("{fact:1}" for _ in range(5)),
     )
     plan = _plan(
         validator,
@@ -349,9 +349,7 @@ def test_answer_question_rejects_paraphrased_fact_without_marker(tmp_path):
 
     segments = compose_turn(plan, FakeClient([invalid, invalid]))
 
-    assert segments == [
-        Segment("ru", "По проверенному курсу: слово означает «лицо»", "template", status="fallback")
-    ]
+    assert segments == [Segment("ru", "слово означает «лицо»", "template", status="fallback")]
     assert plan.metrics["fallback_used"]
     assert plan.metrics["failure_reasons"] == [
         "ungrounded_fact_claim",
@@ -380,6 +378,82 @@ def test_fact_slot_allows_neutral_clarification_without_asserting_a_fact(tmp_pat
     assert segments == [
         Segment("ru", "Давай уточним, какая часть сейчас вызывает вопрос.", "llm_ru")
     ]
+
+
+def test_backchannel_accepts_natural_phatic_words_without_fact_whitelist(tmp_path):
+    validator = _validator(tmp_path)
+    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял. Продолжим.")
+    plan = _plan(validator, action="backchannel", allowed_actions=("backchannel",), parts=(slot,))
+    segments = compose_turn(
+        plan,
+        FakeClient([_response("backchannel", ["Ага, давайте продолжим с одного примера."])]),
+    )
+    assert segments == [Segment("ru", "Ага, давайте продолжим с одного примера.", "llm_ru")]
+
+
+def test_backchannel_rejects_progress_claims_and_names(tmp_path):
+    validator = _validator(tmp_path)
+    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял. Продолжим.")
+    plan = _plan(validator, action="backchannel", allowed_actions=("backchannel",), parts=(slot,))
+    invalid = _response("backchannel", ["Ты уже освоил это, Матвей."])
+    segments = compose_turn(plan, FakeClient([invalid, invalid]))
+    assert segments[0].source == "template"
+    assert plan.metrics["fallback_used"]
+
+
+def test_wrap_up_rejects_unverified_learning_claims_and_duplicate_topic_text(tmp_path):
+    validator = _validator(tmp_path)
+    slot = RussianSlot(
+        "wrap_up",
+        "Коротко заверши разговор.",
+        "На сегодня остановимся. Спасибо за занятие.",
+        fact_mode=True,
+        fact_values=("«Первые звуки хираганы»",),
+        fallback_variants=(
+            "На сегодня остановимся. Спасибо за занятие.",
+            "Здесь поставим точку. До встречи.",
+            "На сегодня закончим. Хорошего вечера.",
+            "Завершим на этом. До следующей встречи.",
+            "Пока остановимся здесь. Спасибо за разговор.",
+        ),
+    )
+    plan = _plan(validator, action="wrap_up", allowed_actions=("wrap_up",), parts=(slot,))
+    invalid = _response(
+        "wrap_up",
+        [
+            "Сегодня мы разобрали тему «Первые звуки хираганы» и теперь ты можешь писать "
+            "их самостоятельно."
+        ],
+    )
+    segments = compose_turn(plan, FakeClient([invalid, invalid]))
+    assert segments[0].source == "template"
+    assert segments[0].text in slot.fallback_variants
+    assert plan.metrics["fallback_used"]
+
+
+def test_backchannel_rejects_a_proper_name_at_the_start_of_the_sentence(tmp_path):
+    validator = _validator(tmp_path)
+    slot = RussianSlot("backchannel", "Ответь естественно.", "Понял. Продолжим.")
+    plan = _plan(validator, action="backchannel", allowed_actions=("backchannel",), parts=(slot,))
+    invalid = _response("backchannel", ["Матвей, понял."])
+    segments = compose_turn(plan, FakeClient([invalid, invalid]))
+    assert segments[0].source == "template"
+    assert plan.metrics["failure_reasons"] == ["backchannel_name", "backchannel_name"]
+
+
+@pytest.mark.parametrize(
+    "internal_phrase",
+    (
+        "откройте каталог",
+        "в проверенном курсе",
+        "проверенных машиной примеров",
+        "ошибка слота",
+        "fallback_used",
+    ),
+)
+def test_internal_teacher_terms_are_rejected_in_code_owned_russian_fallbacks(internal_phrase):
+    with pytest.raises(ValueError, match="internal teacher terminology"):
+        RussianSlot("teacher_reply", "Ответь.", internal_phrase)
 
 
 def test_fact_slot_rejects_unsupported_mastery_claim_and_uses_a_varied_pool(tmp_path):
@@ -441,6 +515,38 @@ def test_model_cannot_make_any_past_progress_claim_without_a_fact_marker(tmp_pat
     assert segments[0].text in variants
 
 
+@pytest.mark.parametrize(
+    "invalid_wrap_up",
+    [
+        "Давай теперь попробуем произнести эти звуки. Как ты чувствуешь язык?",
+        "Сегодня вы освоили эту тему. До встречи.",
+        "До свидания, Матвей!",
+    ],
+)
+def test_wrap_up_rejects_new_activities_questions_progress_and_names(tmp_path, invalid_wrap_up):
+    validator = _validator(tmp_path)
+    variants = (
+        "На сегодня закончим. Встретимся позже.",
+        "Здесь поставим точку. До встречи.",
+        "На сегодня остановимся. Хорошего вечера.",
+        "Завершим на этом. К теме можно вернуться позже.",
+        "Пока остановимся здесь. Спасибо за разговор.",
+    )
+    slot = RussianSlot(
+        "grounded_exit",
+        "Только попрощайся; не начинай новую активность.",
+        variants[0],
+        fact_mode=True,
+        fact_values=("тему «Цвета»",),
+        fallback_variants=variants,
+    )
+    plan = _plan(validator, action="wrap_up", allowed_actions=("wrap_up",), parts=(slot,))
+    invalid = _response("wrap_up", [invalid_wrap_up])
+    segments = compose_turn(plan, FakeClient([invalid, invalid]))
+    assert segments[0].source == "template"
+    assert plan.metrics["fallback_used"]
+
+
 def test_gated_japanese_is_replaced_with_bank_fallback_when_lexically_invalid(tmp_path):
     validator = _validator(tmp_path)
     plan = _plan(
@@ -484,12 +590,12 @@ def test_gate_accepts_allowlisted_noun_copula_pattern(tmp_path):
     assert result.grammar_pattern_ids == ("grammar:noun-copula-desu",)
 
 
-def test_gated_segment_requires_bank_fallback_before_model_call(tmp_path):
+def test_gated_segment_is_omitted_when_validation_fails_and_no_bank_fallback_exists(tmp_path):
     validator = _validator(tmp_path)
     plan = _plan(
         validator,
         parts=(
-            Segment("ja", "ねこです", "gated", ("vocab:greeting",)),
+            Segment("ja", "未知の語彙です", "gated", ("vocab:greeting",)),
             RussianSlot("explanation", "Объясни.", "Повторим."),
         ),
         allowed_units={"vocab:greeting": {"ねこ", "です"}},
@@ -497,9 +603,10 @@ def test_gated_segment_requires_bank_fallback_before_model_call(tmp_path):
     )
     client = FakeClient([_response()])
 
-    with pytest.raises(ValueError, match="requires a deterministic bank fallback"):
-        compose_turn(plan, client)
-    assert client.calls == []
+    segments = compose_turn(plan, client)
+    assert segments == [Segment("ru", "Это обычное приветствие.", "llm_ru")]
+    assert plan.metrics["gate_failures"] == 1
+    assert len(client.calls) == 1
 
 
 def test_one_thousand_dirty_model_runs_never_emit_japanese_in_llm_ru(tmp_path):
