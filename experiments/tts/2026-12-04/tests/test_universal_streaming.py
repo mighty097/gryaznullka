@@ -938,7 +938,7 @@ def test_ensure_worker_keeps_quarantine_when_process_status_remains_unknown(monk
     monkeypatch.setattr(server, "worker_stop_failed", True)
     monkeypatch.setattr(server.sys, "stderr", server_log)
 
-    with pytest.raises(RuntimeError, match="статус неизвестен") as caught:
+    with pytest.raises(RuntimeError, match="статус процесса worker неизвестен") as caught:
         server.ensure_worker("qwen")
 
     assert isinstance(caught.value.__cause__, OSError)
@@ -949,6 +949,115 @@ def test_ensure_worker_keeps_quarantine_when_process_status_remains_unknown(monk
     assert not process.stdout.closed
     assert server.worker_stop_failed is True
     assert "synthetic persistent waitpid failure" in server_log.getvalue()
+
+
+@pytest.mark.parametrize("failed_resource", ["stdin", "stdout", "log"])
+def test_ensure_worker_retains_cleanup_state_when_close_fails(
+    monkeypatch, tmp_path, failed_resource: str
+) -> None:
+    class RetryClose:
+        def __init__(self, fail_once: bool = False) -> None:
+            self.fail_once = fail_once
+            self.closed = False
+            self.close_calls = 0
+
+        def close(self) -> None:
+            self.close_calls += 1
+            if self.fail_once:
+                self.fail_once = False
+                raise OSError(f"synthetic {failed_resource} close failure")
+            self.closed = True
+
+    class ExitedWorker:
+        def __init__(self) -> None:
+            self.stdin = RetryClose(failed_resource == "stdin")
+            self.stdout = RetryClose(failed_resource == "stdout")
+
+        @staticmethod
+        def poll() -> int:
+            return -9
+
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    old_process = ExitedWorker()
+    old_log = RetryClose(failed_resource == "log")
+    replacement = ReadyWorker()
+    spawn_calls: list[bool] = []
+    monkeypatch.setattr(server, "LOGS", tmp_path / "logs")
+    monkeypatch.setattr(server, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(
+        server.subprocess,
+        "Popen",
+        lambda *_args, **_kwargs: (spawn_calls.append(True), replacement)[1],
+    )
+    monkeypatch.setattr(server, "open_worker_log", lambda _engine: io.StringIO())
+    monkeypatch.setattr(server, "worker", old_process)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_log", old_log)
+    monkeypatch.setattr(server, "worker_ready", {"type": "ready", "stale": True})
+    monkeypatch.setattr(server, "worker_stop_failed", True)
+
+    with pytest.raises(RuntimeError, match="очист"):
+        server.ensure_worker("qwen")
+
+    assert server.worker is old_process
+    assert server.worker_log is old_log
+    assert server.worker_stop_failed is True
+    assert old_process.stdin.closed is (failed_resource != "stdin")
+    assert old_process.stdout.closed is (failed_resource != "stdout")
+    assert old_log.closed is (failed_resource != "log")
+    assert spawn_calls == []
+
+    ready = server.ensure_worker("qwen")
+
+    assert ready["type"] == "ready"
+    assert server.worker is replacement
+    assert server.worker_stop_failed is False
+    assert spawn_calls == [True]
+    assert old_process.stdin.closed
+    assert old_process.stdout.closed
+    assert old_log.closed
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+def test_synthesis_entrypoint_quarantines_worker_when_initial_poll_fails(
+    monkeypatch, streaming: bool
+) -> None:
+    class UnknownWorker:
+        stdin = FakeStdin()
+        stdout = io.BytesIO()
+
+        @staticmethod
+        def poll():
+            raise OSError("synthetic synthesis-entry poll failure")
+
+    process = UnknownWorker()
+    log = io.StringIO()
+    server_log = io.StringIO()
+    monkeypatch.setattr(server, "worker", process)
+    monkeypatch.setattr(server, "worker_engine", "qwen")
+    monkeypatch.setattr(server, "worker_log", log)
+    monkeypatch.setattr(server, "worker_ready", {"type": "ready"})
+    monkeypatch.setattr(server, "worker_stop_failed", False)
+    monkeypatch.setattr(server.sys, "stderr", server_log)
+
+    with pytest.raises(RuntimeError, match="статус процесса worker неизвестен") as caught:
+        if streaming:
+            server.worker_synthesize_stream(
+                "qwen", {"engine": "qwen", "text": "こんにちは"}, lambda _event: None
+            )
+        else:
+            server.worker_synthesize("qwen", {"engine": "qwen", "text": "こんにちは"})
+
+    assert isinstance(caught.value.__cause__, OSError)
+    assert server.worker is process
+    assert server.worker_log is log
+    assert server.worker_stop_failed is True
+    assert not process.stdin.closed
+    assert not process.stdout.closed
+    assert "synthetic synthesis-entry poll failure" in server_log.getvalue()
 
 
 def test_stop_worker_logs_terminate_and_kill_failures_without_dropping_reference(

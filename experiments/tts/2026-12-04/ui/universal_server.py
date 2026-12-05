@@ -234,7 +234,7 @@ def stop_worker():
             # here could leave an orphan consuming memory beside its replacement.
             worker_stop_failed = True
             return False
-    worker_stop_failed = False
+    cleanup_failed = False
     if process is not None:
         for pipe in (getattr(process, "stdin", None), getattr(process, "stdout", None)):
             close = getattr(pipe, "close", None)
@@ -242,19 +242,44 @@ def stop_worker():
                 continue
             try:
                 close()
-            except OSError as exc:
+            except Exception as exc:
                 log_private_exception(exc)
+                cleanup_failed = True
+    if worker_log is not None:
+        try:
+            worker_log.close()
+        except Exception as exc:
+            log_private_exception(exc)
+            cleanup_failed = True
+    if cleanup_failed:
+        # The process has exited, but at least one owned descriptor could not
+        # be closed. Keep every reference so a later request can retry cleanup;
+        # quarantine also prevents a replacement worker from overlapping it.
+        worker_stop_failed = True
+        return False
+
+    worker_stop_failed = False
     worker = None
     worker_engine = None
     worker_ready = None
     worker_stdout_buffer.clear()
-    if worker_log is not None:
-        try:
-            worker_log.close()
-        except Exception:
-            pass
     worker_log = None
     return True
+
+
+def worker_poll():
+    """Read worker status and quarantine it if the OS cannot establish liveness."""
+    global worker_stop_failed
+    if worker is None:
+        return None
+    try:
+        return worker.poll()
+    except OSError as exc:
+        log_private_exception(exc)
+        worker_stop_failed = True
+        raise RuntimeError(
+            "статус процесса worker неизвестен; worker помещён в quarantine"
+        ) from exc
 
 
 def downstream_socket_is_closed(downstream_socket):
@@ -362,18 +387,14 @@ def read_worker_line(downstream_socket=None, timeout=None):
 def ensure_worker(engine, downstream_socket=None, timeout=None):
     global worker, worker_engine, worker_log, worker_ready, worker_stdout_buffer
     if worker is not None and worker_stop_failed:
-        try:
-            process_running = worker.poll() is None
-        except OSError as exc:
-            log_private_exception(exc)
-            raise RuntimeError("Предыдущий worker всё ещё в quarantine: статус неизвестен") from exc
+        process_running = worker_poll() is None
         if process_running:
             raise RuntimeError("Предыдущий worker всё ещё жив после неудачной остановки")
-    if worker is not None and not worker_stop_failed and worker.poll() is None:
+    if worker is not None and not worker_stop_failed and worker_poll() is None:
         if worker_engine == engine:
             return worker_ready
     if not stop_worker():
-        raise RuntimeError("Предыдущий worker не завершился; новый процесс не запущен")
+        raise RuntimeError("Предыдущий worker не завершился или не удалось очистить его ресурсы")
     py, script = WORKERS[engine]
     if not pathlib.Path(py).is_file() or not script.is_file():
         raise RuntimeError(f"Окружение или worker для {engine} не найден")
@@ -409,7 +430,7 @@ def ensure_worker(engine, downstream_socket=None, timeout=None):
         stop_worker()
         raise
     if not line:
-        code = worker.poll()
+        code = worker_poll()
         stop_worker()
         raise RuntimeError(
             f"{engine} worker завершился при загрузке модели (exit={code}); "
@@ -432,14 +453,17 @@ def ensure_worker(engine, downstream_socket=None, timeout=None):
 
 def worker_synthesize(engine, payload):
     with worker_lock:
-        started = (
-            worker is None
-            or worker_stop_failed
-            or worker_engine != engine
-            or (worker is not None and worker.poll() is not None)
-        )
+        previous_worker = worker
+        previous_engine = worker_engine
+        previous_stop_failed = worker_stop_failed
         ready = ensure_worker(engine)
-        if worker is None or worker.poll() is not None:
+        started = (
+            previous_worker is None
+            or previous_stop_failed
+            or previous_engine != engine
+            or worker is not previous_worker
+        )
+        if worker is None or worker_poll() is not None:
             raise RuntimeError(f"{engine} worker недоступен")
         try:
             worker.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
@@ -468,7 +492,7 @@ def worker_synthesize(engine, payload):
                 log_private_exception(cleanup_exc)
             raise WorkerIOError(f"{engine} worker I/O failure") from exc
         if not line:
-            code = worker.poll()
+            code = worker_poll()
             stop_worker()
             raise RuntimeError(
                 f"{engine} worker завершился во время синтеза (exit={code}); "
@@ -499,18 +523,21 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
         raise ValueError("Chunked PCM streaming is currently supported only by Qwen")
     with worker_lock:
         try:
-            started = (
-                worker is None
-                or worker_stop_failed
-                or worker_engine != engine
-                or (worker is not None and worker.poll() is not None)
-            )
+            previous_worker = worker
+            previous_engine = worker_engine
+            previous_stop_failed = worker_stop_failed
             ready = ensure_worker(
                 engine,
                 downstream_socket=downstream_socket,
                 timeout=WORKER_STREAM_IDLE_TIMEOUT_SECONDS,
             )
-            if worker is None or worker.poll() is not None:
+            started = (
+                previous_worker is None
+                or previous_stop_failed
+                or previous_engine != engine
+                or worker is not previous_worker
+            )
+            if worker is None or worker_poll() is not None:
                 raise RuntimeError(f"{engine} worker недоступен")
             # ensure_worker() prefers a ready record when readiness and browser
             # EOF arrive together. Recheck before dispatch so a request that
@@ -532,7 +559,7 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
                     timeout=WORKER_STREAM_IDLE_TIMEOUT_SECONDS,
                 )
                 if not line:
-                    code = worker.poll()
+                    code = worker_poll()
                     stop_worker()
                     raise RuntimeError(
                         f"{engine} worker завершился во время streaming (exit={code})"
