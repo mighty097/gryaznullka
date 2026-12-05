@@ -20,6 +20,7 @@ from japanese_sensei.teacher.director import (
     humor_window,
 )
 from japanese_sensei.teacher.talk import (
+    _question_facts,
     _slot_for_move,
     classify_learner_japanese,
     load_humor_style,
@@ -137,7 +138,10 @@ def test_director_recasts_first_classified_error_and_explains_only_when_repeated
     first = decide(state, "ねこはです", memory)
     assert first.kind == "RECAST"
     assert first.verified_recast == "ねこです"
-    repeated = {"japanese_analysis": {**memory["japanese_analysis"], "repeat_count": 2}}
+    repeated = {
+        "japanese_analysis": {**memory["japanese_analysis"], "repeat_count": 2},
+        "verified_bank": memory["verified_bank"],
+    }
     assert decide(state, "ねこはです", repeated).kind == "EXPLAIN"
 
 
@@ -149,7 +153,7 @@ def test_director_does_not_invent_recast_when_no_verified_bank_phrase_exists():
             "ねこはです",
             {"japanese_analysis": analysis},
         ).kind
-        == "ASK_QUESTION"
+        == "ACKNOWLEDGE_JAPANESE"
     )
     analysis["repeat_count"] = 2
     assert (
@@ -158,7 +162,7 @@ def test_director_does_not_invent_recast_when_no_verified_bank_phrase_exists():
             "ねこはです",
             {"japanese_analysis": analysis},
         ).kind
-        == "EXPLAIN"
+        == "ACKNOWLEDGE_JAPANESE"
     )
 
 
@@ -172,9 +176,220 @@ def test_director_routes_drill_progress_and_exit_requests():
             "ja": "ねこです",
         }
     ]
-    assert decide(state, "давай упражнение", {"verified_bank": verified_bank}).kind == "MICRO_DRILL"
+    assert (
+        decide(state, "давай упражнение", {"verified_bank": verified_bank}).kind == "START_EXERCISE"
+    )
+    assert (
+        decide(
+            state,
+            "давай упражнение",
+            {"active_exercise": {"id": "vocab:neko:ex:meaning"}},
+        ).reason
+        == "learner_requested_exercise"
+    )
     assert decide(state, "спасибо, получилось", {}).kind == "PRAISE_SPECIFIC"
     assert decide(state, "пока", {}).kind == "WRAP_UP"
+
+
+def test_direct_questions_are_routed_to_fact_answer_even_without_facts():
+    state = DirectorState(seed=1, turn_index=1)
+    for question in (
+        "что значит かお?",
+        "почему は и が разные?",
+        "как сказать спасибо?",
+        "это верно?",
+    ):
+        assert decide(state, question, {}).kind == "ANSWER_QUESTION"
+    assert decide(state, "что значит かお?", {}).facts == ()
+
+
+def test_question_facts_use_only_verified_word_meaning_or_grammar_catalogue():
+    bank = [
+        {
+            "unit_id": "vocab:kao",
+            "unit_status": "machine_verified",
+            "phrase_status": "machine_verified",
+            "headword": "かお",
+            "meaning_ru": "лицо",
+            "terms": ["かお"],
+        },
+        {
+            "unit_id": "draft:kao",
+            "unit_status": "draft_unverified",
+            "phrase_status": "draft_unverified",
+            "headword": "かお",
+            "meaning_ru": "непроверенный смысл",
+            "terms": ["かお"],
+        },
+    ]
+    assert _question_facts("что значит かお?", bank, ()) == ("слово означает «лицо»",)
+    grammar = ("в каталоге нет проверенных примеров контраста частиц",)
+    assert _question_facts("почему は и が разные?", bank, grammar) == grammar
+    assert _question_facts("что значит неизвестное слово?", bank, ()) == ()
+
+
+def test_answer_question_without_facts_is_an_honest_non_model_fallback():
+    move = decide(DirectorState(turn_index=1), "как сказать неизвестное слово?", {})
+    slot = _slot_for_move(move, load_persona(), "A0", {}, "как сказать неизвестное слово?")
+    assert move.kind == "ANSWER_QUESTION"
+    assert not slot.use_model
+    assert slot.fallback_text == (
+        "В проверенном курсе этого пока нет; могу объяснить общую идею без примеров."
+    )
+
+
+def test_talk_answers_word_and_grammar_questions_from_verified_facts(tmp_path):
+    learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
+    inputs = iter(["что значит かお?", "почему は и が разные?", "пока"])
+    output: list[str] = []
+    bank = [
+        {
+            "unit_id": "vocab:kao",
+            "unit_status": "machine_verified",
+            "phrase_status": "machine_verified",
+            "ja": "かおです。",
+            "headword": "かお",
+            "kana": "かお",
+            "meaning_ru": "лицо",
+            "terms": ["かお", "かおです。"],
+        }
+    ]
+
+    def scripted_input(_prompt: str) -> str:
+        try:
+            return next(inputs)
+        except StopIteration as exc:
+            raise EOFError from exc
+
+    try:
+        run_talk(
+            learner,
+            input_fn=scripted_input,
+            output_fn=output.append,
+            verified_bank=bank,
+            persona=load_persona(),
+        )
+    finally:
+        learner.close()
+    assert any("слово означает «лицо»" in line for line in output)
+    assert any("нет проверенных машиной примеров контраста частиц" in line for line in output)
+    assert all("а は" not in line and "が" not in line for line in output)
+
+
+def test_topic_selection_and_exercise_request_start_distinct_real_exercises(tmp_path):
+    learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
+    learner.update_profile(preferences={"interest_tags": ["a", "b", "c"]})
+    bank = [
+        {
+            "unit_id": "vocab:a",
+            "unit_status": "machine_verified",
+            "phrase_status": "machine_verified",
+            "ja": "あ",
+            "terms": ["あ"],
+            "exercises": [{"id": "a:ex", "prompt_ru": "Первое задание", "schedule_eligible": True}],
+        },
+        {
+            "unit_id": "vocab:b",
+            "unit_status": "machine_verified",
+            "phrase_status": "machine_verified",
+            "ja": "い",
+            "terms": ["い"],
+            "exercises": [
+                {
+                    "id": "b:ex:1",
+                    "prompt_ru": "Задание темы два, часть первая",
+                    "schedule_eligible": True,
+                },
+                {
+                    "id": "b:ex:2",
+                    "prompt_ru": "Задание темы два, часть вторая",
+                    "schedule_eligible": True,
+                },
+            ],
+        },
+        {
+            "unit_id": "vocab:c",
+            "unit_status": "machine_verified",
+            "phrase_status": "machine_verified",
+            "ja": "う",
+            "terms": ["う"],
+            "exercises": [{"id": "c:ex", "prompt_ru": "Третье задание", "schedule_eligible": True}],
+        },
+    ]
+    topics = [
+        {
+            "id": "topic:a",
+            "title_ru": "Тема первая",
+            "unit_ids": ["vocab:a"],
+            "grammar_ids": [],
+            "min_level": "A0",
+            "interest_tags": ["a", "b", "c"],
+        },
+        {
+            "id": "topic:b",
+            "title_ru": "Тема вторая",
+            "unit_ids": ["vocab:b"],
+            "grammar_ids": [],
+            "min_level": "A0",
+            "interest_tags": ["a", "b"],
+        },
+        {
+            "id": "topic:c",
+            "title_ru": "Тема третья",
+            "unit_ids": ["vocab:c"],
+            "grammar_ids": [],
+            "min_level": "A0",
+            "interest_tags": ["a"],
+        },
+    ]
+    inputs = iter(["2", "давай упражнение", "пока"])
+    output: list[str] = []
+
+    def scripted_input(_prompt: str) -> str:
+        try:
+            return next(inputs)
+        except StopIteration as exc:
+            raise EOFError from exc
+
+    try:
+        run_talk(
+            learner,
+            input_fn=scripted_input,
+            output_fn=output.append,
+            verified_bank=bank,
+            topic_catalog=topics,
+            persona=load_persona(),
+        )
+    finally:
+        learner.close()
+    assert any("Задание темы два, часть первая" in line for line in output)
+    assert any("Задание темы два, часть вторая" in line for line in output)
+
+
+def test_repeated_model_question_is_replaced_with_a_different_reply(tmp_path):
+    learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
+    inputs = iter(["угу"] * 9 + ["пока"])
+    output: list[str] = []
+
+    def scripted_input(_prompt: str) -> str:
+        try:
+            return next(inputs)
+        except StopIteration as exc:
+            raise EOFError from exc
+
+    try:
+        run_talk(
+            learner,
+            input_fn=scripted_input,
+            output_fn=output.append,
+            fake_llm=True,
+            persona=load_persona(),
+        )
+    finally:
+        learner.close()
+    replies = [line.removeprefix("RU> ") for line in output if line.startswith("RU> ")]
+    repeated = [text for text in set(replies) if replies.count(text) > 1]
+    assert repeated == []
 
 
 def test_director_move_sequence_is_deterministic_for_a_fixed_seed():
@@ -239,7 +454,7 @@ def test_micro_drill_and_question_never_select_a_draft_phrase():
     state = DirectorState(seed=3, turn_index=1)
     drill = decide(state, "давай упражнение", {"verified_bank": draft_only})
     question = decide(state, "продолжим", {"verified_bank": draft_only})
-    assert drill.kind == "ASK_QUESTION" and drill.verified_recast is None
+    assert drill.kind == "START_EXERCISE" and drill.verified_recast is None
     assert question.kind == "ASK_QUESTION" and question.verified_recast is None
 
 
@@ -281,7 +496,7 @@ def test_talk_labels_machine_verified_japanese_and_never_outputs_draft_phrase(tm
             verified_bank=bank,
         )
         japanese_lines = [line for line in output if line.startswith("JA>")]
-        assert japanese_lines == ["JA> かおです。 (проверено машиной)"]
+        assert japanese_lines == []
         assert all("これは未確認です" not in line for line in output)
     finally:
         learner.close()
@@ -347,7 +562,7 @@ def test_unclassified_japanese_is_not_corrected():
         {"japanese_analysis": analysis},
     )
     assert not analysis["classified"]
-    assert move.kind == "ASK_QUESTION"
+    assert move.kind == "ACKNOWLEDGE_JAPANESE"
 
 
 def test_200_scripted_dialogues_obey_correction_and_humor_rules():
@@ -517,6 +732,7 @@ def test_talk_records_only_contextual_humor_that_passed_the_open_window(tmp_path
             verified_bank=bank,
             topic_catalog=topics,
             llm_client=client,
+            persona=load_persona(),
         )
     finally:
         learner.close()

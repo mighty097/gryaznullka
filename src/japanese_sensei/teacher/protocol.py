@@ -30,6 +30,11 @@ _ACTIONS = frozenset(
         "joke",
         "callback",
         "slow_down",
+        "answer_question",
+        "start_topic",
+        "acknowledge_japanese",
+        "continue",
+        "acknowledge",
     }
 )
 _JAPANESE_SCRIPT_RANGES = (
@@ -50,12 +55,14 @@ _FACT_CONNECTORS = frozenset(
     "спокойно понял в следующий раз продолжим спасибо за разговор на этом остановимся "
     "вернёмся вернемся к этому вопросу можно чуть позже тут сейчас обратим внимание "
     "на одну вещь попробуем иначе без спешки ещё еще раз и дальше здесь коротко "
-    "завершим беседу поговорим снова до встречи".split()
+    "завершим беседу поговорим снова до встречи по проверенному курсу в каталоге указано "
+    "значение слова означает обозначает".split()
 )
 _FACT_CONNECTORS_WITHOUT_FACTS = frozenset(
     "давай разберём разберем это спокойно можно чуть позже на сегодня в следующий раз продолжим "
     "спасибо за разговор на этом остановимся вернёмся вернемся к этому вопросу "
     "здесь сейчас без спешки до встречи пока уточним какая часть вызывает вопрос "
+    "в проверенном курсе этого пока нет могу объяснить общую идею без примеров "
     "осталось непонятно именно что сказать где".split()
 )
 
@@ -66,6 +73,12 @@ SYSTEM_PROMPT = """Ты — русскоязычный текстовый сло
 текстом ровно в одном или двух предложениях. Не добавляй полей и не меняй
 учебное решение. Не возвращай названия слотов, ID или заглушки вроде teacher_reply.
 Не вставляй шутки в ru_slots: юмор обрабатывается отдельно."""
+
+FACT_ANSWER_SYSTEM_PROMPT = """Ты формулируешь короткий ответ на вопрос ученика по одному
+переданному проверенному факту. Верни только JSON по схеме. В ru_slots[0] используй
+строго шаблон «По проверенному курсу: {fact:1}». Не пересказывай и не дополняй факт,
+не добавляй других слов, японских символов, английских слов или цифр. Код подставит
+значение факта после проверки. Не меняй действие и не добавляй поля."""
 
 HUMOR_SYSTEM_PROMPT = """Ты — отдельный необязательный генератор контекстного юмора.
 Ты работаешь для локального учителя японского.
@@ -279,7 +292,11 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
                 {
                     "instruction": slot.instruction,
                     "facts": [
-                        {"fact": index, "value": value}
+                        (
+                            {"fact": index}
+                            if plan.action == "answer_question"
+                            else {"fact": index, "value": value}
+                        )
                         for index, value in enumerate(slot.fact_values, start=1)
                     ]
                     if slot.fact_mode
@@ -289,7 +306,12 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
             ],
         }
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {
+                "role": "system",
+                "content": (
+                    FACT_ANSWER_SYSTEM_PROMPT if plan.action == "answer_question" else SYSTEM_PROMPT
+                ),
+            },
             {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
         ]
         for attempt in range(2):
@@ -315,9 +337,16 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
                             {
                                 "role": "user",
                                 "content": (
-                                    "Исправь ответ: только JSON по схеме. "
-                                    "Сократи каждый русский слот до одного или двух предложений, "
-                                    "не более 400 символов, только по-русски."
+                                    "Исправь ответ: верни только JSON по схеме; "
+                                    "ru_slots[0] должен быть ровно "
+                                    "«По проверенному курсу: {fact:1}». "
+                                    "Не добавляй иных слов, цифр или японских символов."
+                                    if plan.action == "answer_question"
+                                    else (
+                                        "Исправь ответ: только JSON по схеме. "
+                                        "Сократи каждый русский слот до одного или двух "
+                                        "предложений, не более 400 символов, только по-русски."
+                                    )
                                 ),
                             },
                         ]
@@ -335,9 +364,12 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
                 continue
             if payload is None:
                 fallback = (
-                    part.fallback_variants[
-                        (plan.seed + plan.turn_index) % len(part.fallback_variants)
-                    ]
+                    _substitute_facts(
+                        part.fallback_variants[
+                            (plan.seed + plan.turn_index) % len(part.fallback_variants)
+                        ],
+                        part.fact_values,
+                    )
                     if part.fact_mode
                     else next(ru_values)
                 )
@@ -468,6 +500,11 @@ def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) 
             )
         if slot.fact_mode:
             _validate_fact_template(value, slot.fact_values)
+            if plan.action == "answer_question" and _FACT_MARKER_RE.findall(value) != ["1"]:
+                raise SlotProtocolError(
+                    "ungrounded_fact_claim",
+                    "answer_question must use exactly the supplied {fact:1} marker",
+                )
 
 
 def _validate_fact_template(value: str, facts: tuple[str, ...]) -> None:

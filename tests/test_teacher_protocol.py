@@ -302,6 +302,63 @@ def test_fact_slot_substitutes_only_explicitly_grounded_markers(tmp_path):
     ]
 
 
+def test_answer_question_model_sees_fact_marker_not_fact_value_and_code_substitutes_it(tmp_path):
+    validator = _validator(tmp_path)
+    slot = RussianSlot(
+        "answer",
+        "Ответь по переданному факту маркером {fact:1}.",
+        "По проверенному курсу: {fact:1}",
+        fact_mode=True,
+        fact_values=("слово означает «лицо»",),
+        fallback_variants=tuple("По проверенному курсу: {fact:1}" for _ in range(5)),
+    )
+    plan = _plan(
+        validator,
+        action="answer_question",
+        allowed_actions=("answer_question",),
+        parts=(slot,),
+    )
+    client = FakeClient([_response("answer_question", ["По проверенному курсу: {fact:1}"])])
+
+    segments = compose_turn(plan, client)
+
+    request = json.loads(client.calls[0]["messages"][1]["content"])
+    assert request["ru_slots"][0]["facts"] == [{"fact": 1}]
+    assert "лицо" not in client.calls[0]["messages"][1]["content"]
+    assert segments == [Segment("ru", "По проверенному курсу: слово означает «лицо»", "llm_ru")]
+    assert not plan.metrics["fallback_used"]
+
+
+def test_answer_question_rejects_paraphrased_fact_without_marker(tmp_path):
+    validator = _validator(tmp_path)
+    slot = RussianSlot(
+        "answer",
+        "Используй только {fact:1}.",
+        "По проверенному курсу: {fact:1}",
+        fact_mode=True,
+        fact_values=("слово означает «лицо»",),
+        fallback_variants=tuple("По проверенному курсу: {fact:1}" for _ in range(5)),
+    )
+    plan = _plan(
+        validator,
+        action="answer_question",
+        allowed_actions=("answer_question",),
+        parts=(slot,),
+    )
+    invalid = _response("answer_question", ["Слово означает «лицо»."])
+
+    segments = compose_turn(plan, FakeClient([invalid, invalid]))
+
+    assert segments == [
+        Segment("ru", "По проверенному курсу: слово означает «лицо»", "template", status="fallback")
+    ]
+    assert plan.metrics["fallback_used"]
+    assert plan.metrics["failure_reasons"] == [
+        "ungrounded_fact_claim",
+        "ungrounded_fact_claim",
+    ]
+
+
 def test_fact_slot_allows_neutral_clarification_without_asserting_a_fact(tmp_path):
     validator = _validator(tmp_path)
     variants = tuple(f"Нейтральный запасной вариант {index}." for index in range(5))

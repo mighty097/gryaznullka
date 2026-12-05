@@ -17,6 +17,12 @@ MoveKind = Literal[
     "CALLBACK",
     "SLOW_DOWN",
     "WRAP_UP",
+    "ANSWER_QUESTION",
+    "START_TOPIC",
+    "START_EXERCISE",
+    "ACKNOWLEDGE_JAPANESE",
+    "CONTINUE",
+    "ACKNOWLEDGE",
 ]
 
 _SLOW_REQUESTS = ("не понимаю", "непонятно", "помедленнее", "медленнее")
@@ -24,6 +30,8 @@ _EXIT_REQUESTS = ("/выход", "/exit", "пока", "завершить бес
 _DRILL_REQUESTS = ("упражнение", "потренируем", "повторим")
 _CALLBACK_REQUESTS = ("вернёмся", "вернемся", "как раньше", "прошлая тема")
 _POSITIVE_REQUESTS = ("получилось", "понял", "поняла", "верно")
+_THANKS_REQUESTS = ("спасибо", "благодарю")
+_LISTENING_REQUESTS = ("я слушаю", "слушаю", "понятно")
 _TIRED_SIGNALS = ("устал", "устала", "усталость", "нет сил", "хватит", "перерыв")
 _RECOVERED_SIGNALS = ("я готов", "я готова", "мне лучше", "можем продолжить", "давай дальше")
 
@@ -34,6 +42,7 @@ class Move:
     reason: str
     verified_recast: str | None = None
     unit_ids: tuple[str, ...] = ()
+    facts: tuple[str, ...] = ()
 
 
 def _verified_phrase(
@@ -77,6 +86,11 @@ class DirectorState:
     slow_down_mode: bool = False
     learner_tired: bool = False
     learner_silent: bool = False
+    humor_cooldown_turns: int = 8
+    humor_enabled: bool = True
+    correction_style: str = "recast_then_explain"
+    question_pause_turns: int = 0
+    last_question_turn: int = -1000
 
 
 def humor_window(state: DirectorState) -> bool:
@@ -86,7 +100,8 @@ def humor_window(state: DirectorState) -> bool:
         and not state.slow_down_mode
         and not state.learner_tired
         and not state.learner_silent
-        and state.turn_index - state.last_joke_turn >= 8
+        and state.humor_enabled
+        and state.turn_index - state.last_joke_turn >= max(8, state.humor_cooldown_turns)
     )
 
 
@@ -103,22 +118,37 @@ def decide(
     if any(token in text for token in _EXIT_REQUESTS):
         return Move("WRAP_UP", "learner_requested_exit")
 
+    if memory.get("topic_just_selected"):
+        return Move("START_TOPIC", "learner_selected_topic")
+
+    if any(token in text for token in _DRILL_REQUESTS):
+        reason = (
+            "learner_requested_exercise"
+            if memory.get("active_exercise")
+            else "no_schedule_eligible_exercise"
+        )
+        return Move("START_EXERCISE", reason)
+
+    if _is_direct_question(text):
+        facts = tuple(
+            value for value in memory.get("question_facts", ()) if isinstance(value, str) and value
+        )
+        return Move("ANSWER_QUESTION", "learner_question", facts=facts)
+
     analysis = memory.get("japanese_analysis")
-    if (
-        isinstance(analysis, dict)
-        and analysis.get("japanese_input")
-        and not analysis.get("classified")
-    ):
-        return Move("ASK_QUESTION", "japanese_error_not_classified")
     if isinstance(analysis, dict) and analysis.get("classified"):
         tag = analysis.get("tag")
         if tag and tag != "unclassified":
-            if int(analysis.get("repeat_count", 1)) >= 2:
-                return Move("EXPLAIN", "repeated_classified_error")
             grammar_ids = set(analysis.get("grammar_pattern_ids", ()))
             recast = _verified_phrase(memory, grammar_ids=grammar_ids) if grammar_ids else None
+            if int(analysis.get("repeat_count", 1)) >= 2:
+                if recast is None:
+                    return Move("ACKNOWLEDGE_JAPANESE", "classified_error_without_verified_recast")
+                if state.correction_style == "recast_only":
+                    return Move("RECAST", "recast_only_persona", recast[0], recast[1])
+                return Move("EXPLAIN", "repeated_classified_error", recast[0], recast[1])
             if recast is None:
-                return Move("ASK_QUESTION", "classified_error_without_verified_recast")
+                return Move("ACKNOWLEDGE_JAPANESE", "classified_error_without_verified_recast")
             return Move(
                 "RECAST",
                 "first_classified_error",
@@ -126,26 +156,38 @@ def decide(
                 unit_ids=recast[1],
             )
 
+    if isinstance(analysis, dict) and analysis.get("japanese_input"):
+        return Move("ACKNOWLEDGE_JAPANESE", "learner_used_japanese")
+
+    if any(token in text for token in _POSITIVE_REQUESTS):
+        return Move("PRAISE_SPECIFIC", "learner_reported_progress")
+    if any(token in text for token in _THANKS_REQUESTS):
+        return Move("ACKNOWLEDGE", "learner_thanked")
+    if any(token in text for token in _LISTENING_REQUESTS):
+        return Move("ACKNOWLEDGE", "learner_is_listening")
+
     if not text or any(token in text for token in _SLOW_REQUESTS):
         if state.consecutive_slow_requests >= 1:
             return Move("SLOW_DOWN", "repeated_comprehension_signal")
         return Move("BACKCHANNEL", "first_comprehension_signal")
-    if any(token in text for token in _DRILL_REQUESTS):
-        phrase = _verified_phrase(memory)
-        if phrase is not None:
-            return Move("MICRO_DRILL", "learner_requested_practice", phrase[0], phrase[1])
-        return Move("ASK_QUESTION", "no_machine_verified_drill_material")
     if any(token in text for token in _CALLBACK_REQUESTS) and memory.get("last_topic"):
         return Move("CALLBACK", "explicit_reference_to_previous_topic")
-    if any(token in text for token in _POSITIVE_REQUESTS):
-        return Move("PRAISE_SPECIFIC", "learner_reported_progress")
-
-    if "?" in text or "？" in text or any(word in text for word in ("почему", "как", "что значит")):
-        return Move("EXPLAIN", "learner_question")
-    phrase = _verified_phrase(memory)
-    if phrase is not None:
-        return Move("ASK_QUESTION", "continue_conversation", phrase[0], phrase[1])
+    if state.question_pause_turns and (
+        state.turn_index - state.last_question_turn <= state.question_pause_turns
+    ):
+        return Move("CONTINUE", "persona_question_spacing")
     return Move("ASK_QUESTION", "continue_conversation")
+
+
+def _is_direct_question(text: str) -> bool:
+    return (
+        "?" in text
+        or "？" in text
+        or any(
+            phrase in text
+            for phrase in ("что значит", "почему", "как сказать", "как будет", "что такое")
+        )
+    )
 
 
 def advance_state(
@@ -169,4 +211,13 @@ def advance_state(
         last_joke_turn=state.turn_index if humor_emitted else state.last_joke_turn,
         learner_tired=(state.learner_tired and not recovered) or tired,
         learner_silent=not normalized,
+        humor_cooldown_turns=state.humor_cooldown_turns,
+        humor_enabled=state.humor_enabled,
+        correction_style=state.correction_style,
+        question_pause_turns=state.question_pause_turns,
+        last_question_turn=(
+            state.turn_index
+            if move.kind in {"ASK_QUESTION", "START_TOPIC", "START_EXERCISE", "ANSWER_QUESTION"}
+            else state.last_question_turn
+        ),
     )

@@ -12,6 +12,7 @@ from typing import Any
 import yaml
 
 from japanese_sensei.error_tags import ERROR_TAGS
+from japanese_sensei.grammar_catalog import load_grammar_catalog
 from japanese_sensei.japanese_validator import JapaneseValidator
 from japanese_sensei.learner_store import LearnerStore
 from japanese_sensei.model_gateway import OllamaChatClient
@@ -22,6 +23,7 @@ from japanese_sensei.teacher.director import (
     decide,
     humor_window,
 )
+from japanese_sensei.teacher.personas import compile_character, load_characters
 from japanese_sensei.teacher.protocol import (
     ChatClient,
     RussianSlot,
@@ -48,19 +50,142 @@ _ERROR_LABELS_RU = {
 }
 _TIRED_SIGNALS = ("устал", "устала", "нет сил", "хватит", "перерыв")
 _RECOVERED_SIGNALS = ("я готов", "я готова", "мне лучше", "можем продолжить", "давай дальше")
-_BACKCHANNEL_FALLBACKS = (
-    "Давай разберём это спокойно и по одному шагу.",
-    "Можно не торопиться. С чего начнём разбор?",
-    "Остановимся на одном месте и посмотрим внимательнее.",
-    "Давай уточним, какая часть сейчас вызывает вопрос.",
-    "Пойдём медленнее и оставим только одну мысль за раз.",
-)
 _WRAP_UP_FALLBACKS = (
     "На сегодня закончим. Спасибо за разговор.",
     "Здесь поставим точку и продолжим в другой раз.",
     "На этом остановимся. К теме можно будет вернуться позже.",
     "Завершим на сегодня. Спасибо, что позанимался.",
     "Пока закончим беседу. До следующего раза.",
+)
+_ASK_FALLBACKS = (
+    "Какую часть темы разберём следующей?",
+    "Что в этом примере хочется уточнить?",
+    "Продолжим с одного короткого вопроса?",
+    "Какой следующий шаг будет полезнее?",
+    "Что уже понятно, а что пока вызывает вопрос?",
+    "Хочешь разобрать следующий пример из этой темы?",
+    "На каком месте остановимся подробнее?",
+    "Что попробуем понять следующим шагом?",
+)
+_CONTINUE_FALLBACKS = (
+    "Продолжим шаг за шагом.",
+    "Остановимся на одном примере.",
+    "Сейчас важнее понять основу.",
+    "Пойдём дальше без спешки.",
+    "Оставим эту мысль и продолжим.",
+    "Сосредоточимся на текущем задании.",
+    "Сделаем следующий небольшой шаг.",
+    "Вернёмся к материалу темы.",
+)
+_ACK_FALLBACKS = (
+    "Принял. Продолжим от этой фразы.",
+    "Вижу твою реплику. Давай разберём её смысл.",
+    "Хорошо, возьмём эту фразу за отправную точку.",
+    "Понял. Сосредоточимся на том, что ты хотел выразить.",
+    "Принял ответ. Можно уточнить его смысл.",
+    "Эта реплика принята. Продолжим с ней.",
+    "Хорошо. Разберём следующий шаг на её основе.",
+    "Я получил твою фразу. Давай двигаться дальше.",
+)
+_BACKCHANNEL_FALLBACKS = (
+    "Давай разберём это спокойно и по одному шагу.",
+    "Можно не торопиться. С чего начнём разбор?",
+    "Остановимся на одном месте и посмотрим внимательнее.",
+    "Давай уточним, какая часть сейчас вызывает вопрос.",
+    "Пойдём медленнее и оставим только одну мысль за раз.",
+    "Сейчас возьмём только один небольшой фрагмент.",
+    "Не будем спешить; разберём то, что осталось неясным.",
+    "Оставим остальное на потом и сосредоточимся на одном месте.",
+)
+_SLOW_DOWN_FALLBACKS = (
+    "Давай медленнее. Я буду объяснять по-русски и короткими шагами.",
+    "Снизим темп и оставим только одну мысль.",
+    "Остановимся на одном коротком примере.",
+    "Не торопимся. Сначала разберём основу.",
+    "Сделаем паузу и продолжим с простого шага.",
+    "Я сокращу объяснение и буду двигаться постепенно.",
+    "Возьмём меньше материала за один раз.",
+    "Сейчас важнее ясность, а не скорость.",
+)
+_PRAISE_FALLBACKS = (
+    "Ты сам заметил, что получилось, — это хороший ориентир.",
+    "Ты проверил ответ самостоятельно. Это полезный шаг.",
+    "В этот раз ты сам отметил результат.",
+    "Ты обратил внимание на конкретное изменение.",
+    "Хорошо, что ты проверил себя, а не стал угадывать.",
+    "Ты сам отследил результат этой попытки.",
+    "Это конкретный шаг вперёд в работе с заданием.",
+    "Ты заметил результат и можешь на него опереться.",
+)
+_CALLBACK_FALLBACKS = (
+    "Вернёмся к теме, которую уже открыли.",
+    "Продолжим с предыдущей темы.",
+    "Снова обратимся к выбранному материалу.",
+    "Вернёмся к тому разделу, который обсуждали.",
+    "Продолжим от прошлой темы, не меняя направление.",
+    "Откроем снова знакомый материал.",
+    "Возьмём следующий шаг в прежней теме.",
+    "Снова сосредоточимся на выбранном разделе.",
+)
+_EXPLAIN_FALLBACKS = (
+    "Эта трудность повторилась. Разберём её по одному признаку.",
+    "Снова возникло то же место. Сосредоточимся на одном различии.",
+    "Эту часть стоит разобрать отдельно и без спешки.",
+    "Вернёмся к проверенному примеру и рассмотрим его структуру.",
+    "Здесь повторилась знакомая трудность; не будем добавлять новые правила.",
+    "Остановимся на одной детали и сравним её с примером.",
+    "Пока ограничимся этим затруднением и одним проверенным ориентиром.",
+    "Разберём повторившуюся ошибку на одном доступном фрагменте.",
+)
+_FORMAL_ASK_FALLBACKS = (
+    "Какую часть темы разберём следующей?",
+    "Что в этом примере хотелось бы уточнить?",
+    "Продолжим с одного короткого вопроса?",
+    "Какой следующий шаг будет полезнее?",
+    "Что уже понятно, а что пока вызывает вопрос?",
+    "Разберём следующий пример из этой темы?",
+    "На каком месте остановимся подробнее?",
+    "Что попробуем понять следующим шагом?",
+)
+_FORMAL_BACKCHANNEL_FALLBACKS = (
+    "Давайте разберём это спокойно и по одному шагу.",
+    "Можно не торопиться. С чего начать разбор?",
+    "Остановимся на одном месте и посмотрим внимательнее.",
+    "Уточните, какая часть сейчас вызывает вопрос.",
+    "Давайте пойдём медленнее и оставим одну мысль за раз.",
+    "Сейчас возьмём только один небольшой фрагмент.",
+    "Не будем спешить; разберём то, что осталось неясным.",
+    "Оставим остальное на потом и сосредоточимся на одном месте.",
+)
+_FORMAL_SLOW_DOWN_FALLBACKS = (
+    "Давайте медленнее. Я буду объяснять по-русски и короткими шагами.",
+    "Снизим темп и оставим только одну мысль.",
+    "Остановимся на одном коротком примере.",
+    "Не торопимся. Сначала разберём основу.",
+    "Сделаем паузу и продолжим с простого шага.",
+    "Я сокращу объяснение и буду двигаться постепенно.",
+    "Возьмём меньше материала за один раз.",
+    "Сейчас важнее ясность, а не скорость.",
+)
+_FORMAL_PRAISE_FALLBACKS = (
+    "Вы сами заметили, что получилось, — это хороший ориентир.",
+    "Вы проверили ответ самостоятельно. Это полезный шаг.",
+    "В этот раз вы сами отметили результат.",
+    "Вы обратили внимание на конкретное изменение.",
+    "Хорошо, что вы проверили себя, а не стали угадывать.",
+    "Вы сами отследили результат этой попытки.",
+    "Это конкретный шаг вперёд в работе с заданием.",
+    "Вы заметили результат и можете на него опереться.",
+)
+_FORMAL_ACK_FALLBACKS = (
+    "Принял вашу реплику. Продолжим от неё.",
+    "Вижу вашу реплику. Давайте разберём её смысл.",
+    "Хорошо, возьмём эту фразу за отправную точку.",
+    "Понял. Сосредоточимся на том, что вы хотели выразить.",
+    "Принял ответ. Можно уточнить его смысл.",
+    "Эта реплика принята. Продолжим с ней.",
+    "Хорошо. Разберём следующий шаг на её основе.",
+    "Я получил вашу фразу. Давайте двигаться дальше.",
 )
 
 
@@ -98,6 +223,25 @@ def load_persona(path: str | Path | None = None) -> dict[str, Any]:
         ):
             raise ValueError(f"Invalid language ratio for {level}")
     return raw
+
+
+def _adapt_exercise_prompt(prompt: str, formal: bool) -> str:
+    if not formal:
+        return prompt
+    imperatives = {
+        "Запиши": "Запишите",
+        "Выбери": "Выберите",
+        "Скажи": "Скажите",
+        "Напиши": "Напишите",
+        "Прочитай": "Прочитайте",
+        "Переведи": "Переведите",
+        "Ответь": "Ответьте",
+    }
+    return re.sub(
+        r"^(Запиши|Выбери|Скажи|Напиши|Прочитай|Переведи|Ответь)\b",
+        lambda match: imperatives[match.group(1)],
+        prompt,
+    )
 
 
 def load_humor_style(path: str | Path | None = None) -> dict[str, Any]:
@@ -144,6 +288,12 @@ class FakeTeacherLLM:
         "callback": "Вернёмся к теме, которую уже обсуждали.",
         "slow_down": "Давай медленнее. Я буду использовать больше русского и короткие фразы.",
         "wrap_up": "На сегодня остановимся. В следующий раз продолжим с этой темы.",
+        "answer_question": "По проверенному курсу: {fact:1}",
+        "start_topic": "Начнём с подготовленного задания.",
+        "start_exercise": "Начнём упражнение.",
+        "acknowledge_japanese": "Принял. Продолжим от этой фразы.",
+        "continue": "Продолжим шаг за шагом.",
+        "acknowledge": "Пожалуйста. Продолжим, когда будешь готов.",
     }
 
     def chat(
@@ -267,48 +417,151 @@ def _slot_for_move(
     )
     selected_topic = memory.get("selected_topic")
     topic = selected_topic.get("title_ru") if isinstance(selected_topic, dict) else _TOPICS[0]
+    formal = persona.get("address_form") == "вы"
     style = (
         f"Тон: {', '.join(persona.get('tone', []))}. "
+        f"{persona.get('character_prompt', '')} "
+        f"Целевой баланс языка: ru={language_ratio['ru']:.0%}, ja={language_ratio['ja']:.0%}. "
         "Ты локальный AI-учитель, не человек; не выдумывай прошлое; "
         "не хвали пустыми фразами; одно замечание за ход. "
     )
+    fact_values: tuple[str, ...] = ()
+    fallback_variants: tuple[str, ...] = ()
+    fact_mode = move.kind in {"BACKCHANNEL", "WRAP_UP"}
+    use_model = True
     if move.kind == "GREET_AND_PROPOSE_TOPIC":
         instruction = (
-            f"Представься как {persona['name']}, предложи выбрать одну из трёх тем, "
-            "которые перечислены отдельным блоком кода, и задай один простой вопрос. "
+            f"Коротко поприветствуй от лица {persona['name']}; список тем выводит код отдельно. "
             f"Уровень {level}; целевая доля ru={language_ratio['ru']:.0%}, "
             f"ja={language_ratio['ja']:.0%}."
         )
-        fallback = f"Привет. Выбери тему «{topic}» или назови другую из списка."
+        fallback = (
+            "Здравствуйте. Выберите тему из списка, и начнём с короткого задания."
+            if formal
+            else "Привет. Выбери тему из списка, и начнём с короткого задания."
+        )
+        use_model = False
+    elif move.kind == "ANSWER_QUESTION":
+        if move.facts:
+            instruction = (
+                "Ответь только с помощью переданных фактов. Не добавляй языковых сведений "
+                "от себя. Используй конструкцию «По проверенному курсу: {fact:1}»."
+            )
+            fallback = "По проверенному курсу: {fact:1}"
+            fact_values = move.facts
+            fact_mode = True
+            fallback_variants = tuple(fallback for _ in range(5))
+        else:
+            instruction = "Честно сообщи, что в проверенном курсе пока нет ответа."
+            fallback = "В проверенном курсе этого пока нет; могу объяснить общую идею без примеров."
+            use_model = False
+    elif move.kind == "START_TOPIC":
+        exercise = memory.get("active_exercise")
+        prompt = exercise.get("prompt_ru") if isinstance(exercise, dict) else None
+        if prompt:
+            prompt = _adapt_exercise_prompt(str(prompt), formal)
+        instruction = "Начни выбранную тему конкретным вопросом из подготовленного упражнения."
+        fallback = (
+            f"Начнём с задания: {prompt}"
+            if prompt
+            else (
+                f"Начнём тему «{topic}». Что вам уже известно об этом?"
+                if formal
+                else f"Начнём тему «{topic}». Что тебе уже известно об этом?"
+            )
+        )
+        use_model = False
+    elif move.kind == "START_EXERCISE":
+        exercise = memory.get("active_exercise")
+        prompt = exercise.get("prompt_ru") if isinstance(exercise, dict) else None
+        if prompt:
+            prompt = _adapt_exercise_prompt(str(prompt), formal)
+        instruction = "Предъяви ученику реальное упражнение дословно, не заменяй его общей фразой."
+        fallback = f"Задание: {prompt}" if prompt else "В этой теме пока нет доступного упражнения."
+        use_model = False
+    elif move.kind == "ACKNOWLEDGE_JAPANESE":
+        analysis = memory.get("japanese_analysis", {})
+        if move.reason == "classified_error_without_verified_recast":
+            label = _ERROR_LABELS_RU.get(str(analysis.get("tag")), "одна языковая деталь")
+            fallback = (
+                f"Вижу возможную трудность: {label}. "
+                "В проверенном курсе пока нет подходящего примера для поправки."
+            )
+        else:
+            fallback = (
+                "Принял вашу японскую фразу. Что вы хотели выразить этим ответом?"
+                if formal
+                else "Принял японскую фразу. Что ты хотел выразить этим ответом?"
+            )
+        instruction = (
+            "Отреагируй на японскую реплику, не повторяй и не исправляй её "
+            "без проверенного варианта."
+        )
+        use_model = False
+    elif move.kind == "CONTINUE":
+        instruction = "Продолжи коротким утверждением по текущей теме, не задавай вопрос."
+        fallback = "Продолжим шаг за шагом."
+    elif move.kind == "ACKNOWLEDGE":
+        instruction = "Коротко и естественно отреагируй на слова ученика."
+        fallback = (
+            "Пожалуйста. На сегодня можно остановиться или продолжить позже."
+            if move.reason == "learner_thanked"
+            else "Хорошо. Продолжу коротко и по теме."
+        )
+        use_model = False
     elif move.kind == "SLOW_DOWN":
         instruction = (
             "Снизь темп, используй больше русского и короткие фразы. Не добавляй японский."
         )
-        fallback = "Давай медленнее. Я буду объяснять по-русски и короткими шагами."
+        fallback = (
+            _FORMAL_SLOW_DOWN_FALLBACKS[0]
+            if formal
+            else "Давай медленнее. Я буду объяснять по-русски и короткими шагами."
+        )
     elif move.kind == "WRAP_UP":
         instruction = "Коротко заверши беседу без выдуманного обещания или воспоминания."
-        fallback = "На сегодня остановимся. В следующий раз продолжим с этой темы."
+        fallback = (
+            "На сегодня остановимся. К теме можно вернуться позже."
+            if formal
+            else "На сегодня остановимся. В следующий раз продолжим с этой темы."
+        )
     elif move.kind == "RECAST":
         instruction = (
             "Предложи сравнить ответ с уже подготовленной проверенной фразой; не создавай японский."
         )
-        fallback = "Сравни свою фразу с проверенным вариантом."
+        fallback = (
+            "Сравните свою фразу с проверенным вариантом."
+            if formal
+            else "Сравни свою фразу с проверенным вариантом."
+        )
     elif move.kind == "EXPLAIN":
         instruction = (
             "Не формулируй новое правило японского и не придумывай исправление. "
             f"Нейтрально отметь повторяющуюся трудность ({weak_hint}) и предложи разобрать "
             "её на проверенном примере."
         )
-        fallback = "Эта трудность повторилась. Давай разберём её на проверенном примере."
+        fallback = (
+            "Эта трудность повторилась. Давайте разберём её на проверенном примере."
+            if formal
+            else "Эта трудность повторилась. Давай разберём её на проверенном примере."
+        )
     elif move.kind == "MICRO_DRILL":
         instruction = "Предложи одно короткое упражнение по уже изученному материалу."
-        fallback = "Давай потренируем один короткий пример."
+        fallback = (
+            "Давайте потренируем один короткий пример."
+            if formal
+            else "Давай потренируем один короткий пример."
+        )
     elif move.kind == "PRAISE_SPECIFIC":
         instruction = (
             "Отметь только конкретное действие или замеченный учеником прогресс, "
             "без пустой похвалы."
         )
-        fallback = "Ты сам заметил, что получилось, — это хороший ориентир."
+        fallback = (
+            _FORMAL_PRAISE_FALLBACKS[0]
+            if formal
+            else "Ты сам заметил, что получилось, — это хороший ориентир."
+        )
     elif move.kind == "JOKE":
         instruction = (
             "Сделай одну очень лёгкую доброжелательную ремарку на русском, не про ошибку ученика."
@@ -321,19 +574,26 @@ def _slot_for_move(
         instruction = (
             "Коротко уточни, что именно осталось непонятным; не добавляй оценку или похвалу."
         )
-        fallback = "Скажи, что именно непонятно, и разберём это спокойно."
+        fallback = (
+            "Скажите, что именно непонятно, и разберём это спокойно."
+            if formal
+            else "Скажи, что именно непонятно, и разберём это спокойно."
+        )
     else:
         instruction = (
-            f"Задай один короткий вопрос для продолжения беседы; учти слабые места: {weak_hint}."
+            f"Задай один короткий вопрос только по выбранной теме «{topic}»; "
+            f"не вводи новых предметов или языковых фактов. Учти слабые места: {weak_hint}."
         )
-        fallback = "Что ты хотел бы обсудить? Можно отвечать коротко."
-    fact_values: tuple[str, ...] = ()
-    fallback_variants: tuple[str, ...] = ()
-    fact_mode = move.kind in {"BACKCHANNEL", "WRAP_UP"}
+        fallback = f"Продолжим тему «{topic}»: что в ней хотелось бы разобрать?"
+        use_model = False
     if move.kind == "BACKCHANNEL":
         if learner_input.strip():
-            fact_values = ("ты написал, что пока не понимаешь",)
-        fallback_variants = _BACKCHANNEL_FALLBACKS
+            fact_values = (
+                "вы написали, что пока не понимаете"
+                if formal
+                else "ты написал, что пока не понимаешь",
+            )
+        fallback_variants = _FORMAL_BACKCHANNEL_FALLBACKS if formal else _BACKCHANNEL_FALLBACKS
         instruction = (
             "Сформулируй естественный короткий ответ только из разрешённых связок и маркеров "
             "переданных фактов. Не делай выводов об освоении или ошибках. "
@@ -357,7 +617,55 @@ def _slot_for_move(
         fact_mode=fact_mode,
         fact_values=fact_values,
         fallback_variants=fallback_variants,
+        use_model=use_model,
     )
+
+
+def _question_facts(
+    learner_input: str,
+    verified_bank: list[dict[str, Any]],
+    grammar_facts: tuple[str, ...],
+) -> tuple[str, ...]:
+    """Resolve question facts only from machine-verified content/catalogue records."""
+    text = learner_input.casefold()
+    japanese_terms = re.findall(r"[\u3040-\u30ff\u3400-\u9fff]+", learner_input)
+    if japanese_terms:
+        for term in japanese_terms:
+            for item in verified_bank:
+                forms = {str(item.get("headword", "")), str(item.get("kana", ""))}
+                forms.update(str(value) for value in item.get("terms", ()))
+                if term in forms and item.get("meaning_ru"):
+                    return (f"слово означает «{item['meaning_ru']}»",)
+    if any(token in text for token in ("は", "が", "частиц", "частица")):
+        return grammar_facts
+    return ()
+
+
+def _pick_topic_exercise(
+    topic_bank: list[dict[str, Any]],
+    due_cards: list[dict[str, Any]],
+    used_ids: set[str],
+) -> dict[str, Any] | None:
+    due_units = {str(card.get("content_id")) for card in due_cards}
+    candidates: list[tuple[int, str, dict[str, Any]]] = []
+    for item in topic_bank:
+        if (
+            item.get("unit_status") != "machine_verified"
+            or item.get("phrase_status") != "machine_verified"
+        ):
+            continue
+        for exercise in item.get("exercises", ()):
+            if (
+                not isinstance(exercise, dict)
+                or not exercise.get("schedule_eligible")
+                or not exercise.get("prompt_ru")
+                or exercise.get("id") in used_ids
+            ):
+                continue
+            priority = 0 if item.get("unit_id") in due_units else 1
+            candidates.append((priority, str(exercise.get("id", "")), exercise))
+    candidates.sort(key=lambda row: (row[0], row[1]))
+    return dict(candidates[0][2]) if candidates else None
 
 
 def _is_topic_decline(text: str) -> bool:
@@ -415,12 +723,29 @@ def run_talk(
     topic_catalog: list[dict[str, Any]] | None = None,
     llm_client: ChatClient | None = None,
 ) -> TalkResult:
-    persona = persona or load_persona()
+    profile = learner.get_profile() or {"current_level": "A0", "preferences": {}}
+    if persona is None:
+        preferences = profile.get("preferences", {})
+        characters = load_characters()
+        character_id = (
+            preferences.get("teacher_persona", "calm-sensei")
+            if isinstance(preferences, dict)
+            else "calm-sensei"
+        )
+        character = characters.get(character_id, characters["calm-sensei"])
+        tuning = preferences.get("teacher_tuning", {}) if isinstance(preferences, dict) else {}
+        persona = compile_character(character, tuning=tuning)
     humor_style = load_humor_style()
     llm = llm_client or (FakeTeacherLLM() if fake_llm else OllamaChatClient(base_url=ollama_url))
-    profile = learner.get_profile() or {"current_level": "A0"}
     level = str(profile.get("current_level", "A0"))
-    state = DirectorState(seed=seed)
+    state = DirectorState(
+        seed=seed,
+        humor_cooldown_turns=int(persona.get("humor_cooldown_turns", 8)),
+        humor_enabled=bool(persona.get("humor_enabled", True)),
+        correction_style=str(persona.get("correction_style", "recast_then_explain")),
+        question_pause_turns=int(persona.get("question_pause_turns", 0)),
+    )
+    formal = persona.get("address_form") == "вы"
     recent_mistakes = learner.list_recent_mistakes(days=14, limit=3)
     weakness_notes = learner.list_memory_notes(limit=3, category="weakness")
     profile_preferences = profile.get("preferences", {})
@@ -473,11 +798,24 @@ def run_talk(
         "displayed_topic_ids": [item["id"] for item in proposals[:3]],
         "selected_topic": proposals[0] if proposals else None,
         "last_topic": proposals[0]["title_ru"] if proposals else None,
+        "topic_just_selected": False,
     }
+    grammar_catalog = {
+        pattern.id: pattern
+        for pattern in load_grammar_catalog()
+        if pattern.id in {"grammar:wa-ga-topic-marker", "grammar:adjacent-wa-ga-particles"}
+    }
+    grammar_facts = ()
+    if grammar_catalog:
+        grammar_facts = (
+            "в текущем A0 нет проверенных машиной примеров контраста частиц; каталог содержит "
+            "только узкую проверку двух соседних частиц и не определяет, какая нужна в предложении",
+        )
     dialogue_history: list[dict[str, str]] = []
     last_humor: str | None = None
     humor_samples: list[dict[str, Any]] = []
     turn_metrics: list[dict[str, Any]] = []
+    recent_teacher_replies: list[str] = []
     session_id = learner.start_session(
         "conversation",
         focus=(f"topic:{proposals[0]['id']}" if proposals else "terminal conversation"),
@@ -490,12 +828,21 @@ def run_talk(
         nonlocal state, turn_count, last_humor
         dialogue_history.append({"role": "learner", "text": learner_input})
         extra_topic_note: Segment | None = None
+        memory["topic_just_selected"] = False
         if state.turn_index > 0 and proposals:
             selected = _choose_topic(learner_input, proposals, memory.get("selected_topic"))
-            if selected is not None and selected["id"] != memory.get("selected_topic", {}).get(
-                "id"
+            explicit_topic = learner_input.strip() in {"1", "2", "3"} or (
+                selected is not None
+                and any(
+                    word in learner_input.casefold()
+                    for word in re.findall(r"[а-яёa-z0-9]{5,}", selected["title_ru"].casefold())
+                )
+            )
+            if selected is not None and (
+                selected["id"] != memory.get("selected_topic", {}).get("id") or explicit_topic
             ):
                 memory["selected_topic"] = selected
+                memory["topic_just_selected"] = True
                 learner.update_session_focus(session_id, f"topic:{selected['id']}")
             elif _is_topic_decline(learner_input):
                 next_topic = next(
@@ -504,6 +851,7 @@ def run_talk(
                 )
                 if next_topic is not None:
                     memory["selected_topic"] = next_topic
+                    memory["topic_just_selected"] = True
                     memory["displayed_topic_ids"].append(next_topic["id"])
                     learner.update_session_focus(session_id, f"topic:{next_topic['id']}")
                     extra_topic_note = Segment(
@@ -532,10 +880,32 @@ def run_talk(
         topic_bank = [
             item for item in memory["verified_bank"] if item["unit_id"] in selected_unit_ids
         ]
-        turn_memory = {**memory, "verified_bank": topic_bank, "japanese_analysis": analysis}
+        if memory.get("topic_just_selected"):
+            used = set(memory.get("used_exercise_ids", []))
+            memory["active_exercise"] = _pick_topic_exercise(topic_bank, due_cards, used)
+            if memory["active_exercise"]:
+                memory.setdefault("used_exercise_ids", []).append(
+                    str(memory["active_exercise"].get("id"))
+                )
+        elif any(
+            token in learner_input.casefold() for token in ("упражнение", "потренируем", "повторим")
+        ):
+            used = set(memory.setdefault("used_exercise_ids", []))
+            memory["active_exercise"] = _pick_topic_exercise(topic_bank, due_cards, used)
+            if memory["active_exercise"]:
+                used.add(str(memory["active_exercise"].get("id")))
+        memory["question_facts"] = _question_facts(
+            learner_input, memory["verified_bank"], grammar_facts
+        )
+        turn_memory = {
+            **memory,
+            "verified_bank": topic_bank,
+            "japanese_analysis": analysis,
+            "grammar_facts": grammar_facts,
+        }
         move = decide(state, learner_input, turn_memory)
         action = move.kind.casefold()
-        slot = _slot_for_move(move, persona, level, memory, learner_input)
+        slot = _slot_for_move(move, persona, level, turn_memory, learner_input)
         humor_state = replace(
             state,
             correction_turn=bool(analysis.get("classified")) or move.kind == "RECAST",
@@ -588,10 +958,115 @@ def run_talk(
             turn_index=state.turn_index,
         )
         segments = compose_turn(plan, llm)
+        adjusted_segments: list[Segment] = []
+        for segment in segments:
+            if segment.lang == "ru" and segment.text in recent_teacher_replies[-8:]:
+                if move.kind == "CONTINUE":
+                    alternatives = _CONTINUE_FALLBACKS
+                elif move.kind == "ACKNOWLEDGE_JAPANESE":
+                    alternatives = _FORMAL_ACK_FALLBACKS if formal else _ACK_FALLBACKS
+                elif move.kind == "ANSWER_QUESTION" and move.facts:
+                    alternatives = (
+                        "По проверенному курсу: " + move.facts[0],
+                        "В учебном банке указано: " + move.facts[0],
+                        "Согласно проверенной записи: " + move.facts[0],
+                        "Проверенная запись сообщает: " + move.facts[0],
+                        "В материале курса отмечено: " + move.facts[0],
+                        "Словарная запись даёт такой смысл: " + move.facts[0],
+                        "Для этой темы зафиксирован факт: " + move.facts[0],
+                        "Источник курса содержит следующее: " + move.facts[0],
+                    )
+                elif move.kind == "ANSWER_QUESTION":
+                    alternatives = (
+                        "В проверенном курсе этого пока нет; могу объяснить "
+                        "общую идею без примеров.",
+                        "Пока не нашёл ответа в проверенном курсе; общую идею "
+                        "могу обсудить без примеров.",
+                        "Подтверждённого ответа в курсе пока нет; общую идею "
+                        "можно обсудить без примеров.",
+                        "В проверенном материале такого факта пока нет; могу объяснить общую идею.",
+                        "Я пока не нашёл этот факт в курсе; могу обсудить общую идею без примеров.",
+                        "Для этого вопроса пока нет проверенного ответа; могу изложить общую идею.",
+                        "В курсе пока нет подтверждения; общую идею могу объяснить "
+                        "отдельно от примеров.",
+                        "Пока нет подходящей проверенной записи; могу обсудить только общую идею.",
+                    )
+                elif move.kind == "BACKCHANNEL":
+                    alternatives = (
+                        _FORMAL_BACKCHANNEL_FALLBACKS if formal else _BACKCHANNEL_FALLBACKS
+                    )
+                elif move.kind == "SLOW_DOWN":
+                    alternatives = _FORMAL_SLOW_DOWN_FALLBACKS if formal else _SLOW_DOWN_FALLBACKS
+                elif move.kind == "PRAISE_SPECIFIC":
+                    alternatives = _FORMAL_PRAISE_FALLBACKS if formal else _PRAISE_FALLBACKS
+                elif move.kind == "CALLBACK":
+                    alternatives = _CALLBACK_FALLBACKS
+                elif move.kind == "EXPLAIN":
+                    alternatives = _EXPLAIN_FALLBACKS
+                elif move.kind == "RECAST":
+                    alternatives = (
+                        (
+                            "Сверьте ответ с вариантом из проверенного банка.",
+                            "Посмотрите, чем ваш вариант отличается от проверенного.",
+                            "Возьмите эту фразу как ориентир для сравнения.",
+                            "Сравним только тот фрагмент, который отмечен проверкой.",
+                            "Остановимся на проверенном варианте и сопоставим его с вашим.",
+                            "Проверьте, как устроен пример из учебного банка.",
+                            "Сосредоточьтесь на одном различии с проверенной фразой.",
+                            "Используйте этот вариант как образец для следующей попытки.",
+                        )
+                        if formal
+                        else (
+                            "Сверь ответ с вариантом из проверенного банка.",
+                            "Посмотри, чем твой вариант отличается от проверенного.",
+                            "Возьми эту фразу как ориентир для сравнения.",
+                            "Сравним только тот фрагмент, который отмечен проверкой.",
+                            "Остановимся на проверенном варианте и сопоставим его с твоим.",
+                            "Проверь, как устроен пример из учебного банка.",
+                            "Сосредоточься на одном различии с проверенной фразой.",
+                            "Используй этот вариант как образец для следующей попытки.",
+                        )
+                    )
+                elif move.kind == "ACKNOWLEDGE":
+                    alternatives = (
+                        _FORMAL_ACK_FALLBACKS
+                        if formal
+                        else (
+                            "Пожалуйста. Продолжим, когда будешь готов.",
+                            "Хорошо, я продолжу коротко и по теме.",
+                            "Принял. Можно двигаться дальше.",
+                            "Рад, что ты уточнил это.",
+                            "Хорошо. Оставим это и продолжим позже.",
+                            "Понял. Не будем торопиться.",
+                            "Принял к сведению. Продолжим спокойно.",
+                            "Хорошо, вернёмся к заданию.",
+                        )
+                    )
+                else:
+                    alternatives = _FORMAL_ASK_FALLBACKS if formal else _ASK_FALLBACKS
+                replacement = next(
+                    (value for value in alternatives if value not in recent_teacher_replies[-8:]),
+                    (
+                        "Перейдём к следующему шагу."
+                        if formal
+                        else "Давай перейдём к следующему шагу."
+                    ),
+                )
+                segment = Segment("ru", replacement, "template", status="fallback")
+            adjusted_segments.append(segment)
+            if segment.lang == "ru":
+                recent_teacher_replies.append(segment.text)
+        segments = adjusted_segments
         turn_metrics.append(
             {
                 "turn_index": state.turn_index,
                 "move": move.kind,
+                "exercise_id": (
+                    memory.get("active_exercise", {}).get("id")
+                    if move.kind in {"START_TOPIC", "START_EXERCISE"}
+                    and isinstance(memory.get("active_exercise"), dict)
+                    else None
+                ),
                 **plan.metrics,
             }
         )
@@ -629,7 +1104,7 @@ def run_talk(
         emit_turn("")
         while True:
             try:
-                learner_input = input_fn("Ты> ")
+                learner_input = input_fn("")
             except EOFError:
                 break
             move = emit_turn(learner_input)
