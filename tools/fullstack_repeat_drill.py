@@ -68,15 +68,38 @@ def downstream_socket_is_closed(downstream_socket) -> bool:
 def iter_upstream_stream_lines(response, downstream_socket):
     """Read decoded NDJSON while also waiting for browser-side disconnects."""
     upstream_socket = response.fp.raw._sock
+    response_buffer = response.fp
     pending = bytearray()
     while True:
-        read_fds = [upstream_socket]
+        # HTTPResponse parses headers through a BufferedReader. The same read
+        # can prefetch body bytes, making the raw socket no longer readable
+        # even though response.read1() already has data waiting in user space.
+        # Peek non-blockingly before select so buffered NDJSON is not delayed
+        # until another network packet (or the inactivity deadline).
+        peek = getattr(response_buffer, "peek", None)
+        buffered = b""
+        if callable(peek):
+            previous_timeout = upstream_socket.gettimeout()
+            try:
+                upstream_socket.setblocking(False)
+                buffered = peek(1) or b""
+            except (TimeoutError, BlockingIOError):
+                buffered = b""
+            except BaseException:
+                try:
+                    upstream_socket.settimeout(previous_timeout)
+                except OSError:
+                    pass
+                raise
+            upstream_socket.settimeout(previous_timeout)
+
+        read_fds = [] if buffered else [upstream_socket]
         if downstream_socket is not None:
             read_fds.append(downstream_socket)
         try:
             exceptional_fds = [downstream_socket] if downstream_socket is not None else []
             readable, _, exceptional = select.select(
-                read_fds, [], exceptional_fds, upstream_socket.gettimeout()
+                read_fds, [], exceptional_fds, 0 if buffered else upstream_socket.gettimeout()
             )
         except (OSError, ValueError) as exc:
             if downstream_socket_is_closed(downstream_socket):
@@ -87,7 +110,7 @@ def iter_upstream_stream_lines(response, downstream_socket):
                 raise OSError("upstream socket descriptor is not selectable") from exc
             raise
 
-        if not readable:
+        if not readable and not buffered:
             raise TimeoutError("upstream stream read timed out")
 
         if downstream_socket is not None and (
@@ -108,7 +131,7 @@ def iter_upstream_stream_lines(response, downstream_socket):
             # The downstream response is Connection: close. Discard pipelined
             # bytes but keep watching for a FIN queued behind those bytes.
 
-        if upstream_socket in readable:
+        if upstream_socket in readable or buffered:
             raw = response.read1(65536)
             if not raw:
                 break

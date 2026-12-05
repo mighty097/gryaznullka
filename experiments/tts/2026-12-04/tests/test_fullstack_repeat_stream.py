@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import http.client
 import json
+import select
 import socket
 import threading
 import time
@@ -223,6 +225,74 @@ def test_upstream_reader_reassembles_partial_ndjson_lines() -> None:
         upstream_peer.shutdown(socket.SHUT_WR)
         lines = list(drill.iter_upstream_stream_lines(Response(), downstream))
         assert lines == [b'{"type":"done","meta":{}}\n']
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_upstream_reader_consumes_http_body_already_buffered_with_headers() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+    upstream.settimeout(0.02)
+    try:
+        upstream_peer.sendall(
+            b"HTTP/1.1 200 OK\r\n"
+            b"Content-Type: application/x-ndjson\r\n"
+            b"Connection: close\r\n\r\n"
+            b'{"type":"chunk","data":"buffered"}\n'
+        )
+        response = http.client.HTTPResponse(upstream, method="POST")
+        response.begin()
+        assert not select.select([upstream], [], [], 0)[0]
+        assert response.fp.peek(1).startswith(b'{"type":"chunk"')
+
+        assert next(drill.iter_upstream_stream_lines(response, downstream)) == (
+            b'{"type":"chunk","data":"buffered"}\n'
+        )
+        assert upstream.gettimeout() == 0.02
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_upstream_reader_nonblocking_peek_preserves_idle_timeout() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+    upstream.settimeout(0.02)
+    try:
+        upstream_peer.sendall(
+            b"HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nConnection: close\r\n\r\n"
+        )
+        response = http.client.HTTPResponse(upstream, method="POST")
+        response.begin()
+        started = time.monotonic()
+        with pytest.raises(TimeoutError, match="upstream stream read timed out"):
+            next(drill.iter_upstream_stream_lines(response, downstream))
+        assert time.monotonic() - started < 0.2
+        assert upstream.gettimeout() == 0.02
+    finally:
+        upstream.close()
+        upstream_peer.close()
+        downstream.close()
+        downstream_peer.close()
+
+
+def test_upstream_reader_still_observes_disconnect_when_body_is_not_buffered() -> None:
+    upstream, upstream_peer = socket.socketpair()
+    downstream, downstream_peer = socket.socketpair()
+    upstream.settimeout(0.5)
+    try:
+        upstream_peer.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\n\r\n")
+        response = http.client.HTTPResponse(upstream, method="POST")
+        response.begin()
+        downstream_peer.shutdown(socket.SHUT_WR)
+        with pytest.raises(drill.DownstreamClientDisconnected):
+            next(drill.iter_upstream_stream_lines(response, downstream))
+        assert upstream.gettimeout() == 0.5
     finally:
         upstream.close()
         upstream_peer.close()
