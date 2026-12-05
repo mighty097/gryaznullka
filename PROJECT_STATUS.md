@@ -13,7 +13,7 @@ The previous snapshot is preserved at [docs/archive/PROJECT_STATUS_2026-12-03.md
 The authoritative product specification is [docs/SPEC.md](docs/SPEC.md).
 
 Latest local verification after content-ID preservation, content provenance hashing, SQLite restore-safety, literal memory-search, Ollama stream validation, tag-search merging, publication-gate regressions, CLI hardening, content-schema v3 compatibility, atomic learner grammar-progress transactions, crash-safe serialized content/dictionary publication, machine verification, topic planning, contextual humor, fact-grounded Russian slots, dialog routing, teacher characters, gated recasts, learner-facing explanations and active-exercise feedback:
-**627 passed, 0 skipped, 0 failed**. The latest targeted backup/restore, LaunchAgent,
+**632 passed, 0 skipped, 0 failed**. The latest targeted backup/restore, LaunchAgent,
 CLI, model-gateway and source-only CI regression set passed **121 tests** before the
 final source-only boundary adjustment; the final public staging command is recorded
 in `PUBLICATION_NOTES.md`.
