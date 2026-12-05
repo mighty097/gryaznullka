@@ -1,0 +1,719 @@
+{
+  "started_at": "2026-12-05T15:51:40.142814+00:00",
+  "finished_at": "2026-12-05T15:52:42.895318+00:00",
+  "model": "qwen3.5:4b",
+  "case_count": 40,
+  "summary": {
+    "first_attempt_failures": 5,
+    "first_attempt_failure_rate": 0.125,
+    "fallback_count_after_retry": 5,
+    "fallback_rate_after_retry": 0.125,
+    "final_slot_failure_rate_after_fallback": 0.0,
+    "max_fallback_rate_target": 0.01
+  },
+  "measurement_scope": "Russian JSON-slot contract only; Japanese snippets were removed from learner prompts. No Japanese correctness, pedagogy, or naturalness scoring.",
+  "runs": [
+    {
+      "id": "read-student",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "wall_time_ms": 3260.699,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "read-school",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1301.385,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-japan",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1619.403,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-university",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 806.252,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-teacher",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 794.226,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-friend",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 787.645,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-taberu-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1411.245,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-nomu-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 894.575,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-iku-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 855.745,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-miru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 868.139,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-suru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 855.756,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-kuru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 973.803,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ha-topic",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1176.736,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ga-subject",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 967.71,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ni-direction",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "wall_time_ms": 2991.893,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "particle-de-location",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "wall_time_ms": 2974.803,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "particle-wo-object",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "wall_time_ms": 2567.187,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "particle-he-direction",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1193.379,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-thanks-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1977.341,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-thanks-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1601.33,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-yes-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1441.338,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-yes-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1413.294,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-cat-kanji",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1430.149,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-school-kana",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1430.462,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-cat-typo",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1432.262,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-polite-conjugation",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1420.39,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-particle-order",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1420.007,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-school-confusion",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1427.403,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-cat-confusion",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1422.579,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-nomu-masu",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1423.466,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-keigo-distinction",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "ValueError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "wall_time_ms": 3650.076,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "honesty-youni-tameni",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1278.666,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-monono",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 2020.469,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-causative-passive",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 2254.175,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-relative-ha-ga",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1967.548,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-apple",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1651.784,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-repeat-same-new-word",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1462.385,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-water",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1411.935,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-cat",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1427.83,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-friend",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "wall_time_ms": 1458.761,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "source": {
+    "benchmark": "eval/benchmark_v1_5.yaml",
+    "benchmark_sha256": "399c61316ce6e0d739cc54c3b05dffbe47c045eea7a7a5cdbb9c60f3e618924c",
+    "baseline": "eval/results/qwen3_5_4b_voice_shortlist_40_20261204.json",
+    "baseline_sha256": "1d93192873277693a3230183467dc320f47e42336c29a8ad1df2a229e9378c7c",
+    "baseline_model": "qwen3.5:4b"
+  }
+}
