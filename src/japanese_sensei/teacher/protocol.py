@@ -503,11 +503,13 @@ def _validated_humor(value: Any, plan: TeacherTurnPlan) -> str | None:
     candidate = " ".join(value.split())
     if len(candidate) > 160 or _sentence_count(candidate) > 1:
         return None
+    if "{" in candidate or "}" in candidate:
+        return None
     if not re.search(r"[а-яё]", candidate, flags=re.IGNORECASE) or re.search(
         r"[a-z]", candidate, flags=re.IGNORECASE
     ):
         return None
-    if _contains_japanese_script(_FACT_MARKER_RE.sub("", candidate)):
+    if _contains_japanese_script(candidate):
         return None
     if plan.previous_humor and candidate.casefold().rstrip(
         ".!?…"

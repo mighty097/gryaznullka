@@ -245,6 +245,7 @@ def test_valid_contextual_humor_is_appended_as_one_optional_russian_segment(tmp_
     [
         "こんにちは",
         "A quick joke about the pond.",
+        "У пруда сегодня настроение {fact:1}.",
         "Первое предложение. Второе предложение.",
         "слишком длинно " * 20,
         "Похоже, у этой темы уже появился первый набросок.",
