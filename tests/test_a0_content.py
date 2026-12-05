@@ -8,6 +8,7 @@ from japanese_sensei.content_builder import build_content, load_content
 from japanese_sensei.content_reader import ContentRepository
 from japanese_sensei.error_tags import ERROR_TAGS
 from japanese_sensei.lesson_engine import ContentCurriculumEngine
+from japanese_sensei.lesson_runner import evaluate_answer_outcome
 
 CONTENT_ROOT = Path(__file__).resolve().parents[1] / "content" / "levels"
 
@@ -34,6 +35,14 @@ def test_a0_starter_set_has_twenty_units_in_three_ordered_modules() -> None:
         "a0-first-words",
     }
     assert sorted({unit.module.sequence for unit in units}) == [10, 20, 30]
+
+
+def test_short_blue_translation_is_a_full_correct_answer():
+    unit = next(item.data for item in load_content(CONTENT_ROOT) if item.data["id"] == "vocab:ao")
+    exercise = next(item for item in unit["exercises"] if item["id"] == "vocab:ao:ex:meaning")
+    assert "синий" in exercise["accept"]
+    assert "синий" not in exercise.get("accept_partial", [])
+    assert evaluate_answer_outcome("синий", exercise["accept"]) == "correct"
 
 
 def test_a0_noun_copula_is_linked_to_curriculum_and_compiled_exercises(tmp_path):

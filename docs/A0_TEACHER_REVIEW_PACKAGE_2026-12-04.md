@@ -504,8 +504,7 @@
 - Kind / skill: `ja_to_ru` / `recall`
 - Mastery eligible: `True`; schedule eligible: `True`
 - Prompt JA: あお
-- Accepted answers: `синий цвет`, `голубой цвет`
-- Partial answers: `синий`
+- Accepted answers: `синий цвет`, `голубой цвет`, `синий`
 - Hint: Вспомни значение слова; пока оно записано только хираганой.
 - Рецензент: проверить естественность формулировки, достаточность контекста и точность границ допустимого ответа.
 

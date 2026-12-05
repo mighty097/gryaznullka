@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-05T17:27:54.529015+00:00",
+  "generated_at": "2026-12-05T20:00:52.272391+00:00",
   "dictionary": "/Users/mighty093/Projects/japanese-sensei/data/dictionaries/jmdict.sqlite",
   "checks": [
     "content_builder_schema_and_references",
@@ -327,7 +327,7 @@
       "type": "vocabulary",
       "level": "A0",
       "status": "machine_verified",
-      "content_hash": "0cbb5eb25ad3fd8a338ee0537b803e1384eb1505051330f8b2d837518ff036d8",
+      "content_hash": "adb41617847ba6924345158cd5596bdfb8c6b39d3b128c08b60ce7dbce07c55e",
       "reasons": [],
       "patterns": [
         {

@@ -56,6 +56,6 @@
 
 - Дата: 2026-12-05
 - Подсистема: roadmap/T5-scope
-- Строка: Scope T5 найден в `AI_DEV_PROMPT_PLAN_2026-12-05.md`, раздел T5 (Library). Выполнить `sensei today` (цель дня, due count, время следующего повтора, прогресс дневной цели и завершения; чтение не пишет в learner DB), двухуровневую лестницу подсказок, исправить `accept_partial` для коротких полных ответов и заменить UI-тег `unclassified` на «причина не определена». Более широкие validator false-positive/false-negative и native review оставить в backlog; не расширять T5 до полного аудита валидатора.
+- Строка: T5 завершён: `sensei today`, read-only daily dashboard, трёхступенчатая лестница подсказок, короткий полный ответ `синий` как `correct`, действительно неполный `цвет` как `partial`, русская метка `unclassified`; полный suite 651 passed, 0 skipped. Вне объёма T5 остаются validator false-positive/false-negative и native review.
 - Источник: `AI_DEV_PROMPT_PLAN_2026-12-05.md` (Library), раздел T5; `IMPLEMENTATION_HANDOFF_2026-12-04_v2.md` (Library), разделы P1 — педагогика и узкие места.
 
