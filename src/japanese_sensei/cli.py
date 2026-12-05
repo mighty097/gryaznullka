@@ -21,6 +21,7 @@ from japanese_sensei.lesson_engine import ContentCurriculumEngine
 from japanese_sensei.lesson_runner import LessonExit, LessonRunner
 from japanese_sensei.model_gateway import ModelGateway, OllamaChatClient
 from japanese_sensei.paths import default_data_dir
+from japanese_sensei.teacher.personas import AXES, compile_character, load_characters
 from japanese_sensei.teacher.talk import load_persona, run_talk
 
 
@@ -177,6 +178,25 @@ def _note_parser(parser: argparse.ArgumentParser) -> None:
     search.add_argument("--limit", type=int, default=5)
 
 
+def _persona_parser(parser: argparse.ArgumentParser) -> None:
+    actions = parser.add_subparsers(dest="persona_action", required=True)
+    list_parser = actions.add_parser("list", help="показать доступные характеры")
+    list_parser.add_argument(
+        "--learner-db", type=Path, default=default_data_dir() / "learner.sqlite"
+    )
+    show = actions.add_parser("show", help="показать настройки характера")
+    show.add_argument("id", nargs="?")
+    show.add_argument("--learner-db", type=Path, default=default_data_dir() / "learner.sqlite")
+    set_parser = actions.add_parser("set", help="выбрать характер")
+    set_parser.add_argument("id")
+    set_parser.add_argument(
+        "--learner-db", type=Path, default=default_data_dir() / "learner.sqlite"
+    )
+    tune = actions.add_parser("tune", help="изменить одну ось характера: axis=0..4")
+    tune.add_argument("assignment")
+    tune.add_argument("--learner-db", type=Path, default=default_data_dir() / "learner.sqlite")
+
+
 def _error_review_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--content-db",
@@ -248,6 +268,8 @@ def main(
     _profile_parser(profile_parser)
     note_parser = subparsers.add_parser("note", help="управлять заметками для учителя")
     _note_parser(note_parser)
+    persona_parser = subparsers.add_parser("persona", help="настроить характер учителя")
+    _persona_parser(persona_parser)
     status_parser = subparsers.add_parser("status", help="показать состояние обучения")
     status_parser.add_argument(
         "--learner-db", type=Path, default=default_data_dir() / "learner.sqlite"
@@ -256,6 +278,81 @@ def main(
     subparsers.add_parser("build", help="собрать словарь и учебный контент")
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(raw_argv)
+
+    if args.command == "persona":
+        database = None
+        learner = None
+        try:
+            characters = load_characters()
+            if args.persona_action == "list":
+                profile = None
+                active_id = None
+                if args.learner_db.is_file():
+                    database = Database(args.learner_db)
+                    learner = LearnerStore(database)
+                    profile = learner.get_profile()
+                    preferences = profile.get("preferences", {}) if profile else {}
+                    active_id = (
+                        preferences.get("teacher_persona")
+                        if isinstance(preferences, dict)
+                        else None
+                    )
+                for character_id, character in characters.items():
+                    suffix = " (выбран)" if character_id == active_id else ""
+                    output_fn(f"{character_id} — {character['name']}{suffix}")
+                return 0
+
+            database = Database(args.learner_db)
+            learner = LearnerStore(database)
+            profile = learner.get_profile() or {"preferences": {}}
+            preferences = dict(profile.get("preferences", {}))
+            active_id = preferences.get("teacher_persona", "calm-sensei")
+            if args.persona_action == "set":
+                if args.id not in characters:
+                    raise ValueError(f"Unknown teacher character: {args.id}")
+                preferences["teacher_persona"] = args.id
+                preferences["teacher_tuning"] = {}
+                learner.update_profile(preferences=preferences)
+                output_fn(f"Характер выбран: {characters[args.id]['name']}.")
+                return 0
+            if args.persona_action == "tune":
+                axis, separator, raw_value = args.assignment.partition("=")
+                if not separator or axis not in AXES or not raw_value.isdigit():
+                    raise ValueError("Используй формат axis=0..4 и одну из шести осей")
+                value = int(raw_value)
+                if not 0 <= value <= 4:
+                    raise ValueError("Значение оси должно быть от 0 до 4")
+                tuning = dict(preferences.get("teacher_tuning", {}))
+                tuning[axis] = value
+                preferences["teacher_tuning"] = tuning
+                learner.update_profile(preferences=preferences)
+                output_fn(f"Настройка сохранена: {axis}={value}.")
+                return 0
+            character_id = args.id or active_id
+            if character_id not in characters:
+                raise ValueError(f"Unknown teacher character: {character_id}")
+            compiled = compile_character(
+                characters[character_id],
+                tuning=preferences.get("teacher_tuning", {}) if character_id == active_id else {},
+            )
+            output_fn(f"{compiled['name']} ({character_id})")
+            output_fn(
+                "Оси: " + ", ".join(f"{key}={value}" for key, value in compiled["axes"].items())
+            )
+            output_fn(f"Обращение: {compiled['address_form']}")
+            output_fn(f"Поправка: {compiled['correction_style']}")
+            output_fn(f"Интервал юмора: {compiled['humor_cooldown_turns']} ходов")
+            output_fn(f"Пауза между вопросами: {compiled['question_pause_turns']} ходов")
+            output_fn("Доля русского A0: " + str(compiled["language_mix"]["A0"]["ru"]))
+            return 0
+        except (OSError, sqlite3.Error, RuntimeError, ValueError, KeyError) as exc:
+            output_fn(f"Ошибка настройки характера: {exc}")
+            return 2
+        finally:
+            if learner is not None:
+                learner.close()
+            elif database is not None:
+                database.close()
 
     if args.command == "init":
         try:
@@ -388,6 +485,11 @@ def main(
                                 "phrase_status": "machine_verified",
                                 "ja": pattern["ja"],
                                 "grammar_pattern_id": pattern.get("grammar_pattern_id"),
+                                "headword": source_unit.data.get("headword", ""),
+                                "kana": source_unit.data.get("kana", ""),
+                                "meaning_ru": source_unit.data.get("meaning_ru", ""),
+                                "explanation_ru": source_unit.data.get("explanation_ru", ""),
+                                "exercises": source_unit.data.get("exercises", []),
                                 "terms": sorted(phrase_terms),
                             }
                         )
@@ -412,7 +514,7 @@ def main(
                 if known_terms and args.dictionary_db.is_file():
                     dictionary = DictionaryRepository(args.dictionary_db)
                     validator = JapaneseValidator(dictionary)
-            persona = load_persona(args.persona)
+            persona = load_persona(args.persona) if args.persona else None
             result = run_talk(
                 learner,
                 input_fn=input_fn,
