@@ -31,7 +31,7 @@
 
 - Дата: 2026-12-05
 - Подсистема: teacher/russian-slot-semantics
-- Строка: T4 заменил одиночные BACKCHANNEL/WRAP_UP шаблоны на model-formulated fact slots с `{fact:N}`, закрытым набором связок и дословной подстановкой; при провале — пул из пяти вариантов на каждый ход. 100 симуляций дали все пять формулировок. В live 20 BACKCHANNEL был отклонён из-за двух предложений, WRAP_UP — из-за слов вне fact/connective allowlist; безопасные пулы сработали, неподтверждённого mastery claim не было. Свободные ASK/EXPLAIN/PRAISE слоты всё ещё часто дают placeholder или нарушают длину/число предложений; live-прогон показал повторяющиеся fallback. Не ослаблять контракт; продолжить улучшение prompt/slot quality отдельно.
+- Строка: T4b устранил свободный повторяющийся ASK: общий вопрос теперь привязан к выбранной теме и выдаётся кодом; добавлены анти-повтор и ANSWER_QUESTION с marker-only фактами. В live Qwen 3.5 4B два прямых ответа прошли с первой попытки и без fallback. BACKCHANNEL/WRAP_UP в live всё ещё нарушают slot contract и переходят к безопасным fallback; EXPLAIN/PRAISE остаются отдельными свободными слотами и требуют самостоятельной оценки качества. Не ослаблять контракт.
 - Источник: `eval/results/humor_samples_2026-12-05.md`, `src/japanese_sensei/teacher/protocol.py`, `tests/test_teacher_protocol.py`.
 
 - Дата: 2026-12-05
