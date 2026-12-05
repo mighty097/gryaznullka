@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated_at": "2026-12-05T17:08:57.889780+00:00",
+  "generated_at": "2026-12-05T17:27:54.529015+00:00",
   "dictionary": "/Users/mighty093/Projects/japanese-sensei/data/dictionaries/jmdict.sqlite",
   "checks": [
     "content_builder_schema_and_references",
@@ -38,6 +38,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -64,6 +65,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -90,6 +92,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -116,6 +119,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -142,6 +146,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -168,6 +173,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -194,6 +200,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -220,6 +227,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -246,6 +254,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -272,6 +281,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -298,6 +308,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -324,6 +335,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -350,6 +362,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -376,6 +389,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -402,6 +416,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -428,6 +443,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -454,6 +470,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -482,6 +499,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -508,6 +526,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,
@@ -534,6 +553,7 @@
           "status": "machine_verified",
           "reasons": [],
           "checks": {
+            "unidic_unknown_tokens": true,
             "validator": true,
             "jmdict": true,
             "unidic_reading": true,

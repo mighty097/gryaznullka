@@ -147,6 +147,7 @@ def _stamp_yaml(path: Path, unit_result: dict[str, Any], report_date: str) -> No
         "",
         raw_text,
     )
+    raw_text = re.sub(r"\n{4,}", "\n\n\n", raw_text)
 
     def replace_pattern(match: re.Match[str]) -> str:
         block = next(stamp_blocks)
