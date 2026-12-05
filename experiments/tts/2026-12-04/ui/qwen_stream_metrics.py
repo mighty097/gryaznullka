@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import traceback
+
 
 def codec_token_counts(parts: list[object]) -> list[int] | None:
     """Return exact per-part GenerationResult token counts when all are available."""
@@ -12,3 +14,8 @@ def codec_token_counts(parts: list[object]) -> list[int] | None:
             return None
         counts.append(value)
     return counts
+
+
+def exception_traceback(exc: BaseException) -> str:
+    """Format the original worker exception for its private stderr log."""
+    return "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))

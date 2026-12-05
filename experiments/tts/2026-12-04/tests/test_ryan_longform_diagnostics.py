@@ -36,6 +36,16 @@ def test_worker_stream_metrics_preserve_zero_and_chunk_boundaries() -> None:
     assert sum(METRICS.codec_token_counts(parts) or []) == 6
 
 
+def test_worker_exception_traceback_retains_original_diagnostic_context() -> None:
+    try:
+        raise TimeoutError("synthetic MLX stream timeout")
+    except TimeoutError as exc:
+        rendered = METRICS.exception_traceback(exc)
+
+    assert "TimeoutError: synthetic MLX stream timeout" in rendered
+    assert "test_worker_exception_traceback_retains_original_diagnostic_context" in rendered
+
+
 def test_ryan_tail_token_count_and_eos_budget_are_reproducible() -> None:
     benchmark = json.loads(
         (EXPERIMENT / "reports/qwen06b-longform-serena-ryan-2026-12-05.json").read_text(
