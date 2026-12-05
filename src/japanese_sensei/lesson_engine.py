@@ -375,4 +375,4 @@ class ContentCurriculumEngine:
         if unit["metadata"].get("retired", False) and not allow_retired:
             return False
         status = unit["metadata"].get("publication_status", "draft_unverified")
-        return status == "published" or include_drafts
+        return status in {"machine_verified", "published"} or include_drafts

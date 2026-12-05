@@ -72,6 +72,65 @@ def test_due_card_query_uses_bounded_composite_index(learner):
     assert "SEARCH cards" in details
 
 
+def test_today_dashboard_is_read_only_and_reports_due_next_review_and_progress(learner):
+    now = datetime.now().astimezone()
+    session_id = learner.start_session("lesson", focus="topic:daily-test")
+    first = learner.record_attempt(
+        session_id=session_id,
+        content_id="kana:dashboard-a",
+        exercise_id="kana:dashboard-a:write",
+        skill="write",
+        prompt="Запиши знак.",
+        answer="あ",
+        outcome="correct",
+        schedule_rating=3,
+    )
+    second = learner.record_attempt(
+        session_id=session_id,
+        content_id="kana:dashboard-i",
+        exercise_id="kana:dashboard-i:write",
+        skill="write",
+        prompt="Запиши знак.",
+        answer="い",
+        outcome="correct",
+        schedule_rating=3,
+    )
+    with learner.connection:
+        learner.connection.execute(
+            "UPDATE cards SET due = ? WHERE id = ?",
+            ((now - timedelta(minutes=1)).astimezone(UTC).isoformat(), first["card_id"]),
+        )
+        learner.connection.execute(
+            "UPDATE cards SET due = ? WHERE id = ?",
+            ((now + timedelta(hours=2)).astimezone(UTC).isoformat(), second["card_id"]),
+        )
+    learner.finish_session(session_id)
+    before = (
+        learner.connection.execute("SELECT COUNT(*) FROM attempts").fetchone()[0],
+        learner.connection.execute("SELECT COUNT(*) FROM learning_sessions").fetchone()[0],
+    )
+
+    dashboard = learner.get_today_dashboard(now)
+
+    after = (
+        learner.connection.execute("SELECT COUNT(*) FROM attempts").fetchone()[0],
+        learner.connection.execute("SELECT COUNT(*) FROM learning_sessions").fetchone()[0],
+    )
+    assert before == after == (2, 1)
+    assert dashboard["due_cards"] == 1
+    assert dashboard["next_review_at"] == (now + timedelta(hours=2)).astimezone(UTC).isoformat()
+    assert dashboard["attempts_today"] == 2
+    assert dashboard["exercises_today"] == 2
+    assert dashboard["sessions_today"] == 1
+    assert dashboard["completed_sessions_today"] == 1
+
+
+def test_recent_topic_history_includes_daily_lesson_sessions(learner):
+    session_id = learner.start_session("lesson", focus="topic:topic:voice-listening")
+    learner.finish_session(session_id)
+    assert learner.list_recent_topic_ids(limit=3) == ["topic:voice-listening"]
+
+
 def test_incorrect_answer_does_not_unlock_prerequisite(learner):
     session_id = learner.start_session()
     learner.record_attempt(

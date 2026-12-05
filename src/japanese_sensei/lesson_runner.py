@@ -9,6 +9,7 @@ import time
 import unicodedata
 from collections import Counter
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -21,8 +22,179 @@ from japanese_sensei.lesson_engine import (
     skill_for_exercise,
 )
 from japanese_sensei.model_gateway import ModelFeedback, ModelGateway, TeacherTurn
+from japanese_sensei.teacher.director import DirectorState, advance_state, decide
+from japanese_sensei.teacher.topics import load_topics, propose_topics
 
 FAST_REVIEW_EASY_THRESHOLD_MS = 3_000
+
+_MISTAKE_LABELS_RU = {
+    "particle": "частицы",
+    "conjugation": "формы глаголов",
+    "reading": "чтение",
+    "script": "письмо и знаки",
+    "vocab-confusion": "различение слов",
+    "word-order": "порядок слов",
+    "politeness": "вежливые формы",
+    "listening": "восприятие на слух",
+    "unclassified": "причина пока не определена",
+}
+
+
+def _answer_values(values: list[Any]) -> list[str]:
+    result: list[str] = []
+    for value in values:
+        candidates = (
+            [value.get("text", ""), *value.get("variants", [])]
+            if isinstance(value, dict)
+            else [value]
+        )
+        result.extend(str(candidate).strip() for candidate in candidates if str(candidate).strip())
+    return result
+
+
+def _mark_japanese_hint_status(value: str, unit: dict[str, Any] | None) -> str:
+    if re.search(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]", value):
+        status = (unit or {}).get("metadata", {}).get("publication_status", "draft_unverified")
+        label = (
+            "проверено машиной"
+            if status == "machine_verified"
+            else "проверено"
+            if status == "published"
+            else "черновик, не проверено"
+        )
+        return f"{value} ({label})"
+    return value
+
+
+def _hint_for_level(
+    exercise: dict[str, Any],
+    level: int,
+    unit: dict[str, Any] | None = None,
+    *,
+    verified_distractor: str | None = None,
+) -> str:
+    """Build a progressively stronger hint without asking a model to invent facts."""
+    if level == 1:
+        kind = str(exercise.get("kind", ""))
+        if unit is not None and unit.get("type") == "kana":
+            return "Сначала вспомни ряд и первый звук, который обозначает знак."
+        if unit is not None and unit.get("type") == "vocabulary":
+            meaning = str(unit.get("meaning_ru", "")).casefold()
+            semantic_hints = (
+                (("цвет", "синий", "голубой"), "Сначала определи категорию: это название цвета."),
+                (
+                    ("лицо", "голова", "рука", "нога", "глаз"),
+                    "Сначала определи категорию: это часть тела.",
+                ),
+                (("слушать", "слышать"), "Это действие, связанное с восприятием звуков."),
+                (("голос",), "Это то, что человек слышит, когда кто-то говорит."),
+                (("звук",), "Это то, что можно услышать."),
+                (
+                    ("дерево", "древесина"),
+                    "Это растение со стволом и ветвями или материал из него.",
+                ),
+                (("дом", "жилище"), "Это место, где люди живут."),
+                (("верх", "наверху"), "Это положение выше другой точки или предмета."),
+                (("пруд", "водоём"), "Это небольшой водоём со стоячей водой."),
+                (("рисунок", "картина"), "Это изображение, созданное линиями или красками."),
+                (
+                    ("любовь", "симпатия"),
+                    "Это чувство тёплого отношения к кому-либо или чему-либо.",
+                ),
+            )
+            for signals, hint in semantic_hints:
+                if any(signal in meaning for signal in signals):
+                    return hint
+            authored = str(exercise.get("hint_ru", "")).strip()
+            if authored and re.search(r"вспомни значение слова|подумай ещё раз", authored, re.I):
+                return "Сначала определи, обозначает ли слово предмет, действие, чувство или место."
+            if authored and not re.search(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]", authored):
+                return authored
+            return "Сначала определи, обозначает ли слово предмет, действие, чувство или место."
+        if kind in {"sound_ru_to_kana", "identify_kana", "copy_kana", "spell_kana"}:
+            return "Сначала вспомни ряд и первый звук, который обозначает знак."
+        authored = str(exercise.get("hint_ru", "")).strip()
+        if authored and re.search(r"вспомни значение слова|подумай ещё раз", authored, re.I):
+            return "Сначала определи, обозначает ли слово предмет, действие, чувство или место."
+        if authored and not re.search(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]", authored):
+            return authored
+        return "Сначала определи, что именно нужно назвать: значение, чтение или запись."
+
+    authored = str(exercise.get("hint_2_ru", "")).strip()
+    if authored and not re.search(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]", authored):
+        return authored
+    accepted = _answer_values(exercise.get("accept", []))
+    normalized_accepted = {normalize_answer(value) for value in accepted}
+    choices = _answer_values(exercise.get("choices", []))
+    if choices and accepted:
+        correct = next(
+            (
+                choice
+                for choice in choices
+                if normalize_answer(choice) in {normalize_answer(value) for value in accepted}
+            ),
+            accepted[0],
+        )
+        distractor = next(
+            (choice for choice in choices if normalize_answer(choice) != normalize_answer(correct)),
+            None,
+        )
+        if distractor:
+            return _mark_japanese_hint_status(
+                f"Подсказка 2: выбери между «{correct}» и «{distractor}».", unit
+            )
+    if unit is not None:
+        mistakes = unit.get("common_mistakes", ())
+        match_values = [
+            str(value).strip()
+            for mistake in mistakes
+            if isinstance(mistake, dict)
+            for value in mistake.get("match", ())
+            if str(value).strip()
+        ]
+        wrong_values = [
+            str(mistake.get("wrong", "")).strip()
+            for mistake in mistakes
+            if isinstance(mistake, dict) and str(mistake.get("wrong", "")).strip()
+        ]
+        distractor = next(
+            (
+                value
+                for value in (*match_values, *wrong_values)
+                if normalize_answer(value) not in normalized_accepted
+            ),
+            None,
+        )
+        if (
+            unit.get("type") == "kana"
+            and match_values
+            and exercise.get("kind") == "kana_to_sound_ru"
+        ):
+            meaning = str(unit.get("meaning_ru", ""))
+            sound = re.sub(r"^звук\s+", "", meaning, flags=re.IGNORECASE).strip(" .;,")
+            distractor = next(
+                (
+                    value
+                    for value in match_values
+                    if normalize_answer(value) not in normalized_accepted
+                ),
+                None,
+            )
+            if sound and distractor and normalize_answer(sound) not in normalized_accepted:
+                return f"Подсказка 2: выбери звук «{sound}» или «{distractor}»."
+        if distractor and exercise.get("kind") == "ja_to_ru" and accepted:
+            return f"Подсказка 2: выбери между «{accepted[0]}» и «{distractor}»."
+    if accepted and verified_distractor:
+        return _mark_japanese_hint_status(
+            f"Подсказка 2: выбери между «{accepted[0]}» и «{verified_distractor}».", unit
+        )
+    if accepted:
+        answer = accepted[0]
+        first = answer[0]
+        return _mark_japanese_hint_status(
+            f"Подсказка 2: ответ начинается со знака или буквы «{first}».", unit
+        )
+    return "Подсказка 2: вернись к формулировке задания и найди в ней главный ориентир."
 
 
 def _ordered_choices(choices: list[str], session_id: str, exercise_id: str) -> list[str]:
@@ -41,6 +213,20 @@ def _resolve_choice(answer: str, choices: list[str]) -> str:
         return answer
     index = int(match.group(1)) - 1
     return choices[index] if 0 <= index < len(choices) else answer
+
+
+def _display_verified_answer(value: str, unit: dict[str, Any]) -> str:
+    if re.search(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]", value):
+        status = unit.get("metadata", {}).get("publication_status", "draft_unverified")
+        label = (
+            "проверено машиной"
+            if status == "machine_verified"
+            else "проверено"
+            if status == "published"
+            else "черновик, не проверено"
+        )
+        return f"{value} ({label})"
+    return value
 
 
 def _exercise_content_id(unit: dict[str, Any], exercise: dict[str, Any]) -> str:
@@ -352,16 +538,26 @@ class LessonRunner:
         *,
         max_new_units: int = 1,
         max_exercises: int = 4,
+        max_warmup_reviews: int = 5,
+        max_total_exercises: int | None = None,
+        daily_topics: list[dict[str, Any]] | None = None,
+        daily_fake_llm: bool = False,
+        seed: int = 1,
     ) -> bool:
         if max_new_units not in {1, 2, 3}:
             raise ValueError("max_new_units must be between 1 and 3")
         if max_exercises not in {4, 5, 6}:
             raise ValueError("max_exercises must be between 4 and 6")
+        if not 1 <= max_warmup_reviews <= 5:
+            raise ValueError("max_warmup_reviews must be between 1 and 5")
+        if max_total_exercises is not None and not 3 <= max_total_exercises <= 5:
+            raise ValueError("max_total_exercises must be between 3 and 5")
         plan = self.engine.plan_lesson(
             level=level,
             include_drafts=include_drafts,
             max_new_units=max_new_units,
             max_exercises=max_exercises,
+            max_warmup_reviews=max_warmup_reviews,
         )
         if plan is None:
             self.output(
@@ -370,20 +566,88 @@ class LessonRunner:
             )
             return False
 
-        is_lesson = bool(plan.new_units)
-        first_unit = plan.new_units[0].unit if is_lesson else plan.reviews[0].unit
+        if max_total_exercises is not None:
+            reviews = list(plan.reviews[:max_total_exercises])
+            remaining = max_total_exercises - len(reviews)
+            new_units = []
+            if len(reviews) < 3 and remaining > 0:
+                for selection in plan.new_units:
+                    exercises = list(selection.exercises or (selection.exercise,))[:remaining]
+                    if not exercises:
+                        continue
+                    new_units.append(
+                        replace(selection, exercise=exercises[0], exercises=tuple(exercises))
+                    )
+                    remaining -= len(exercises)
+                    if remaining <= 0:
+                        break
+            plan = replace(plan, reviews=tuple(reviews), new_units=tuple(new_units))
+
+        is_daily = daily_topics is not None
+        is_lesson = bool(plan.new_units) or is_daily
+        first_unit = plan.new_units[0].unit if plan.new_units else plan.reviews[0].unit
         session_id = self.learner.start_session(
             session_type="lesson" if is_lesson else "review",
-            focus=first_unit["id"],
-            model_provider="ollama" if self.model_gateway is not None else "",
-            model_name=self.model_name or "",
+            focus=(f"topic:{daily_topics[0]['id']}" if daily_topics else first_unit["id"]),
+            model_provider=(
+                "fake"
+                if is_daily and daily_fake_llm
+                else "ollama"
+                if self.model_gateway is not None
+                else ""
+            ),
+            model_name=("fake-llm" if is_daily and daily_fake_llm else self.model_name or ""),
         )
         unit_ids: list[str] = []
         reviewed_cards: list[int] = []
         exercise_count = 0
         primary_exercise_count = 0
+        daily_exercise_count = 0
         deferred_exercises: list[tuple[LessonSelection, dict[str, Any], int, int]] = []
+        daily_state = DirectorState(seed=seed, turn_index=1)
+        daily_turn_index = 0
+        daily_interludes_enabled = is_daily
         try:
+            if is_daily:
+                selected_topic, daily_turn_index = self._open_daily_session(
+                    session_id,
+                    daily_topics,
+                    fallback_title=first_unit["title_ru"],
+                    fallback_unit_id=first_unit["id"],
+                    seed=seed,
+                )
+                self.learner.update_session_focus(session_id, f"topic:{selected_topic['id']}")
+                selected_unit_ids = set(selected_topic.get("unit_ids", []))
+                selected_grammar_ids = set(selected_topic.get("grammar_ids", []))
+                if selected_unit_ids or selected_grammar_ids:
+                    selected_new_units = []
+                    for selection in plan.new_units:
+                        exercises = selection.exercises or (selection.exercise,)
+                        if selection.unit["id"] in selected_unit_ids:
+                            selected_new_units.append(selection)
+                            continue
+                        matching_exercises = tuple(
+                            exercise
+                            for exercise in exercises
+                            if exercise.get("grammar_pattern_id") in selected_grammar_ids
+                        )
+                        if matching_exercises:
+                            selected_new_units.append(
+                                replace(
+                                    selection,
+                                    exercise=matching_exercises[0],
+                                    exercises=matching_exercises,
+                                )
+                            )
+                    if selected_new_units or plan.reviews:
+                        plan = replace(plan, new_units=tuple(selected_new_units))
+                daily_state, daily_turn_index, daily_interludes_enabled = self._daily_exchange(
+                    session_id,
+                    daily_turn_index,
+                    f"Что тебе уже знакомо в теме «{selected_topic['title_ru']}»?",
+                    daily_state,
+                    selected_topic["title_ru"],
+                )
             # Due cards are a short warm-up, not a reason to postpone new material.
             for review_index, selection in enumerate(plan.reviews, start=1):
                 unit = selection.unit
@@ -403,9 +667,17 @@ class LessonRunner:
                     selection.exercise,
                     review_index,
                     len(plan.reviews),
+                    prior_hint_level=self.learner.last_attempt_hint_level(
+                        _exercise_content_id(unit, selection.exercise), selection.exercise["id"]
+                    ),
                 )
                 exercise_count += 1
-                if needs_deferred_review and selection.exercise.get("mastery_eligible", True):
+                if is_daily:
+                    daily_exercise_count += 1
+                    primary_exercise_count += 1
+                if needs_deferred_review and selection.exercise.get(
+                    "schedule_eligible", selection.exercise.get("mastery_eligible", True)
+                ):
                     deferred_exercises.append(
                         (
                             selection,
@@ -421,6 +693,14 @@ class LessonRunner:
                     deferred_exercises, session_id, primary_exercise_count
                 )
                 exercise_count += completed_deferred
+                if is_daily and daily_interludes_enabled and daily_exercise_count % 2 == 0:
+                    daily_state, daily_turn_index, daily_interludes_enabled = self._daily_exchange(
+                        session_id,
+                        daily_turn_index,
+                        "Какое из последних заданий было понятнее и почему?",
+                        daily_state,
+                        selected_topic["title_ru"],
+                    )
 
             new_exercise_index = 0
             for selection in plan.new_units:
@@ -458,8 +738,12 @@ class LessonRunner:
                         max_exercises,
                     )
                     primary_exercise_count += 1
+                    if is_daily:
+                        daily_exercise_count += 1
                     exercise_count += 1
-                    if needs_deferred_review and exercise.get("mastery_eligible", True):
+                    if needs_deferred_review and exercise.get(
+                        "schedule_eligible", exercise.get("mastery_eligible", True)
+                    ):
                         deferred_exercises.append(
                             (
                                 selection,
@@ -474,6 +758,16 @@ class LessonRunner:
                         deferred_exercises, session_id, primary_exercise_count
                     )
                     exercise_count += completed_deferred
+                    if is_daily and daily_interludes_enabled and daily_exercise_count % 2 == 0:
+                        daily_state, daily_turn_index, daily_interludes_enabled = (
+                            self._daily_exchange(
+                                session_id,
+                                daily_turn_index,
+                                "Что из этой темы теперь вспоминается легче?",
+                                daily_state,
+                                selected_topic["title_ru"],
+                            )
+                        )
 
             # A failed task is only retried after at least two other primary
             # exercises. If the lesson ends sooner, its Again schedule brings
@@ -497,7 +791,7 @@ class LessonRunner:
             self.learner.finish_session(session_id, summary=summary)
         if not is_lesson:
             self.output(f"\nПовторение завершено: {len(reviewed_cards)} карточек.")
-        else:
+        if is_lesson:
             self._save_lesson_recap(
                 session_id,
                 level=level,
@@ -507,6 +801,252 @@ class LessonRunner:
                 warmup_cards=len(reviewed_cards),
             )
         return True
+
+    def run_today(
+        self,
+        level: str = "A0",
+        include_drafts: bool = False,
+        *,
+        minutes: int = 15,
+        seed: int = 1,
+        fake_llm: bool = False,
+    ) -> bool:
+        """Run one bounded daily lesson with T3 topic proposals and Director interludes."""
+        if not 5 <= minutes <= 60:
+            raise ValueError("minutes must be between 5 and 60")
+        preview = self.engine.plan_lesson(
+            level=level,
+            include_drafts=include_drafts,
+            max_new_units=1,
+            max_exercises=4,
+            max_warmup_reviews=5,
+        )
+        if preview is None:
+            self.output(
+                f"Для уровня {level} сейчас нет доступных опубликованных материалов "
+                "или карточек к повторению."
+            )
+            return False
+        exercise_target = 3 if minutes <= 10 else 4 if minutes <= 20 else 5
+        if len(preview.reviews) >= 3:
+            topic_selections = preview.reviews[:exercise_target]
+        elif preview.new_units:
+            topic_selections = preview.new_units
+        else:
+            topic_selections = preview.reviews
+        eligible_unit_ids = {selection.unit["id"] for selection in topic_selections}
+        eligible_grammar_ids = set()
+        for selection in topic_selections:
+            exercises = selection.exercises or (selection.exercise,)
+            if selection in preview.new_units and len(preview.reviews) < 3:
+                exercises = exercises[: max(0, exercise_target - len(preview.reviews))]
+            eligible_grammar_ids.update(
+                exercise["grammar_pattern_id"]
+                for exercise in exercises
+                if exercise.get("grammar_pattern_id")
+            )
+        profile = self.learner.get_profile()
+        preferences = profile.get("preferences", {}) if profile else {}
+        interests = (
+            preferences.get("interest_tags", preferences.get("interests", []))
+            if isinstance(preferences, dict)
+            else []
+        )
+        available_unit_ids = set()
+        for module in self.engine.content.list_modules(level):
+            for unit in self.engine.content.list_units(module["id"]):
+                if unit["metadata"].get("publication_status") in {
+                    "machine_verified",
+                    "published",
+                }:
+                    available_unit_ids.add(unit["id"])
+        due_cards = self.learner.list_due_cards(limit=100)
+        mistakes = self.learner.list_recent_mistakes(days=14, limit=100)
+        proposals = [
+            item.as_dict()
+            for item in propose_topics(
+                {
+                    "level": level,
+                    "available_unit_ids": available_unit_ids,
+                    "known_unit_ids": {
+                        row["content_id"]
+                        for row in self.learner.connection.execute(
+                            "SELECT DISTINCT content_id FROM cards"
+                        )
+                    },
+                    "due_ids": {row["content_id"] for row in due_cards},
+                    "weak_spots": [row["tag"] for row in mistakes],
+                    "weak_grammar_ids": {
+                        row["content_id"]
+                        for row in mistakes
+                        if str(row["content_id"]).startswith("grammar:")
+                    },
+                    "interest_tags": interests if isinstance(interests, list) else [],
+                    "recent_topic_ids": self.learner.list_recent_topic_ids(limit=3),
+                    "seed": seed,
+                },
+                k=3,
+                topics=load_topics(),
+            )
+        ]
+        proposals = [
+            proposal
+            for proposal in proposals
+            if eligible_unit_ids.intersection(set(proposal.get("unit_ids", [])))
+            or eligible_grammar_ids.intersection(set(proposal.get("grammar_ids", [])))
+        ]
+        self.output(f"\nЕжедневное занятие · {minutes} минут")
+        before = self.learner.get_today_dashboard()
+        self.output(f"Цель дня: {exercise_target} коротких упражнения примерно за {minutes} минут.")
+        self.output(f"Карточек FSRS к повторению сейчас: {before['due_cards']}.")
+        self.output(
+            "Ближайшее повторение: " + self._format_next_review(before["next_review_at"]) + "."
+        )
+        self.output(
+            f"Прогресс дневной цели до занятия: "
+            f"{min(before['exercises_today'], exercise_target)}/{exercise_target} упражнений."
+        )
+        completed = self.run_once(
+            level=level,
+            include_drafts=include_drafts,
+            max_new_units=1,
+            max_exercises=4 if exercise_target <= 4 else 5,
+            max_warmup_reviews=5,
+            max_total_exercises=exercise_target,
+            daily_topics=proposals,
+            daily_fake_llm=fake_llm,
+            seed=seed,
+        )
+        after = self.learner.get_today_dashboard()
+        progress = min(after["exercises_today"], exercise_target)
+        self.output(f"Прогресс дневной цели: {progress}/{exercise_target} упражнений.")
+        self.output(
+            "Цель дня выполнена."
+            if progress >= exercise_target
+            else "Цель дня пока не завершена; продолжим в следующей сессии."
+        )
+        self.output(
+            f"Сессий завершено сегодня: {after['completed_sessions_today']} "
+            f"из {after['sessions_today']}."
+        )
+        return completed
+
+    @staticmethod
+    def _format_next_review(value: str | None) -> str:
+        if value is None:
+            return "пока не назначено"
+        try:
+            due = datetime.fromisoformat(value).astimezone()
+        except ValueError:
+            return "время пока недоступно"
+        return due.strftime("%d.%m.%Y %H:%M")
+
+    def _open_daily_session(
+        self,
+        session_id: str,
+        topics: list[dict[str, Any]],
+        *,
+        fallback_title: str,
+        fallback_unit_id: str,
+        seed: int,
+    ) -> tuple[dict[str, Any], int]:
+        proposals = topics or [
+            {
+                "id": f"topic:{seed}-daily",
+                "title_ru": fallback_title,
+                "unit_ids": [fallback_unit_id],
+                "grammar_ids": [],
+            }
+        ]
+        self.output("Привет. Выбери тему на сегодня:")
+        for index, topic in enumerate(proposals, start=1):
+            self.output(f"{index}) {topic['title_ru']}")
+        self.learner.record_dialog_turn(
+            session_id,
+            0,
+            "GREET_AND_PROPOSE_TOPIC",
+            [
+                {
+                    "lang": "ru",
+                    "text": "Привет. Выбери тему на сегодня: "
+                    + "; ".join(
+                        f"{index}) {topic['title_ru']}" for index, topic in enumerate(proposals, 1)
+                    ),
+                    "source": "template",
+                    "status": "ok",
+                }
+            ],
+        )
+        try:
+            choice = self.input("Тема (номер или название, Enter — первая): ").strip().casefold()
+        except EOFError:
+            choice = ""
+        selected = proposals[0]
+        if choice:
+            number = re.fullmatch(r"\d+", choice)
+            if number and 1 <= int(choice) <= len(proposals):
+                selected = proposals[int(choice) - 1]
+            else:
+                selected = next(
+                    (topic for topic in proposals if choice in topic["title_ru"].casefold()),
+                    selected,
+                )
+        self.output(f"Сегодня начнём с темы «{selected['title_ru']}».")
+        return selected, 1
+
+    def _daily_exchange(
+        self,
+        session_id: str,
+        turn_index: int,
+        question: str,
+        state: DirectorState,
+        topic_title: str,
+    ) -> tuple[DirectorState, int, bool]:
+        self.output(question)
+        self.learner.record_dialog_turn(
+            session_id,
+            turn_index,
+            "ASK_QUESTION",
+            [{"lang": "ru", "text": question, "source": "template", "status": "ok"}],
+        )
+        try:
+            learner_input = self.input("Ты: ").strip()
+        except EOFError:
+            return state, turn_index + 1, False
+        if learner_input.casefold() in {"/выход", "/exit", "пока", "завершить занятие"}:
+            raise LessonExit
+        japanese_input = bool(re.search(r"[\u3040-\u30ff\u3400-\u9fff]", learner_input))
+        move = decide(
+            state,
+            learner_input,
+            {
+                "last_topic": topic_title,
+                "japanese_analysis": {"japanese_input": japanese_input},
+            },
+        )
+        replies = {
+            "ANSWER_QUESTION": "Вопрос заметил. Разберём его отдельно после этого упражнения.",
+            "BACKCHANNEL": "Понял. Какой момент сейчас хочется уточнить?",
+            "SLOW_DOWN": "Хорошо. Сократим шаг и разберём только одну часть.",
+            "ACKNOWLEDGE_JAPANESE": (
+                "Вижу японскую фразу. Не буду угадывать исправление; сверим её на примере."
+            ),
+            "ACKNOWLEDGE": "Понял. Перейдём к следующему короткому заданию.",
+            "PRAISE_SPECIFIC": "Ты отметил конкретный результат. Продолжим от него.",
+            "CALLBACK": f"Вернёмся к теме «{topic_title}» и продолжим с упражнения.",
+            "WRAP_UP": "На сегодня остановимся. Прогресс этого занятия сохранён.",
+        }
+        reply = replies.get(move.kind, "Принял. Продолжим с короткого упражнения по этой теме.")
+        self.output(reply)
+        self.learner.record_dialog_turn(
+            session_id,
+            turn_index + 1,
+            move.kind,
+            [{"lang": "ru", "text": reply, "source": "template", "status": "ok"}],
+        )
+        if move.kind == "WRAP_UP":
+            raise LessonExit
+        return advance_state(state, learner_input, move), turn_index + 2, True
 
     def _run_ready_deferred_reviews(
         self,
@@ -525,19 +1065,29 @@ class LessonRunner:
                 mode="deferred_review",
                 unit=original.unit,
                 exercise=exercise,
-                skill=skill_for_exercise(exercise),
+                skill=exercise.get("skill") or original.skill or skill_for_exercise(exercise),
                 exercises=(exercise,),
             )
-            self._run_exercise(
+            needs_another_rung = self._run_exercise(
                 deferred_selection,
                 session_id,
                 exercise,
                 0,
                 0,
-                allow_retry=False,
                 prior_hint_level=prior_hint_level,
             )
             completed += 1
+            if needs_another_rung:
+                remaining.append(
+                    (
+                        original,
+                        exercise,
+                        completed_primary_exercises,
+                        self.learner.last_attempt_hint_level(
+                            _exercise_content_id(original.unit, exercise), exercise["id"]
+                        ),
+                    )
+                )
         return remaining, completed
 
     def run_error_review(
@@ -572,11 +1122,14 @@ class LessonRunner:
                     != "published"
                 )
                 marker = " — ЧЕРНОВИК, НЕ ПРОВЕРЕНО" if is_draft else ""
-                self.output(f"\n[РАЗБОР ОШИБКИ: {item.tag}{marker}]")
+                mistake_label = _MISTAKE_LABELS_RU.get(item.tag, "причина пока не определена")
+                self.output(f"\n[РАЗБОР ОШИБКИ: {mistake_label}{marker}]")
                 self.output(f"Ошибок с этим тегом за неделю: {item.mistake_count}.")
                 self.output(f"Ты ответил: {item.learner_answer}")
-                self.output(f"Похоже на частую путаницу: {item.wrong}")
-                self.output(item.explanation_ru)
+                self.output(
+                    f"Похоже на частую путаницу: {_display_verified_answer(item.wrong, item.unit)}"
+                )
+                self.output(_display_verified_answer(item.explanation_ru, item.unit))
                 selection = LessonSelection(
                     mode="error_review",
                     unit=item.unit,
@@ -607,9 +1160,12 @@ class LessonRunner:
         tags = performance["mistake_tags"]
         if tags:
             weakest_tag = max(tags, key=lambda tag: (tags[tag], tag))
-            weakness = f"Слабое место: {weakest_tag}; ошибок с этим тегом: {tags[weakest_tag]}."
+            weakest_label = _MISTAKE_LABELS_RU.get(weakest_tag, _MISTAKE_LABELS_RU["unclassified"])
+            weakness = f"Слабое место: {weakest_label}; ошибок: {tags[weakest_tag]}."
+            tomorrow_focus = f"Что повторить завтра: {weakest_label}."
         else:
             weakness = "Слабое место: ошибок не зафиксировано."
+            tomorrow_focus = "Что повторить завтра: карточки, назначенные FSRS."
 
         next_plan = self.engine.plan_lesson(
             level=level,
@@ -629,16 +1185,22 @@ class LessonRunner:
         next_step = " ".join(next_steps)
 
         now = datetime.now(UTC)
+        what_went_well = (
+            f"Что получилось: самостоятельно верно {performance['correct']} "
+            f"из {performance['attempts']}; с подсказкой верно: "
+            f"{performance['assisted_correct']}."
+        )
         summary = (
             f"Итог урока. Новые единицы: {new_units}; упражнения: {exercises}; "
             f"карточки разминки: {warmup_cards}. "
+            f"{what_went_well} "
             f"Попыток: {performance['attempts']}; самостоятельно верно: {performance['correct']}; "
             f"частично верно: {performance['partial']}; "
             f"верно с подсказкой: {performance['assisted_correct']}; "
             f"оценено моделью: {performance['model_correct']}; "
             f"доп. практика верно/частично/ошибок: {performance['practice_correct']}/"
             f"{performance['practice_partial']}/{performance['practice_incorrect']}; "
-            f"с ошибкой: {performance['incorrect']}. {weakness} {next_step}"
+            f"с ошибкой: {performance['incorrect']}. {weakness} {tomorrow_focus} {next_step}"
         )
         self.learner.add_memory_note(
             category="session_summary",
@@ -817,11 +1379,10 @@ class LessonRunner:
         index: int,
         total: int,
         *,
-        allow_retry: bool = True,
         prior_hint_level: int = 0,
     ) -> bool:
         unit = selection.unit
-        skill = skill_for_exercise(exercise)
+        skill = exercise.get("skill") or selection.skill or skill_for_exercise(exercise)
         if selection.mode == "deferred_review":
             self.output("\nОтложенное повторение:")
         else:
@@ -842,6 +1403,10 @@ class LessonRunner:
         if answer.strip().casefold() == "/выход":
             raise LessonExit
         if answer.strip().casefold() in {"не знаю", "не знаю."}:
+            next_hint_level = min(2, prior_hint_level + 1)
+            reveal_answer = (
+                selection.mode in {"review", "deferred_review"} and prior_hint_level >= 2
+            )
             self.learner.record_attempt(
                 session_id=session_id,
                 content_id=content_id,
@@ -850,7 +1415,8 @@ class LessonRunner:
                 prompt=prompt,
                 answer=answer,
                 outcome="incorrect",
-                hint_level=prior_hint_level if selection.mode == "deferred_review" else 0,
+                hint_level=next_hint_level,
+                revealed=reveal_answer,
                 schedule_rating=(
                     1
                     if exercise.get("schedule_eligible", exercise.get("mastery_eligible", True))
@@ -859,9 +1425,28 @@ class LessonRunner:
                 duration_ms=duration_ms,
                 mastery_eligible=exercise.get("mastery_eligible", True),
             )
-            self.output("Отметил для повторения. Это не записано как ошибка.")
-            return bool(allow_retry and exercise.get("mastery_eligible", True))
+            self.output("Отметил для повторения; это не записано как ошибка.")
+            if reveal_answer:
+                accepted_values = _answer_values(exercise.get("accept", []))
+                if accepted_values:
+                    self.output(
+                        f"Ответ: {_display_verified_answer(accepted_values[0], selection.unit)}."
+                    )
+                return False
+            hint = _hint_for_level(
+                exercise,
+                next_hint_level,
+                selection.unit,
+                verified_distractor=(
+                    self._verified_hint_distractor(selection.unit, exercise)
+                    if next_hint_level >= 2
+                    else None
+                ),
+            )
+            self.output(f"Подсказка {next_hint_level}: {hint}")
+            return bool(exercise.get("schedule_eligible", exercise.get("mastery_eligible", True)))
         accepted = exercise["accept"]
+        accepted_values = _answer_values(accepted)
         answer_for_record = _resolve_choice(answer, choices)
         answer_options = {
             "accept_partial": exercise.get("accept_partial", []),
@@ -887,17 +1472,33 @@ class LessonRunner:
         )
         schedule_rating = None
         if exercise.get("schedule_eligible", exercise.get("mastery_eligible", True)):
-            if selection.mode == "deferred_review":
+            if answer_outcome == "partial":
+                schedule_rating = 2
+            elif selection.mode == "deferred_review":
                 schedule_rating = 2 if answer_outcome == "correct" else 1
             elif selection.mode == "review":
                 if answer_outcome == "correct":
-                    schedule_rating = 4 if duration_ms <= FAST_REVIEW_EASY_THRESHOLD_MS else 3
+                    schedule_rating = (
+                        2
+                        if prior_hint_level > 0
+                        else 4
+                        if duration_ms <= FAST_REVIEW_EASY_THRESHOLD_MS
+                        else 3
+                    )
                 else:
                     schedule_rating = 1
             elif selection.mode == "lesson" and (
                 existing_card is None or not existing_card["schedule_enabled"]
             ):
                 schedule_rating = 3 if answer_outcome == "correct" else 1
+        next_hint_level = (
+            prior_hint_level if answer_outcome == "correct" else min(2, prior_hint_level + 1)
+        )
+        reveal_answer = (
+            answer_outcome != "correct"
+            and selection.mode in {"review", "deferred_review"}
+            and prior_hint_level >= 2
+        )
         first = self.learner.record_attempt(
             session_id=session_id,
             content_id=content_id,
@@ -913,16 +1514,8 @@ class LessonRunner:
                 if answer_outcome == "incorrect"
                 else ""
             ),
-            hint_level=(
-                2
-                if selection.mode == "deferred_review" and answer_outcome != "correct"
-                else prior_hint_level
-                if selection.mode == "deferred_review"
-                else 1
-                if answer_outcome != "correct" and exercise.get("hint_ru")
-                else 0
-            ),
-            revealed=selection.mode == "deferred_review" and answer_outcome != "correct",
+            hint_level=next_hint_level,
+            revealed=reveal_answer,
             duration_ms=duration_ms,
             mastery_eligible=exercise.get("mastery_eligible", True),
         )
@@ -935,21 +1528,55 @@ class LessonRunner:
         if answer_outcome == "partial":
             self.output("Частично верно. Уточним ответ и вернёмся к нему позже.")
 
-        if not allow_retry:
+        if reveal_answer:
             self.output(
-                f"Ответ: {accepted[0]}. Не засчитываем освоение; карточка вернётся по FSRS."
+                f"Ответ: {_display_verified_answer(accepted_values[0], selection.unit)}. "
+                "Не засчитываем освоение; карточка вернётся по FSRS."
             )
             return False
 
-        hint = exercise.get("hint_ru", "")
-        if hint:
-            self.output(f"Подсказка: {hint}")
-        else:
-            self.output("Пока нет. Подумай ещё раз; правильный ответ пока не показываю.")
+        hint = _hint_for_level(
+            exercise,
+            next_hint_level,
+            selection.unit,
+            verified_distractor=(
+                self._verified_hint_distractor(selection.unit, exercise)
+                if next_hint_level >= 2
+                else None
+            ),
+        )
+        self.output(f"Подсказка {next_hint_level}: {hint}")
         self.output(
             "Не повторяем это задание сразу. Вернёмся к нему после нескольких других упражнений."
         )
-        return bool(exercise.get("mastery_eligible", True))
+        return bool(exercise.get("schedule_eligible", exercise.get("mastery_eligible", True)))
+
+    def _verified_hint_distractor(
+        self, unit: dict[str, Any], exercise: dict[str, Any]
+    ) -> str | None:
+        if self.engine is None or not hasattr(self.engine, "content"):
+            return None
+        accepted = {normalize_answer(value) for value in _answer_values(exercise.get("accept", []))}
+        kind = exercise.get("kind")
+        if not kind:
+            return None
+        level = str(unit.get("level", "A0"))
+        for module in self.engine.content.list_modules(level):
+            for candidate_unit in self.engine.content.list_units(module["id"]):
+                if candidate_unit["id"] == unit["id"]:
+                    continue
+                if candidate_unit["metadata"].get("publication_status") not in {
+                    "machine_verified",
+                    "published",
+                }:
+                    continue
+                for candidate_exercise in candidate_unit.get("exercises", []):
+                    if candidate_exercise.get("kind") != kind:
+                        continue
+                    for candidate in _answer_values(candidate_exercise.get("accept", [])):
+                        if normalize_answer(candidate) not in accepted:
+                            return candidate
+        return None
 
     def _run_free_text_exercise(
         self,

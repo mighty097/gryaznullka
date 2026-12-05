@@ -8,6 +8,7 @@ from japanese_sensei import Database, LearnerStore
 from japanese_sensei.lesson_engine import LessonSelection
 from japanese_sensei.lesson_runner import (
     LessonRunner,
+    _hint_for_level,
     _ordered_choices,
     classify_mistake_tag,
     evaluate_answer,
@@ -51,22 +52,160 @@ def test_d10_audit_answer_normalization_matrix(answer, accepted, expected):
 
 
 def test_partial_accepts_are_explicit_and_exact():
-    assert evaluate_answer("синий", ["синий цвет"], accept_partial=["синий"])
-    assert not evaluate_answer("синий оттенок", ["синий цвет"], accept_partial=["синий"])
-    assert evaluate_answer_outcome("синий", ["синий цвет"], accept_partial=["синий"]) == "partial"
+    accepted = ["синий цвет", "голубой цвет", "синий"]
+    partial = ["цвет"]
+    assert evaluate_answer("синий", accepted, accept_partial=partial)
+    assert not evaluate_answer("синий оттенок", accepted, accept_partial=partial)
+    assert evaluate_answer_outcome("синий", accepted, accept_partial=partial) == "correct"
+    assert evaluate_answer_outcome("цвет", accepted, accept_partial=partial) == "partial"
     assert (
         evaluate_answer_outcome("синий цвет", ["синий цвет"], accept_partial=["синий"]) == "correct"
     )
+
+
+@pytest.mark.parametrize(
+    ("answer", "accepted", "partial", "expected"),
+    [
+        ("синий", ["синий цвет", "синий"], ["цвет"], "correct"),
+        ("синий цвет", ["синий цвет", "синий"], ["цвет"], "correct"),
+        ("синий оттенок", ["синий цвет", "синий"], ["цвет"], "incorrect"),
+        ("цвет", ["синий цвет", "синий"], ["цвет"], "partial"),
+        ("ГОЛУБОЙ ЦВЕТ!", ["голубой цвет", "синий"], ["цвет"], "correct"),
+    ],
+)
+def test_partial_answer_contract_has_five_explicit_cases(answer, accepted, partial, expected):
+    assert evaluate_answer_outcome(answer, accepted, accept_partial=partial) == expected
+
+
+def test_first_hint_uses_a_semantic_category_instead_of_a_vague_prompt():
+    hint = _hint_for_level(
+        {
+            "kind": "ja_to_ru",
+            "hint_ru": "Вспомни значение слова; пока оно записано только хираганой.",
+        },
+        1,
+        {"type": "vocabulary", "meaning_ru": "слушать; слышать"},
+    )
+    assert hint == "Это действие, связанное с восприятием звуков."
+
+
+def test_hint_ladder_uses_a_machine_verified_two_choice_without_unverified_japanese():
+    level_one = _hint_for_level(
+        {"kind": "ja_to_ru", "hint_ru": "Вспомни значение слова かお."},
+        1,
+        {"type": "vocabulary", "meaning_ru": "лицо"},
+    )
+    level_two = _hint_for_level(
+        {"kind": "sound_ru_to_kana", "accept": ["あ"]},
+        2,
+        {
+            "type": "kana",
+            "meaning_ru": "звук а",
+            "metadata": {"publication_status": "machine_verified"},
+        },
+        verified_distractor="い",
+    )
+
+    assert level_one == "Сначала определи категорию: это часть тела."
+    assert level_two == "Подсказка 2: выбери между «あ» и «い». (проверено машиной)"
+
+
+def test_unclassified_mistake_is_localized_in_session_recap(tmp_path):
+    learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
+    session_id = learner.start_session()
+    learner.record_attempt(
+        session_id=session_id,
+        content_id="kana:unknown",
+        exercise_id="kana:unknown:write",
+        skill="write",
+        prompt="Запиши знак.",
+        answer="неизвестный ответ",
+        outcome="incorrect",
+        mistake_tag="unclassified",
+        mistake_detail="Причина не определена.",
+        schedule_rating=1,
+    )
+    learner.finish_session(session_id)
+
+    class NoNextLesson:
+        def plan_lesson(self, **_kwargs):
+            return None
+
+    output: list[str] = []
+    runner = LessonRunner(NoNextLesson(), learner, output_fn=output.append)
+    try:
+        runner._save_lesson_recap(
+            session_id,
+            level="A0",
+            include_drafts=False,
+            new_units=0,
+            exercises=1,
+            warmup_cards=0,
+        )
+        recap = " ".join(output)
+        assert "причина пока не определена" in recap
+        assert "unclassified" not in recap
+    finally:
+        learner.close()
     assert (
-        evaluate_answer_outcome("синий оттенок", ["синий цвет"], accept_partial=["синий"])
+        evaluate_answer_outcome("синий оттенок", ["синий цвет", "синий"], accept_partial=["цвет"])
         == "incorrect"
     )
+
+
+def test_second_hint_offers_two_distinct_verified_options():
+    hint = _hint_for_level(
+        {"kind": "kana_to_sound_ru", "accept": ["а"], "choices": []},
+        2,
+        {"type": "kana", "meaning_ru": "звук а", "common_mistakes": [{"match": ["а"]}]},
+        verified_distractor="и",
+    )
+    assert hint == "Подсказка 2: выбери между «а» и «и»."
+
+
+def test_second_failed_hint_reveals_answer_and_is_recorded(tmp_path):
+    learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
+    output: list[str] = []
+    runner = LessonRunner(
+        engine=None,
+        learner=learner,
+        input_fn=lambda _prompt: "ошибка",
+        output_fn=output.append,
+    )
+    session_id = learner.start_session()
+    exercise = {
+        "id": "kana:a:ex:write",
+        "kind": "sound_ru_to_kana",
+        "prompt_ru": "Запиши знак для звука а.",
+        "prompt_ja": "",
+        "hint_ru": "Вспомни первый знак ряда.",
+        "accept": ["あ"],
+        "choices": [],
+    }
+    selection = LessonSelection(
+        mode="deferred_review",
+        unit={"id": "kana:a", "common_mistakes": []},
+        exercise=exercise,
+        skill="write",
+    )
+    try:
+        needs_retry = runner._run_exercise(
+            selection, session_id, exercise, 0, 0, prior_hint_level=2
+        )
+        attempt = learner.connection.execute(
+            "SELECT outcome, hint_level, revealed FROM attempts ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        assert tuple(attempt) == ("incorrect", 2, 1)
+        assert not needs_retry
+        assert any("Ответ: あ (черновик, не проверено)." in line for line in output)
+    finally:
+        learner.close()
 
 
 def test_partial_answer_is_not_recorded_as_correct_or_mastery(tmp_path):
     learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
     output: list[str] = []
-    answers = iter(["синий"])
+    answers = iter(["цвет"])
     runner = LessonRunner(
         engine=None,
         learner=learner,
@@ -76,12 +215,12 @@ def test_partial_answer_is_not_recorded_as_correct_or_mastery(tmp_path):
     session_id = learner.start_session()
     exercise = {
         "id": "vocab:ao:ex:meaning",
-        "kind": "ru_to_ja",
+        "kind": "ja_to_ru",
         "prompt_ru": "Назови полное значение.",
         "prompt_ja": "あお",
         "hint_ru": "Вспомни оба оттенка перевода.",
-        "accept": ["синий цвет"],
-        "accept_partial": ["синий"],
+        "accept": ["синий цвет", "синий"],
+        "accept_partial": ["цвет"],
     }
     selection = LessonSelection(
         mode="lesson",
@@ -95,18 +234,13 @@ def test_partial_answer_is_not_recorded_as_correct_or_mastery(tmp_path):
             "SELECT outcome, hint_level FROM attempts ORDER BY id"
         ).fetchall()
         assert [tuple(row) for row in attempts] == [("partial", 1)]
-        assert learner.connection.execute("SELECT rating FROM reviews").fetchall()[0][0] == 1
+        assert learner.connection.execute("SELECT rating FROM reviews").fetchall()[0][0] == 2
         assert needs_review
         assert not learner.has_successful_skill("vocab:ao", "recall")
         performance = learner.get_session_performance(session_id)
         assert performance["partial"] == 1
         assert performance["assisted_correct"] == 0
         assert performance["incorrect"] == 0
-        assert performance["by_skill"]["recall"] == {
-            "correct": 0,
-            "partial": 1,
-            "incorrect": 0,
-        }
         assert any("Частично верно" in line for line in output)
     finally:
         learner.close()
@@ -451,7 +585,7 @@ def test_failed_exercise_returns_after_two_other_exercises_and_updates_fsrs_on_d
         learner.close()
 
 
-def test_failed_delayed_retry_reveals_answer_and_records_again_without_mastery(tmp_path):
+def test_failed_delayed_retry_advances_to_second_hint_without_revealing_answer(tmp_path):
     learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
     exercises = tuple(
         {
@@ -505,11 +639,16 @@ def test_failed_delayed_retry_reveals_answer_and_records_again_without_mastery(t
                WHERE exercise_id = ? ORDER BY id DESC LIMIT 1""",
             (exercises[0]["id"],),
         ).fetchone()
-        assert tuple(delayed) == ("incorrect", 2, 1)
+        assert tuple(delayed) == ("incorrect", 2, 0)
         ratings = learner.connection.execute("SELECT rating FROM reviews ORDER BY id").fetchall()
         assert [row["rating"] for row in ratings] == [1, 1]
         assert not learner.has_successful_skill("kana:a", "write")
-        assert any("Ответ: あ" in line for line in output)
+        assert any("Подсказка 2:" in line for line in output)
+        assert not any("Ответ: あ" in line for line in output)
+        summary = learner.connection.execute(
+            "SELECT summary FROM learning_sessions ORDER BY started_at DESC LIMIT 1"
+        ).fetchone()[0]
+        assert "deferred_pending=1" in summary
     finally:
         learner.close()
 

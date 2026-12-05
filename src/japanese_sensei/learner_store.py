@@ -351,7 +351,7 @@ class LearnerStore:
             raise ValueError("limit must be at least one")
         rows = self.connection.execute(
             """SELECT focus FROM learning_sessions
-               WHERE session_type = 'conversation' AND focus LIKE 'topic:%'
+               WHERE session_type IN ('conversation', 'lesson') AND focus LIKE 'topic:%'
                ORDER BY started_at DESC, id DESC LIMIT ?""",
             (limit,),
         ).fetchall()
@@ -883,6 +883,40 @@ class LearnerStore:
             "attempts": int(attempt_count),
             "reviews": int(review_count),
             "mistakes": int(mistake_count),
+        }
+
+    def get_today_dashboard(self, now: datetime | None = None) -> dict[str, Any]:
+        """Return today's read-only learning and FSRS snapshot."""
+        current = now or datetime.now().astimezone()
+        current_utc = current.astimezone(UTC)
+        day_start_utc = current.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
+        due_count = self.connection.execute(
+            "SELECT COUNT(*) FROM cards WHERE schedule_enabled = 1 AND due <= ?",
+            (_iso(current_utc),),
+        ).fetchone()[0]
+        next_due = self.connection.execute(
+            "SELECT MIN(due) FROM cards WHERE schedule_enabled = 1 AND due > ?",
+            (_iso(current_utc),),
+        ).fetchone()[0]
+        daily = self.connection.execute(
+            """SELECT COUNT(*) AS attempts,
+                      COUNT(DISTINCT content_id || ':' || COALESCE(exercise_id, '')) AS exercises
+               FROM attempts WHERE created_at >= ?""",
+            (_iso(day_start_utc),),
+        ).fetchone()
+        sessions = self.connection.execute(
+            """SELECT COUNT(*) AS total,
+                      SUM(CASE WHEN ended_at IS NOT NULL THEN 1 ELSE 0 END) AS completed
+               FROM learning_sessions WHERE started_at >= ?""",
+            (_iso(day_start_utc),),
+        ).fetchone()
+        return {
+            "due_cards": int(due_count),
+            "next_review_at": str(next_due) if next_due is not None else None,
+            "attempts_today": int(daily["attempts"]),
+            "exercises_today": int(daily["exercises"]),
+            "sessions_today": int(sessions["total"]),
+            "completed_sessions_today": int(sessions["completed"] or 0),
         }
 
     def record_grammar_pattern_progress(

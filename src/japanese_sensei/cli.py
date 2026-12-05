@@ -242,6 +242,21 @@ def _talk_parser(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _today_parser(parser: argparse.ArgumentParser) -> None:
+    data_dir = default_data_dir()
+    parser.add_argument("--learner-db", type=Path, default=data_dir / "learner.sqlite")
+    parser.add_argument("--content-db", type=Path, default=data_dir / "content.sqlite")
+    parser.add_argument("--level", default=None)
+    parser.add_argument("--minutes", type=int, default=15)
+    parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--preview-drafts", action="store_true")
+    parser.add_argument(
+        "--fake-llm",
+        action="store_true",
+        help="автономные реплики Director без обращения к Ollama",
+    )
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
@@ -258,6 +273,8 @@ def main(
     _error_review_parser(error_parser)
     talk_parser = subparsers.add_parser("talk", help="поговорить с локальным учителем")
     _talk_parser(talk_parser)
+    today_parser = subparsers.add_parser("today", help="провести ежедневное занятие")
+    _today_parser(today_parser)
     backup_parser = subparsers.add_parser("backup", help="создать резервную копию прогресса")
     _backup_parser(backup_parser)
     restore_parser = subparsers.add_parser(
@@ -689,7 +706,7 @@ def main(
         output_fn(f"Удалено устаревших копий: {result.removed}")
         return 0
 
-    if args.command not in {"lesson", "review-errors"}:
+    if args.command not in {"lesson", "review-errors", "today"}:
         return 2
 
     database = None
@@ -732,6 +749,16 @@ def main(
                         max_new_units=args.new_units,
                         max_exercises=args.exercises,
                     )
+                elif args.command == "today":
+                    completed = runner.run_today(
+                        level=level,
+                        include_drafts=args.preview_drafts,
+                        minutes=args.minutes,
+                        seed=args.seed,
+                        fake_llm=args.fake_llm,
+                    )
+                    if not completed:
+                        return 2
                 else:
                     runner.run_error_review(
                         level=level,

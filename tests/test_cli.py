@@ -321,7 +321,7 @@ def test_wrong_answer_retry_is_not_treated_as_unassisted_success(tmp_path):
                WHERE content_id = 'kana:a' AND exercise_id = 'kana:a:ex:write'
                ORDER BY id DESC LIMIT 1"""
         ).fetchone()
-        assert delayed == ("correct", 0, 0)
+        assert delayed == ("correct", 1, 0)
     finally:
         connection.close()
 
@@ -382,7 +382,7 @@ def test_due_review_error_without_two_following_tasks_is_not_retried_immediately
             connection.execute(
                 "SELECT COUNT(*) FROM attempts WHERE hint_level > 0 OR revealed = 1"
             ).fetchone()[0]
-            == 0
+            == 1
         )
         summary = connection.execute(
             "SELECT summary FROM learning_sessions ORDER BY rowid DESC LIMIT 1"
@@ -518,6 +518,153 @@ def test_unknown_answer_schedules_again_without_creating_a_mistake(tmp_path):
     try:
         assert connection.execute("SELECT COUNT(*) FROM mistakes").fetchone()[0] == 0
         assert connection.execute("SELECT rating FROM reviews").fetchone()[0] == 1
+    finally:
+        connection.close()
+
+
+def test_today_runs_bounded_topic_lesson_and_persists_one_session(tmp_path):
+    content_db = _content_database(tmp_path)
+    learner_db = tmp_path / "learner.sqlite"
+    output: list[str] = []
+    answers = iter(["1", "знаю только звук а", "あ", "а", "всё понятно", "あ"])
+
+    exit_code = main(
+        [
+            "today",
+            "--content-db",
+            str(content_db),
+            "--learner-db",
+            str(learner_db),
+            "--preview-drafts",
+            "--fake-llm",
+            "--seed",
+            "5",
+            "--minutes",
+            "10",
+        ],
+        input_fn=lambda _prompt: next(answers),
+        output_fn=output.append,
+    )
+
+    assert exit_code == 0
+    assert any("Выбери тему на сегодня" in line for line in output)
+    assert any("Что тебе уже знакомо" in line for line in output)
+    assert any("Итог урока" in line for line in output)
+    assert any("Цель дня: 3 коротких упражнения" in line for line in output)
+    assert any("Карточек FSRS к повторению сейчас: 0" in line for line in output)
+    assert any("Прогресс дневной цели: 3/3 упражнений" in line for line in output)
+    assert any("Цель дня выполнена" in line for line in output)
+    connection = sqlite3.connect(learner_db)
+    try:
+        session = connection.execute(
+            "SELECT id, session_type, ended_at, summary, model_provider, model_name "
+            "FROM learning_sessions"
+        ).fetchone()
+        assert session is not None
+        assert session[1] == "lesson"
+        assert session[2]
+        assert "exercises=3" in session[3]
+        assert session[4:] == ("fake", "fake-llm")
+        assert (
+            connection.execute(
+                "SELECT COUNT(*) FROM attempts WHERE session_id = ?", (session[0],)
+            ).fetchone()[0]
+            == 3
+        )
+        assert (
+            connection.execute(
+                "SELECT COUNT(*) FROM dialog_turns WHERE session_id = ?", (session[0],)
+            ).fetchone()[0]
+            >= 3
+        )
+    finally:
+        connection.close()
+
+
+def test_today_runs_three_due_fsrs_cards_without_new_units(tmp_path):
+    from datetime import UTC, datetime, timedelta
+
+    from japanese_sensei.database import Database
+    from japanese_sensei.learner_store import LearnerStore
+
+    content_db = _two_unit_content_database(tmp_path)
+    learner_db = tmp_path / "learner.sqlite"
+    database = Database(learner_db)
+    learner = LearnerStore(database)
+    seed_session = learner.start_session()
+    seed_attempts = (
+        ("kana:a", "kana:a:ex:recognize", "recognize", "а"),
+        ("kana:a", "kana:a:ex:write", "write", "あ"),
+        ("kana:i", "kana:i:ex:write", "write", "い"),
+    )
+    for content_id, exercise_id, skill, answer in seed_attempts:
+        learner.record_attempt(
+            session_id=seed_session,
+            content_id=content_id,
+            exercise_id=exercise_id,
+            skill=skill,
+            prompt="Начальное повторение",
+            answer=answer,
+            outcome="correct",
+            schedule_rating=3,
+        )
+    for content_id in ("kana:a", "kana:i"):
+        _promote_cards_to_spaced_review(learner, content_id)
+    now = datetime.now(UTC)
+    for index, (content_id, _exercise_id, skill, _answer) in enumerate(seed_attempts):
+        due = (now - timedelta(minutes=5 - index)).isoformat()
+        with learner.connection:
+            learner.connection.execute(
+                "UPDATE cards SET due = ? WHERE content_id = ? AND skill = ?",
+                (due, content_id, skill),
+            )
+    learner.finish_session(seed_session)
+    database.close()
+
+    output: list[str] = []
+    answers = iter(["1", "знаю гласные", "а", "あ", "понятно", "い"])
+    exit_code = main(
+        [
+            "today",
+            "--content-db",
+            str(content_db),
+            "--learner-db",
+            str(learner_db),
+            "--preview-drafts",
+            "--fake-llm",
+            "--seed",
+            "5",
+            "--minutes",
+            "10",
+        ],
+        input_fn=lambda _prompt: next(answers),
+        output_fn=output.append,
+    )
+
+    assert exit_code == 0
+    assert any("Карточек FSRS к повторению сейчас: 3" in line for line in output)
+    assert any("Прогресс дневной цели: 3/3 упражнений" in line for line in output)
+    connection = sqlite3.connect(learner_db)
+    try:
+        session = connection.execute(
+            "SELECT id, summary FROM learning_sessions "
+            "WHERE session_type = 'lesson' ORDER BY started_at DESC LIMIT 1"
+        ).fetchone()
+        assert session is not None
+        assert "reviews=1,2,3" in session[1]
+        assert "exercises=3" in session[1]
+        assert (
+            connection.execute(
+                "SELECT COUNT(*) FROM attempts WHERE session_id = ?", (session[0],)
+            ).fetchone()[0]
+            == 3
+        )
+        assert (
+            connection.execute(
+                "SELECT COUNT(*) FROM dialog_turns WHERE session_id = ?", (session[0],)
+            ).fetchone()[0]
+            >= 3
+        )
     finally:
         connection.close()
 
@@ -821,8 +968,10 @@ def test_three_due_cards_are_a_warmup_before_a_new_unit(tmp_path):
             ).fetchone()[0]
         )
         assert "Попыток: 6; самостоятельно верно: 4;" in memory_note[0]
+        assert "Что получилось: самостоятельно верно 4 из 6" in memory_note[0]
         assert "с ошибкой: 0." in memory_note[0]
         assert "Слабое место: ошибок не зафиксировано." in memory_note[0]
+        assert "Что повторить завтра: карточки, назначенные FSRS." in memory_note[0]
     finally:
         connection.close()
 
@@ -871,11 +1020,15 @@ def test_review_errors_cli_repeats_two_top_tags_without_fsrs_scheduling(tmp_path
     )
 
     assert exit_code == 0
-    assert any("РАЗБОР ОШИБКИ: reading" in line for line in output)
-    assert any("РАЗБОР ОШИБКИ: script" in line for line in output)
+    assert any("РАЗБОР ОШИБКИ: чтение" in line for line in output)
+    assert any("РАЗБОР ОШИБКИ: письмо и знаки" in line for line in output)
     assert any("Ты ответил: неверно" in line for line in output)
     assert any("Похоже на частую путаницу: Путает звучание знака." in line for line in output)
-    assert any("Вспомни, какой звук обозначает знак あ." in line for line in output)
+    assert any(
+        "Вспомни, какой звук обозначает знак あ. (черновик, не проверено)" in line
+        for line in output
+    )
+    assert not any("unclassified" in line.casefold() for line in output)
     connection = sqlite3.connect(learner_db)
     try:
         assert connection.execute("SELECT COUNT(*) FROM attempts").fetchone()[0] == 5

@@ -7,11 +7,244 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from japanese_sensei import Database, LearnerStore
+from japanese_sensei import learner_store as learner_store_module
 from japanese_sensei.backup import create_learner_backup, restore_learner_backup
+from japanese_sensei.cli import main
 from japanese_sensei.content_builder import build_content
 from japanese_sensei.content_reader import ContentRepository
-from japanese_sensei.lesson_engine import ContentCurriculumEngine, LessonSelection
-from japanese_sensei.lesson_runner import LessonRunner
+from japanese_sensei.lesson_engine import (
+    ContentCurriculumEngine,
+    LessonSelection,
+    skill_for_exercise,
+)
+from japanese_sensei.lesson_runner import LessonRunner, _hint_for_level, evaluate_answer_outcome
+
+
+def test_ao_short_translation_is_correct_and_only_generic_color_is_partial(tmp_path):
+    project = Path(__file__).resolve().parents[1]
+    content_db = tmp_path / "content.sqlite"
+    build_content(
+        project / "content" / "levels",
+        content_db,
+        project / "data" / "dictionaries" / "jmdict.sqlite",
+    )
+    with ContentRepository(content_db) as content:
+        unit = content.get_unit("vocab:ao")
+        exercise = next(item for item in unit["exercises"] if item["id"] == "vocab:ao:ex:meaning")
+        assert (
+            evaluate_answer_outcome(
+                "синий", exercise["accept"], accept_partial=exercise["accept_partial"]
+            )
+            == "correct"
+        )
+        assert (
+            evaluate_answer_outcome(
+                "цвет", exercise["accept"], accept_partial=exercise["accept_partial"]
+            )
+            == "partial"
+        )
+        assert (
+            evaluate_answer_outcome(
+                "синий оттенок", exercise["accept"], accept_partial=exercise["accept_partial"]
+            )
+            == "incorrect"
+        )
+
+
+def test_second_hint_uses_a_distinct_machine_verified_option(tmp_path):
+    project = Path(__file__).resolve().parents[1]
+    content_db = tmp_path / "content.sqlite"
+    build_content(
+        project / "content" / "levels",
+        content_db,
+        project / "data" / "dictionaries" / "jmdict.sqlite",
+    )
+    learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
+    with ContentRepository(content_db) as content:
+        engine = ContentCurriculumEngine(content, learner)
+        unit = content.get_unit("kana:a")
+        exercise = next(item for item in unit["exercises"] if item["kind"] == "kana_to_sound_ru")
+        runner = LessonRunner(engine, learner)
+        distractor = runner._verified_hint_distractor(unit, exercise)
+        assert distractor
+        assert distractor not in exercise["accept"]
+        hint = _hint_for_level(exercise, 2, unit, verified_distractor=distractor)
+        assert "выбери между" in hint
+        assert exercise["accept"][0] in hint
+        assert distractor in hint
+    learner.close()
+
+
+def test_sensei_today_fake_llm_creates_a_completed_topic_session(tmp_path):
+    project = Path(__file__).resolve().parents[1]
+    content_db = tmp_path / "content.sqlite"
+    learner_db = tmp_path / "learner.sqlite"
+    build_content(
+        project / "content" / "levels",
+        content_db,
+        project / "data" / "dictionaries" / "jmdict.sqlite",
+    )
+    output: list[str] = []
+
+    def answer(prompt: str) -> str:
+        if prompt.startswith("Тема"):
+            return "1"
+        if prompt.startswith("Ты:"):
+            return "да"
+        return "не знаю"
+
+    exit_code = main(
+        [
+            "today",
+            "--content-db",
+            str(content_db),
+            "--learner-db",
+            str(learner_db),
+            "--preview-drafts",
+            "--fake-llm",
+            "--seed",
+            "5",
+            "--minutes",
+            "10",
+        ],
+        input_fn=answer,
+        output_fn=output.append,
+    )
+
+    assert exit_code == 0
+    assert any("Привет. Выбери тему на сегодня:" in line for line in output)
+    assert any("Прогресс дневной цели:" in line for line in output)
+    learner = LearnerStore(Database(learner_db))
+    try:
+        session = learner.connection.execute(
+            "SELECT * FROM learning_sessions ORDER BY started_at DESC LIMIT 1"
+        ).fetchone()
+        assert session is not None
+        assert session["session_type"] == "lesson"
+        assert session["ended_at"] is not None
+        assert session["model_provider"] == "fake"
+        assert session["model_name"] == "fake-llm"
+        assert session["focus"].startswith("topic:")
+        exercise_ids = learner.connection.execute(
+            "SELECT DISTINCT exercise_id FROM attempts WHERE session_id = ?",
+            (session["id"],),
+        ).fetchall()
+        assert 3 <= len(exercise_ids) <= 5
+        turns = learner.connection.execute(
+            "SELECT COUNT(*) FROM dialog_turns WHERE session_id = ?", (session["id"],)
+        ).fetchone()[0]
+        assert turns >= 5
+    finally:
+        learner.close()
+
+
+def test_ideal_learner_completes_a0_within_25_of_30_days_without_repeating_new_exercises(
+    tmp_path, monkeypatch
+):
+    project = Path(__file__).resolve().parents[1]
+    content_db = tmp_path / "content.sqlite"
+    learner_db = tmp_path / "learner.sqlite"
+    build_content(
+        project / "content" / "levels",
+        content_db,
+        project / "data" / "dictionaries" / "jmdict.sqlite",
+    )
+    clock = [datetime(2026, 1, 1, tzinfo=UTC)]
+    monkeypatch.setattr(learner_store_module, "_now", lambda: clock[0])
+    learner = LearnerStore(Database(learner_db))
+    try:
+        with ContentRepository(content_db) as content:
+            engine = ContentCurriculumEngine(content, learner)
+            unit_ids = [
+                unit["id"]
+                for module in content.list_modules("A0")
+                for unit in content.list_units(module["id"])
+            ]
+            seen_new_exercises = set()
+            completion_day = {}
+            completed_in = None
+
+            for day in range(1, 31):
+                plan = engine.plan_lesson(
+                    level="A0",
+                    include_drafts=False,
+                    max_new_units=1,
+                    max_exercises=4,
+                    max_warmup_reviews=5,
+                )
+                if plan is None:
+                    break
+                session_id = learner.start_session("lesson", focus=f"ideal-day-{day}")
+                for selection in plan.reviews:
+                    exercise = selection.exercise
+                    unit = selection.unit
+                    learner.record_attempt(
+                        session_id=session_id,
+                        content_id=exercise.get("grammar_pattern_id") or unit["id"],
+                        exercise_id=exercise["id"],
+                        skill=skill_for_exercise(exercise),
+                        prompt=exercise.get("prompt_ru")
+                        or exercise.get("prompt_ja")
+                        or "Повторение",
+                        answer=exercise["accept"][0],
+                        outcome="correct",
+                        schedule_rating=(
+                            3
+                            if exercise.get(
+                                "schedule_eligible", exercise.get("mastery_eligible", True)
+                            )
+                            else None
+                        ),
+                        mastery_eligible=exercise.get("mastery_eligible", True),
+                    )
+                for selection in plan.new_units:
+                    unit = selection.unit
+                    learner.introduce_grammar_patterns_for_unit(unit["id"])
+                    for exercise in selection.exercises or (selection.exercise,):
+                        key = (unit["id"], exercise["id"])
+                        assert key not in seen_new_exercises, f"new exercise repeated: {key}"
+                        seen_new_exercises.add(key)
+                        learner.record_attempt(
+                            session_id=session_id,
+                            content_id=exercise.get("grammar_pattern_id") or unit["id"],
+                            exercise_id=exercise["id"],
+                            skill=skill_for_exercise(exercise),
+                            prompt=exercise.get("prompt_ru") or exercise.get("prompt_ja") or "Урок",
+                            answer=exercise["accept"][0],
+                            outcome="correct",
+                            schedule_rating=(
+                                3
+                                if exercise.get(
+                                    "schedule_eligible", exercise.get("mastery_eligible", True)
+                                )
+                                else None
+                            ),
+                            mastery_eligible=exercise.get("mastery_eligible", True),
+                        )
+                learner.finish_session(session_id, summary=f"ideal-day-{day}")
+                for unit_id in unit_ids:
+                    if unit_id not in completion_day and engine._unit_completed(unit_id):
+                        completion_day[unit_id] = day
+                if len(completion_day) == len(unit_ids):
+                    completed_in = day
+                    break
+                clock[0] += timedelta(days=1)
+
+            assert completed_in == 25
+            assert len(seen_new_exercises) >= 80
+            assert max(completion_day.values()) == 25
+            assert (
+                engine.plan_lesson(
+                    level="A0",
+                    include_drafts=False,
+                    max_new_units=1,
+                    max_exercises=4,
+                    max_warmup_reviews=5,
+                )
+                is None
+            )
+    finally:
+        learner.close()
 
 
 def test_learning_journey_survives_delayed_retry_restart_and_backup_restore(tmp_path):
@@ -65,7 +298,7 @@ def test_learning_journey_survives_delayed_retry_restart_and_backup_restore(tmp_
         "correct",
         "correct",
     ]
-    assert [row["hint_level"] for row in attempts] == [0, 0, 0, 0, 0]
+    assert [row["hint_level"] for row in attempts] == [0, 1, 0, 0, 1]
     assert [row["mastery_eligible"] for row in attempts] == [1, 1, 0, 0, 1]
     assert any("не повторяем это задание сразу" in line.casefold() for line in output)
     assert any("ОТЛОЖЕННОЕ ПОВТОРЕНИЕ" in line for line in output)
@@ -73,8 +306,8 @@ def test_learning_journey_survives_delayed_retry_restart_and_backup_restore(tmp_
     assert [row["rating"] for row in reviews] == [3, 1, 2]
     performance = learner.get_session_performance(session_id)
     assert performance["attempts"] == 5
-    assert performance["correct"] == 2
-    assert performance["assisted_correct"] == 0
+    assert performance["correct"] == 1
+    assert performance["assisted_correct"] == 1
     assert performance["incorrect"] == 1
     assert performance["practice_correct"] == 2
     summary = learner.connection.execute(
@@ -194,7 +427,7 @@ def test_vocabulary_and_grammar_mastery_stay_separate_through_restart_and_backup
         )
         assert runner.run_once(level="A0", include_drafts=True)
         assert any("ОТЛОЖЕННОЕ ПОВТОРЕНИЕ" in line for line in output)
-        assert any("Подсказка:" in line for line in output)
+        assert any("Подсказка 1:" in line for line in output)
 
     attempts = learner.connection.execute(
         """SELECT content_id, exercise_id, outcome, hint_level, mastery_eligible
