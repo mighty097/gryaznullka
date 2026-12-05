@@ -1021,6 +1021,80 @@ def test_ensure_worker_retains_cleanup_state_when_close_fails(
     assert old_log.closed
 
 
+def test_ensure_worker_preserves_private_log_when_popen_and_log_close_fail(
+    monkeypatch, tmp_path
+) -> None:
+    class BrokenDiagnosticStream:
+        def write(self, _value: str) -> None:
+            raise OSError("synthetic diagnostic stream failure")
+
+        def flush(self) -> None:
+            raise OSError("synthetic diagnostic flush failure")
+
+    class RetryCloseLog:
+        def __init__(self) -> None:
+            self.close_calls = 0
+            self.closed = False
+
+        def close(self) -> None:
+            self.close_calls += 1
+            if self.close_calls == 1:
+                raise OSError("synthetic private log close failure")
+            self.closed = True
+
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    private_log = RetryCloseLog()
+    replacement_log = io.StringIO()
+    replacement = ReadyWorker()
+    spawn_error = OSError("synthetic Popen failure")
+    spawn_calls = 0
+
+    def popen(*_args, **_kwargs):
+        nonlocal spawn_calls
+        spawn_calls += 1
+        if spawn_calls == 1:
+            raise spawn_error
+        return replacement
+
+    monkeypatch.setattr(server, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(
+        server,
+        "open_worker_log",
+        lambda _engine: private_log if spawn_calls == 0 else replacement_log,
+    )
+    monkeypatch.setattr(server.subprocess, "Popen", popen)
+    monkeypatch.setattr(server, "worker", None)
+    monkeypatch.setattr(server, "worker_engine", None)
+    monkeypatch.setattr(server, "worker_ready", None)
+    monkeypatch.setattr(server, "worker_log", None)
+    monkeypatch.setattr(server, "worker_stop_failed", False)
+    monkeypatch.setattr(server.sys, "stderr", BrokenDiagnosticStream())
+
+    with pytest.raises(OSError) as caught:
+        server.ensure_worker("qwen")
+
+    assert caught.value is spawn_error
+    assert server.worker is None
+    assert server.worker_log is private_log
+    assert server.worker_stop_failed is True
+    assert private_log.close_calls == 1
+    assert private_log.closed is False
+    assert spawn_calls == 1
+
+    ready = server.ensure_worker("qwen")
+
+    assert ready["type"] == "ready"
+    assert private_log.close_calls == 2
+    assert private_log.closed is True
+    assert server.worker is replacement
+    assert server.worker_log is replacement_log
+    assert server.worker_stop_failed is False
+    assert spawn_calls == 2
+
+
 @pytest.mark.parametrize("streaming", [False, True])
 def test_synthesis_entrypoint_quarantines_worker_when_initial_poll_fails(
     monkeypatch, streaming: bool

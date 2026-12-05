@@ -412,12 +412,17 @@ def ensure_worker(engine, downstream_socket=None, timeout=None):
         if hasattr(worker.stdin, "fileno"):
             worker.stdin = io.TextIOWrapper(worker.stdin, encoding="utf-8", line_buffering=True)
     except OSError:
-        if worker_log is not None:
+        # Popen may fail before creating a child, or stdin wrapping may fail
+        # after Popen has already returned one. Reuse the normal ownership and
+        # quarantine path so neither a live child nor an unclosed log is lost.
+        try:
+            if worker is not None or worker_log is not None:
+                stop_worker()
+        except Exception as cleanup_exc:
             try:
-                worker_log.close()
+                log_private_exception(cleanup_exc)
             except Exception:
                 pass
-        worker_log = None
         raise
     worker_engine = engine
     try:
