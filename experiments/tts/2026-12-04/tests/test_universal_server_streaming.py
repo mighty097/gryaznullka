@@ -145,6 +145,171 @@ def test_unexpected_worker_stream_event_invalidates_worker_protocol_state(
     assert SERVER.worker is None
 
 
+@pytest.mark.parametrize("record", ["[]", "null", '"bad"', "0"])
+def test_non_object_worker_stream_event_invalidates_worker_protocol_state(
+    monkeypatch: pytest.MonkeyPatch, record: str
+) -> None:
+    class TextOutput:
+        def readline(self) -> str:
+            return record + "\n"
+
+    worker = FakeWorker({})
+    worker.stdout = TextOutput()
+    stopped: list[bool] = []
+
+    def invalidate_worker() -> None:
+        stopped.append(True)
+        SERVER.worker = None
+        SERVER.worker_stdout_buffer.clear()
+
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: SERVER.worker_ready)
+    monkeypatch.setattr(SERVER, "stop_worker", invalidate_worker)
+
+    with pytest.raises(RuntimeError, match="not a JSON object"):
+        SERVER.worker_synthesize_stream("qwen", {"text": "こんにちは"}, lambda _event: None)
+
+    assert stopped == [True]
+    assert SERVER.worker is None
+    assert SERVER.worker_stdout_buffer == b""
+
+
+def test_non_object_worker_result_invalidates_worker_protocol_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class TextOutput:
+        def readline(self) -> str:
+            return "[]\n"
+
+    worker = FakeWorker({})
+    worker.stdout = TextOutput()
+    stopped: list[bool] = []
+
+    def invalidate_worker() -> None:
+        stopped.append(True)
+        SERVER.worker = None
+        SERVER.worker_stdout_buffer.clear()
+
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine: SERVER.worker_ready)
+    monkeypatch.setattr(SERVER, "stop_worker", invalidate_worker)
+
+    with pytest.raises(RuntimeError, match="не в виде JSON-объекта"):
+        SERVER.worker_synthesize("qwen", {"text": "こんにちは"})
+
+    assert stopped == [True]
+    assert SERVER.worker is None
+
+
+def test_non_object_worker_ready_invalidates_new_process(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class TextOutput:
+        def readline(self) -> str:
+            return "[]\n"
+
+    class Process:
+        def __init__(self) -> None:
+            self.stdin = FakeInput()
+            self.stdout = TextOutput()
+            self.returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self) -> None:
+            self.returncode = 0
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def kill(self) -> None:
+            self.returncode = -9
+
+    python = tmp_path / "python"
+    script = tmp_path / "worker.py"
+    python.touch()
+    script.touch()
+    process = Process()
+    monkeypatch.setattr(SERVER, "WORKERS", {"qwen": (str(python), script)})
+    monkeypatch.setattr(SERVER.subprocess, "Popen", lambda *_args, **_kwargs: process)
+    monkeypatch.setattr(SERVER, "open_worker_log", lambda _engine: None)
+    monkeypatch.setattr(SERVER, "worker", None)
+    monkeypatch.setattr(SERVER, "worker_engine", None)
+    monkeypatch.setattr(SERVER, "worker_log", None)
+    monkeypatch.setattr(SERVER, "worker_ready", None)
+    monkeypatch.setattr(SERVER, "worker_stop_failed", False)
+    SERVER.worker_stdout_buffer.clear()
+
+    with pytest.raises(RuntimeError, match="ready не в виде JSON-объекта"):
+        SERVER.ensure_worker("qwen")
+
+    assert process.returncode == 0
+    assert SERVER.worker is None
+    assert SERVER.worker_engine is None
+    assert SERVER.worker_ready is None
+    SERVER.worker_stdout_buffer.clear()
+
+
+def test_worker_stream_rejects_buffered_record_after_terminal_done(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    read_fd, write_fd = os.pipe()
+    stdout = os.fdopen(read_fd, "rb", buffering=0)
+    wav_path = tmp_path / "completed.wav"
+    wav_path.write_bytes(b"RIFF-test")
+    done = {"type": "done", "ok": True, "meta": {}, "wav_path": str(wav_path)}
+    stale_chunk = {
+        "type": "chunk",
+        "index": 99,
+        "audio_b64": "U1RBTEU=",
+        "sample_rate": 24000,
+        "channels": 1,
+        "frames": 4,
+        "format": "pcm_s16le",
+    }
+
+    class PipeWorker:
+        stdin = FakeInput()
+
+        @staticmethod
+        def poll():
+            return None
+
+    worker = PipeWorker()
+    worker.stdout = stdout
+    stopped: list[bool] = []
+
+    def invalidate_worker() -> None:
+        stopped.append(True)
+        SERVER.worker = None
+        SERVER.worker_stdout_buffer.clear()
+
+    monkeypatch.setattr(SERVER, "BASE", tmp_path)
+    monkeypatch.setattr(SERVER, "worker", worker)
+    monkeypatch.setattr(SERVER, "worker_engine", "qwen")
+    monkeypatch.setattr(SERVER, "worker_ready", {"type": "ready", "load_seconds": 0.0})
+    monkeypatch.setattr(SERVER, "ensure_worker", lambda _engine, **_kwargs: SERVER.worker_ready)
+    monkeypatch.setattr(SERVER, "stop_worker", invalidate_worker)
+    SERVER.worker_stdout_buffer.clear()
+    os.write(write_fd, (json.dumps(done) + "\n" + json.dumps(stale_chunk) + "\n").encode())
+    try:
+        with pytest.raises(RuntimeError, match="after its terminal done event"):
+            SERVER.worker_synthesize_stream("qwen", {"text": "first"}, lambda _event: None)
+
+        assert stopped == [True]
+        assert SERVER.worker is None
+        assert SERVER.worker_stdout_buffer == b""
+    finally:
+        os.close(write_fd)
+        stdout.close()
+        SERVER.worker_stdout_buffer.clear()
+
+
 def test_invalid_utf8_worker_record_invalidates_stream_protocol_state(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

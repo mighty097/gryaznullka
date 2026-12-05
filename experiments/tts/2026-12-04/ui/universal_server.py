@@ -390,6 +390,9 @@ def ensure_worker(engine, downstream_socket=None, timeout=None):
     except Exception as exc:
         stop_worker()
         raise RuntimeError(f"{engine} worker вернул некорректный ready: {line[:300]}") from exc
+    if not isinstance(ready, dict):
+        stop_worker()
+        raise RuntimeError(f"{engine} worker вернул ready не в виде JSON-объекта")
     if ready.get("type") != "ready":
         stop_worker()
         raise RuntimeError(f"{engine} worker не готов: {ready}")
@@ -424,6 +427,9 @@ def worker_synthesize(engine, payload):
             raise RuntimeError(
                 f"{engine} worker wrote non-protocol output; see logs/{engine}-worker.log"
             ) from exc
+        if not isinstance(result, dict):
+            stop_worker()
+            raise RuntimeError(f"{engine} worker вернул результат не в виде JSON-объекта")
         if not result.get("ok"):
             raise RuntimeError(result.get("error", "Ошибка worker"))
         result["meta"]["model_loaded_this_request"] = bool(started)
@@ -483,6 +489,11 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
                     raise RuntimeError(
                         f"{engine} worker wrote non-protocol output; see logs/{engine}-worker.log"
                     ) from exc
+                if not isinstance(event, dict):
+                    stop_worker()
+                    raise RuntimeError(
+                        f"{engine} worker returned a stream event that is not a JSON object"
+                    )
                 event_type = event.get("type")
                 if event_type == "chunk":
                     # read_worker_line() deliberately consumes worker output
@@ -512,6 +523,11 @@ def worker_synthesize_stream(engine, payload, emit_event, downstream_socket=None
                     # synthesis request.
                     stop_worker()
                     raise RuntimeError(f"Unexpected Qwen streaming worker event: {event}")
+                if worker_stdout_buffer:
+                    stop_worker()
+                    raise RuntimeError(
+                        "Qwen streaming worker emitted data after its terminal done event"
+                    )
                 meta = event.get("meta")
                 wav_path = pathlib.Path(event.get("wav_path", "")).resolve()
                 if not isinstance(meta, dict) or not wav_path.is_relative_to(BASE.resolve()):
