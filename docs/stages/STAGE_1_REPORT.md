@@ -111,6 +111,10 @@ Director распознаёт:
 ## Git log
 
 ```text
+106bfa6 docs: keep stage one reopened for owner acceptance
+31440fc eval: benchmark Russian teacher slots across models
+86fb7e0 test: gate teacher dialogue behavior at scale
+85c13bb fix: repair owner conversation and kana input
 102f413 content: reverify A0 after learner copy cleanup
 9df1220 feat: add kana input modes and dialogue intent
 d3175e2 fix: lint learner-facing content
