@@ -107,7 +107,7 @@ def test_hint_ladder_uses_a_machine_verified_two_choice_without_unverified_japan
     )
 
     assert level_one == "Сначала определи категорию: это часть тела."
-    assert level_two == "Подсказка 2: выбери между «あ» и «い». (проверено машиной)"
+    assert level_two == "Подсказка 2: выбери между «あ» и «い»."
 
 
 def test_unclassified_mistake_is_localized_in_session_recap(tmp_path):
@@ -197,7 +197,7 @@ def test_second_failed_hint_reveals_answer_and_is_recorded(tmp_path):
         ).fetchone()
         assert tuple(attempt) == ("incorrect", 2, 1)
         assert not needs_retry
-        assert any("Ответ: あ (черновик, не проверено)." in line for line in output)
+        assert any("Ответ: あ." in line for line in output)
     finally:
         learner.close()
 
@@ -416,6 +416,13 @@ def test_hepburn_is_accepted_only_when_exercise_allows_romaji():
     assert evaluate_answer("shin'you", ["しんよう"], allow_romaji=True)
     assert evaluate_answer("kyō", ["きょう"], allow_romaji=True)
     assert evaluate_answer("ki", ["ка"], allow_romaji=True) is False
+
+
+def test_kana_transcription_accepts_latin_hepburn_and_cyrillic_approximations():
+    for answer in ("あお", "ao", "ао"):
+        assert evaluate_answer(answer, ["あお"], allow_romaji=True)
+    assert evaluate_answer("shiawase", ["しあわせ"], allow_romaji=True)
+    assert evaluate_answer("шиавасэ", ["しあわせ"], allow_romaji=True)
     assert not evaluate_answer("ka", ["か"])
 
 

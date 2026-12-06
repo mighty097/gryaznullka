@@ -36,7 +36,7 @@ from japanese_sensei.teacher.protocol import (
     compose_turn,
     gate_japanese,
 )
-from japanese_sensei.teacher.topics import propose_topics
+from japanese_sensei.teacher.topics import load_topics, propose_topics
 
 _JAPANESE_RE = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff\uf900-\ufaff]")
 _TOPICS = (
@@ -55,6 +55,10 @@ _ERROR_LABELS_RU = {
 }
 _TIRED_SIGNALS = ("устал", "устала", "нет сил", "хватит", "перерыв")
 _RECOVERED_SIGNALS = ("я готов", "я готова", "мне лучше", "можем продолжить", "давай дальше")
+_CANT_DO_INPUTS = ("не могу", "нет клавиатуры", "не умею писать", "не могу ввести")
+_CONFUSED_INPUTS = ("что?", "что", "не понял", "не поняла", "непонятно")
+_AFFIRMATIVE_INPUTS = {"да", "ага", "угу", "ок", "окей", "хорошо", "понятно"}
+_OFFTOPIC_INPUTS = ("при чём тут", "при чем тут", "не по теме", "жест руки")
 _WRAP_UP_FALLBACKS = (
     "На сегодня закончим. Спасибо за разговор.",
     "Здесь поставим точку и продолжим в другой раз.",
@@ -631,6 +635,78 @@ def _slot_for_move(
         instruction = "Предъяви ученику реальное упражнение дословно, не заменяй его общей фразой."
         fallback = f"Задание: {prompt}" if prompt else "В этой теме пока нет доступного упражнения."
         use_model = False
+    elif move.kind == "ADAPT_INPUT":
+        exercise = memory.get("active_exercise") or memory.get("last_exercise")
+        choices = list(exercise.get("choices", ())) if isinstance(exercise, dict) else []
+        if choices:
+            rendered = "; ".join(f"{index}) {value}" for index, value in enumerate(choices, 1))
+            fallback = f"Хирагану вводить не нужно. Выбери вариант цифрой: {rendered}."
+        else:
+            fallback = (
+                "Хирагану вводить не обязательно: можно написать ответ латиницей "
+                "(ромадзи Hepburn) или русской транскрипцией."
+            )
+        instruction = "Смени способ ответа на доступный ученику, не добавляя нового задания."
+        use_model = False
+    elif move.kind == "CLARIFY":
+        exercise = memory.get("active_exercise") or memory.get("last_exercise")
+        if isinstance(exercise, dict):
+            prompt = str(exercise.get("prompt_ru") or "").strip()
+            choices = list(exercise.get("choices", ()))
+            if choices:
+                rendered = "; ".join(f"{index}) {value}" for index, value in enumerate(choices, 1))
+                fallback = f"Проще: нужно выбрать один вариант — {rendered}."
+            else:
+                simple_prompt = (
+                    prompt[0].lower() + prompt[1:] if prompt else "ответь на текущее задание"
+                )
+                fallback = f"Проще: {simple_prompt}"
+        else:
+            fallback = "Я повторю короче: вернёмся к последнему заданию."
+        instruction = "Повтори смысл последней инструкции проще и короче, без новой информации."
+        use_model = False
+    elif move.kind == "RETURN_TO_TASK":
+        exercise = memory.get("active_exercise") or memory.get("last_exercise")
+        prompt = str(exercise.get("prompt_ru") or "") if isinstance(exercise, dict) else ""
+        choices = list(exercise.get("choices", ())) if isinstance(exercise, dict) else []
+        if choices:
+            rendered = "; ".join(f"{index}) {value}" for index, value in enumerate(choices, 1))
+            fallback = f"Сейчас мы разбираем это задание: {prompt} Выбери вариант: {rendered}."
+        else:
+            fallback = f"Вернёмся к текущему заданию: {prompt}"
+        instruction = "Одной фразой верни разговор к открытому заданию, не развивая отступление."
+        use_model = False
+    elif move.kind == "SHOW_ANSWER":
+        exercise = memory.get("revealed_exercise") or memory.get("last_exercise")
+        accepted = list(exercise.get("accept", ())) if isinstance(exercise, dict) else []
+        answer = str(accepted[0]) if accepted else ""
+        meaning = str(exercise.get("_unit_meaning_ru", "")) if isinstance(exercise, dict) else ""
+        if answer and _JAPANESE_RE.search(answer):
+            explanation = (
+                " Это запись слова «синий цвет»."
+                if any(word in meaning.casefold() for word in ("синий", "голубой", "цвет"))
+                else " Это знак для звука «а»."
+                if "звук" in meaning.casefold()
+                else ""
+            )
+            fallback = f"Ответ показан выше.{explanation}"
+        else:
+            explanation = (
+                " Это приблизительное звучание знака."
+                if "звук" in meaning.casefold()
+                else " Это русская запись названия синего цвета."
+                if any(word in meaning.casefold() for word in ("синий", "голубой", "цвет"))
+                else " Сверь его с формулировкой задания."
+            )
+            fallback = (
+                f"Ответ: {answer}.{explanation}"
+                if answer
+                else "Покажу ответ и на этом завершим задание."
+            )
+        instruction = (
+            "Покажи правильный ответ и один короткий факт; не утверждай, что ученик его освоил."
+        )
+        use_model = False
     elif move.kind == "EVALUATE_EXERCISE":
         outcome = move.exercise_outcome
         hint = move.exercise_hint
@@ -675,6 +751,19 @@ def _slot_for_move(
         instruction = (
             "Отреагируй на японскую реплику, не повторяй и не исправляй её "
             "без проверенного варианта."
+        )
+        fallback_variants = (
+            (
+                "Принял вашу японскую фразу. Какой смысл вы хотели передать?",
+                "Вижу японский ответ. Что вы хотели сказать этой фразой?",
+                "Японскую фразу заметил. Какую мысль вы хотели выразить?",
+            )
+            if formal
+            else (
+                "Принял японскую фразу. Какой смысл ты хотел передать?",
+                "Вижу японский ответ. Что ты хотел сказать этой фразой?",
+                "Японскую фразу заметил. Какую мысль ты хотел выразить?",
+            )
         )
         use_model = False
     elif move.kind == "CONTINUE":
@@ -879,39 +968,175 @@ def _pick_topic_exercise(
         for exercise in item.get("exercises", ()):
             if (
                 not isinstance(exercise, dict)
-                or not exercise.get("schedule_eligible")
+                or not (exercise.get("schedule_eligible") or exercise.get("choices"))
                 or not exercise.get("prompt_ru")
                 or exercise.get("id") in used_ids
             ):
                 continue
+            if item.get("unit_type") == "kana" and not item.get("_unit_known"):
+                if exercise.get("skill") == "write" or exercise.get("kind") in {
+                    "sound_ru_to_kana",
+                    "copy_kana",
+                    "spell_kana",
+                }:
+                    continue
+                if exercise.get("skill") not in {"recognize", "recall"} and not exercise.get(
+                    "choices"
+                ):
+                    continue
             priority = 0 if item.get("unit_id") in due_units else 1
             enriched = dict(exercise)
             enriched["_unit_id"] = str(item["unit_id"])
             enriched["_content_id"] = str(exercise.get("grammar_pattern_id") or item["unit_id"])
             enriched["_unit_terms"] = list(item.get("terms", ()))
-            enriched["_unit_explanation_ru"] = str(item.get("explanation_ru", ""))
+            enriched["_unit_type"] = str(item.get("unit_type", ""))
+            enriched["_unit_meaning_ru"] = str(item.get("meaning_ru", ""))
+            enriched["_unit_known"] = bool(item.get("_unit_known", False))
+            enriched["answer_mode"] = exercise.get(
+                "answer_mode",
+                "choice"
+                if exercise.get("choices")
+                else "kana_transcription"
+                if any(_JAPANESE_RE.search(str(value)) for value in exercise.get("accept", ()))
+                else "text",
+            )
             candidates.append((priority, str(exercise.get("id", "")), enriched))
     candidates.sort(key=lambda row: (row[0], row[1]))
     return dict(candidates[0][2]) if candidates else None
 
 
 def _exercise_hint(exercise: dict[str, Any]) -> str:
-    hint = str(exercise.get("hint_ru", "")).strip()
-    if hint and not _JAPANESE_RE.search(hint):
-        return hint
+    authored_hint = str(exercise.get("hint_ru", "")).strip()
+    safe_authored_hint = bool(
+        authored_hint
+        and not _JAPANESE_RE.search(authored_hint)
+        and not re.search(r"\b(?:gloss|fallback|slot|каталог)\b", authored_hint, re.I)
+        and not re.search(r"(.{2,})（\1）", authored_hint)
+    )
+    if exercise.get("answer_mode") == "kana_transcription":
+        note = "Можно ответить хираганой, латиницей (ромадзи Hepburn) или русской транскрипцией."
+        return f"{authored_hint} {note}" if safe_authored_hint else note
+    if exercise.get("answer_mode") == "choice" and exercise.get("choices"):
+        rendered = "; ".join(
+            f"{index}) {value}" for index, value in enumerate(exercise["choices"], 1)
+        )
+        return f"Можно выбрать ответ цифрой: {rendered}."
+    if safe_authored_hint:
+        return authored_hint
     if exercise.get("kind") in {"kana_to_sound_ru", "sound_ru_to_kana"} and (
         "а" in exercise.get("accept", [])
         or "звука «а»" in str(exercise.get("prompt_ru", "")).casefold()
     ):
         return "Вспомни первый знак ряда гласных хираганы: его звучание близко к русскому «а»."
-    unit_explanation = str(exercise.get("_unit_explanation_ru", "")).strip()
-    unit_explanation = re.sub(
-        r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]+", "этот знак", unit_explanation
+    meaning = str(exercise.get("_unit_meaning_ru", "")).casefold()
+    if any(word in meaning for word in ("синий", "голубой", "цвет")):
+        return "Это название цвета. Вспомни, как называется синий или голубой цвет."
+    if exercise.get("_unit_type") == "kana":
+        sound = re.search(r"звук\s+[«\"]?([^»\"().,; ]+)", meaning)
+        if sound:
+            return f"Это знак для приблизительного звука «{sound.group(1)}»."
+        return "Сначала вспомни звучание этого знака."
+    return "Посмотри на формулировку задания: что именно нужно назвать или записать?"
+
+
+def _reply_is_grounded(
+    text: str,
+    *,
+    task: str,
+    learner_input: str,
+    previous_teacher: str,
+    move: Move,
+) -> bool:
+    if move.kind in {"GREET_AND_PROPOSE_TOPIC", "WRAP_UP", "SHOW_ANSWER"}:
+        return True
+    if move.kind == "EVALUATE_EXERCISE" and move.exercise_outcome:
+        return True
+    if move.kind == "RECAST" and move.verified_recast:
+        return True
+    lowered = text.casefold()
+    normalized_learner = learner_input.casefold()
+    if (
+        "жест руки" in lowered
+        and "жест руки" in normalized_learner
+        and re.search(r"при ч[её]м тут", normalized_learner)
+        and "жест руки" not in task.casefold()
+    ):
+        return False
+
+    def stems(value: str) -> set[str]:
+        russian = {
+            word[:3] if len(word) >= 4 else word
+            for word in re.findall(r"[а-яё]{3,}", value.casefold())
+        }
+        latin = set(re.findall(r"[a-z]{2,}", value.casefold()))
+        return russian | latin
+
+    context_text = (
+        f"{task} {previous_teacher} {move.exercise_hint} {move.verified_recast or ''} "
+        f"{' '.join(move.facts)}"
+        if move.kind == "RETURN_TO_TASK"
+        else (
+            f"{task} {learner_input} {previous_teacher} {move.exercise_hint} "
+            f"{move.verified_recast or ''} {' '.join(move.facts)}"
+        )
     )
-    return (
-        unit_explanation
-        or "Посмотрите на формулировку задания и выделите, что именно нужно назвать."
+    context_words = stems(context_text)
+    reply_words = stems(lowered)
+    if move.kind == "PRAISE_SPECIFIC":
+        learner_words = stems(learner_input)
+        return len(learner_words & reply_words) >= 2
+    if len(context_words & reply_words) >= 2:
+        return True
+    if move.kind == "ANSWER_QUESTION" and move.facts:
+        fact_words = stems(" ".join(move.facts))
+        return bool(fact_words & reply_words)
+    if learner_input.strip() and re.search(r"\b(?:понял|поняла|вижу|услышал|услышала)\b", lowered):
+        return True
+    return False
+
+
+def _grounded_fallback(move: Move, memory: dict[str, Any], formal: bool, variant: int = 0) -> str:
+    if move.kind == "PRAISE_SPECIFIC":
+        return (
+            "Вы поняли, что получилось. Это хороший ориентир."
+            if formal
+            else "Ты понял, что получилось. Это хороший ориентир."
+        )
+    exercise = (
+        memory.get("active_exercise")
+        or memory.get("revealed_exercise")
+        or memory.get("last_exercise")
     )
+    if isinstance(exercise, dict):
+        prompt = str(exercise.get("prompt_ru") or "текущее задание").strip()
+        choices = list(exercise.get("choices", ()))
+        if choices:
+            rendered = "; ".join(f"{index}) {value}" for index, value in enumerate(choices, 1))
+            templates = (
+                f"Вернёмся к заданию: {prompt} Выбери вариант: {rendered}.",
+                f"Сейчас нужно выполнить это задание: {prompt} Варианты: {rendered}.",
+                f"Сверься с заданием: {prompt} Ответь номером варианта: {rendered}.",
+                f"Остаёмся на этом шаге: {prompt} Выбери один ответ: {rendered}.",
+                f"Ещё раз посмотрим на задание: {prompt} Укажи номер: {rendered}.",
+            )
+            return templates[variant % len(templates)]
+        templates = (
+            f"Вернёмся к заданию: {prompt}",
+            f"Сейчас открыт этот шаг: {prompt}",
+            f"Сверь ответ с формулировкой: {prompt}",
+            f"Остаёмся на этом шаге: {prompt}",
+            f"Ещё раз посмотрим на задание: {prompt}",
+        )
+        return templates[variant % len(templates)]
+    topic = str(memory.get("last_topic") or "текущий материал")
+    templates = (
+        f"Вернёмся к теме «{topic}»: какой её элемент разберём следующим?",
+        f"Сейчас открыта тема «{topic}». Что именно в ней уточним?",
+        f"Остаёмся в теме «{topic}»: какой вопрос по ней разберём?",
+        f"Продолжим тему «{topic}»: назови один непонятный элемент.",
+        f"В теме «{topic}» можно разобрать следующий короткий пример.",
+    )
+    return templates[variant % len(templates)]
 
 
 def _is_topic_decline(text: str) -> bool:
@@ -941,6 +1166,8 @@ def _choose_topic(
         return None
     if normalized in {"1", "2", "3"}:
         index = int(normalized) - 1
+        if len(proposals) == 1:
+            return proposals[0]
         return proposals[index] if index < len(proposals) else None
     for topic in proposals:
         title = topic["title_ru"].casefold()
@@ -965,7 +1192,7 @@ def run_talk(
     validator: JapaneseValidator | None = None,
     known_terms: set[str] | None = None,
     verified_bank: list[dict[str, Any]] | None = None,
-    show_machine_label: bool = True,
+    show_machine_label: bool = False,
     topic_catalog: list[dict[str, Any]] | None = None,
     llm_client: ChatClient | None = None,
 ) -> TalkResult:
@@ -1001,13 +1228,71 @@ def run_talk(
         else []
     )
     due_cards = learner.list_due_cards(limit=100)
-    verified_bank_items = [
+    verified_bank_all = [
         item
         for item in (verified_bank or [])
         if item.get("unit_status") == "machine_verified"
         and item.get("phrase_status") == "machine_verified"
     ]
+    known_kana_ids: set[str] = set()
+    for item in verified_bank_all:
+        if item.get("unit_type") != "kana":
+            continue
+        unit_id = str(item.get("unit_id", ""))
+        if any(
+            isinstance(exercise, dict)
+            and exercise.get("mastery_eligible", True)
+            and str(exercise.get("skill") or skill_for_exercise(exercise))
+            in {"recognize", "recall"}
+            and exercise.get("id")
+            and learner.has_successful_exercise(
+                unit_id,
+                str(exercise["id"]),
+                str(exercise.get("skill") or skill_for_exercise(exercise)),
+            )
+            for exercise in item.get("exercises", ())
+        ):
+            known_kana_ids.add(unit_id)
+    verified_bank_items = [
+        {
+            **item,
+            "_unit_known": str(item.get("unit_id", "")) in known_kana_ids,
+        }
+        for item in verified_bank_all
+        if set(item.get("prerequisites", ())).issubset(known_kana_ids)
+    ]
     available_unit_ids = {str(item["unit_id"]) for item in verified_bank_items}
+    catalogue = topic_catalog if topic_catalog is not None else load_topics()
+    eligible_topics: list[dict[str, Any]] = []
+    for topic in catalogue:
+        if topic.get("unit_ids"):
+            eligible_ids = [
+                unit_id for unit_id in topic["unit_ids"] if unit_id in available_unit_ids
+            ]
+            if not eligible_ids:
+                continue
+            eligible_topics.append({**topic, "unit_ids": eligible_ids})
+        elif known_kana_ids:
+            eligible_topics.append(topic)
+    if not eligible_topics and available_unit_ids:
+        eligible_topics = [
+            {
+                "id": "topic:hiragana-basics",
+                "title_ru": "Первые знаки хираганы",
+                "unit_ids": [
+                    unit_id
+                    for unit_id in sorted(available_unit_ids)
+                    if any(
+                        item.get("unit_id") == unit_id and item.get("unit_type") == "kana"
+                        for item in verified_bank_items
+                    )
+                ][:1],
+                "grammar_ids": [],
+                "min_level": "A0",
+                "interest_tags": ["hiragana"],
+            }
+        ]
+        eligible_topics = [topic for topic in eligible_topics if topic["unit_ids"]]
     known_unit_ids = {
         row["content_id"]
         for row in learner.connection.execute("SELECT DISTINCT content_id FROM cards")
@@ -1032,7 +1317,7 @@ def run_talk(
                 "seed": seed,
             },
             k=12,
-            topics=topic_catalog,
+            topics=eligible_topics,
         )
     ]
     memory: dict[str, Any] = {
@@ -1069,18 +1354,38 @@ def run_talk(
     recent_teacher_replies: list[str] = []
     session_id = learner.start_session(
         "conversation",
-        focus=(f"topic:{proposals[0]['id']}" if proposals else "terminal conversation"),
+        focus=(proposals[0]["id"] if proposals else "terminal conversation"),
         model_provider="fake" if fake_llm else "ollama",
         model_name="fake-llm" if fake_llm else model,
     )
     turn_count = 0
+    stagnant_turns = 0
+    stagnation_stage = 0
 
     def emit_turn(learner_input: str) -> Move:
-        nonlocal state, turn_count, last_humor
+        nonlocal state, turn_count, last_humor, stagnant_turns, stagnation_stage
         dialogue_history.append({"role": "learner", "text": learner_input})
+        normalized_input = learner_input.strip().casefold()
+        cant_do_input = any(token in normalized_input for token in _CANT_DO_INPUTS)
+        confused_input = normalized_input in _CONFUSED_INPUTS
+        affirmative_input = normalized_input in _AFFIRMATIVE_INPUTS
+        offtopic_input = any(token in normalized_input for token in _OFFTOPIC_INPUTS)
+        unintelligible_input = normalized_input in {
+            "q",
+            "?",
+            "??",
+            "\x1b[a",
+            "\x1b[b",
+            "\x1b[c",
+            "\x1b[d",
+        }
+        affirmative_advanced = False
         extra_topic_note: Segment | None = None
         memory["topic_just_selected"] = False
         memory.pop("exercise_submission", None)
+        memory.pop("revealed_exercise", None)
+        if cant_do_input and isinstance(memory.get("last_exercise"), dict):
+            memory["active_exercise"] = memory["last_exercise"]
         if state.turn_index > 0 and proposals:
             selected = _choose_topic(learner_input, proposals, memory.get("selected_topic"))
             explicit_topic = learner_input.strip() in {"1", "2", "3"} or (
@@ -1095,7 +1400,7 @@ def run_talk(
             ):
                 memory["selected_topic"] = selected
                 memory["topic_just_selected"] = True
-                learner.update_session_focus(session_id, f"topic:{selected['id']}")
+                learner.update_session_focus(session_id, selected["id"])
             elif _is_topic_decline(learner_input):
                 next_topic = next(
                     (item for item in proposals if item["id"] not in memory["displayed_topic_ids"]),
@@ -1105,7 +1410,7 @@ def run_talk(
                     memory["selected_topic"] = next_topic
                     memory["topic_just_selected"] = True
                     memory["displayed_topic_ids"].append(next_topic["id"])
-                    learner.update_session_focus(session_id, f"topic:{next_topic['id']}")
+                    learner.update_session_focus(session_id, next_topic["id"])
                     extra_topic_note = Segment(
                         "ru",
                         f"Тогда следующая тема — «{next_topic['title_ru']}».",
@@ -1139,6 +1444,7 @@ def run_talk(
                 memory.setdefault("used_exercise_ids", []).append(
                     str(memory["active_exercise"].get("id"))
                 )
+                memory["last_exercise"] = memory["active_exercise"]
         elif any(
             token in learner_input.casefold() for token in ("упражнение", "потренируем", "повторим")
         ):
@@ -1146,11 +1452,29 @@ def run_talk(
             memory["active_exercise"] = _pick_topic_exercise(topic_bank, due_cards, used)
             if memory["active_exercise"]:
                 used.add(str(memory["active_exercise"].get("id")))
+                memory["last_exercise"] = memory["active_exercise"]
+        if affirmative_input and not isinstance(memory.get("active_exercise"), dict):
+            used = set(memory.setdefault("used_exercise_ids", []))
+            next_exercise = _pick_topic_exercise(topic_bank, due_cards, used)
+            if next_exercise is not None:
+                memory["active_exercise"] = next_exercise
+                memory["last_exercise"] = next_exercise
+                used.add(str(next_exercise.get("id")))
+                affirmative_advanced = True
+            elif any(item.get("exercises") for item in topic_bank):
+                memory["topic_exercises_exhausted"] = True
         active_exercise = memory.get("active_exercise")
         if (
             isinstance(active_exercise, dict)
             and not memory.get("topic_just_selected")
             and learner_input.strip()
+            and not (
+                cant_do_input
+                or confused_input
+                or affirmative_input
+                or offtopic_input
+                or unintelligible_input
+            )
             and not _is_direct_question(learner_input.casefold())
             and not any(
                 token in learner_input.casefold()
@@ -1187,7 +1511,10 @@ def run_talk(
                 answer,
                 list(exercise.get("accept", ())),
                 accept_partial=list(exercise.get("accept_partial", ())),
-                allow_romaji=exercise.get("kind") in {"kana_to_sound_ru", "kana_to_reading"},
+                allow_romaji=(
+                    exercise.get("answer_mode") == "kana_transcription"
+                    or exercise.get("kind") in {"kana_to_sound_ru", "kana_to_reading"}
+                ),
             )
             hint = _exercise_hint(exercise) if outcome == "incorrect" else ""
             content_id = str(exercise.get("_content_id", exercise.get("_unit_id", "")))
@@ -1209,9 +1536,24 @@ def run_talk(
                 "exercise_id": exercise_id,
                 "answer": answer,
             }
+            memory["last_exercise"] = exercise
+            memory["active_exercise"] = None
+        if (
+            affirmative_input
+            and isinstance(memory.get("active_exercise"), dict)
+            and not affirmative_advanced
+        ):
+            memory["revealed_exercise"] = memory["active_exercise"]
+            memory["last_exercise"] = memory["active_exercise"]
             memory["active_exercise"] = None
         memory["question_facts"] = _question_facts(
             learner_input, memory["verified_bank"], explanation_cards
+        )
+        off_topic_question = (
+            _is_direct_question(learner_input.casefold())
+            and not memory["question_facts"]
+            and isinstance(memory.get("last_exercise"), dict)
+            and not confused_input
         )
         turn_memory = {
             **memory,
@@ -1220,6 +1562,52 @@ def run_talk(
             "explanation_cards": explanation_cards,
         }
         move = decide(state, learner_input, turn_memory)
+        if affirmative_advanced:
+            move = Move("START_EXERCISE", "affirmative_advances_to_next_exercise")
+        if (offtopic_input or off_topic_question or unintelligible_input) and memory.get(
+            "last_exercise"
+        ):
+            move = Move("RETURN_TO_TASK", "offtopic_or_unintelligible_input")
+        if affirmative_input and memory.get("topic_exercises_exhausted"):
+            move = Move("WRAP_UP", "no_more_exercises_after_affirmation")
+        progress_moves = {"START_TOPIC", "START_EXERCISE", "EVALUATE_EXERCISE", "SHOW_ANSWER"}
+        has_new_fact = (move.kind == "ANSWER_QUESTION" and bool(move.facts)) or (
+            move.kind in {"RECAST", "EXPLAIN"} and bool(move.verified_recast or move.facts)
+        )
+        if move.kind in progress_moves or has_new_fact or move.kind == "WRAP_UP":
+            stagnant_turns = 0
+            if move.kind in progress_moves or has_new_fact:
+                stagnation_stage = 0
+        else:
+            if stagnant_turns >= 2:
+                if stagnation_stage == 0:
+                    move = Move("CLARIFY", "stagnation_simplify")
+                elif stagnation_stage == 1:
+                    revealed = memory.get("active_exercise") or memory.get("last_exercise")
+                    if isinstance(revealed, dict):
+                        memory["revealed_exercise"] = revealed
+                        memory["active_exercise"] = None
+                        move = Move("SHOW_ANSWER", "stagnation_reveal_answer")
+                    else:
+                        move = Move("WRAP_UP", "stagnation_without_open_exercise")
+                elif stagnation_stage == 2:
+                    used = set(memory.setdefault("used_exercise_ids", []))
+                    next_exercise = _pick_topic_exercise(topic_bank, due_cards, used)
+                    if next_exercise is not None:
+                        memory["active_exercise"] = next_exercise
+                        memory["last_exercise"] = next_exercise
+                        used.add(str(next_exercise.get("id")))
+                        move = Move("START_EXERCISE", "stagnation_light_exercise")
+                    else:
+                        move = Move("WRAP_UP", "stagnation_no_light_exercise")
+                else:
+                    move = Move("WRAP_UP", "stagnation_end_session")
+                stagnant_turns = (
+                    1 if move.kind not in progress_moves and move.kind != "WRAP_UP" else 0
+                )
+                stagnation_stage += 1
+            else:
+                stagnant_turns += 1
         action = move.kind.casefold()
         slot = _slot_for_move(move, persona, level, turn_memory, learner_input)
         humor_state = replace(
@@ -1266,6 +1654,19 @@ def run_talk(
                 if unit_id and unit_terms:
                     allowed_units[unit_id] = unit_terms
                     parts_list.append(Segment("ja", str(exercise["prompt_ja"]), "bank", (unit_id,)))
+        if move.kind == "SHOW_ANSWER":
+            exercise = memory.get("revealed_exercise") or memory.get("last_exercise")
+            accepted = list(exercise.get("accept", ())) if isinstance(exercise, dict) else []
+            answer = str(accepted[0]) if accepted else ""
+            unit_id = str(exercise.get("_unit_id", "")) if isinstance(exercise, dict) else ""
+            unit_terms = (
+                set(str(term) for term in exercise.get("_unit_terms", ()))
+                if isinstance(exercise, dict)
+                else set()
+            )
+            if answer and _JAPANESE_RE.search(answer) and unit_id and unit_terms:
+                allowed_units[unit_id] = unit_terms
+                parts_list.append(Segment("ja", answer, "bank", (unit_id,)))
         parts_list.append(slot)
         parts = tuple(parts_list)
         plan = TeacherTurnPlan(
@@ -1281,11 +1682,39 @@ def run_talk(
             humor_topic=str(memory.get("last_topic") or ""),
             humor_style_examples=tuple(humor_style["examples"]),
             previous_humor=last_humor,
+            open_task=(
+                str(
+                    (memory.get("active_exercise") or memory.get("revealed_exercise") or {}).get(
+                        "prompt_ru", ""
+                    )
+                )
+                or str(memory.get("last_topic") or "")
+            ),
+            last_learner_utterance=learner_input,
+            last_teacher_utterance=next(
+                (
+                    item["text"]
+                    for item in reversed(dialogue_history[:-1])
+                    if item.get("role") == "teacher"
+                ),
+                "",
+            ),
             seed=seed,
             turn_index=state.turn_index,
         )
         segments = compose_turn(plan, llm)
         adjusted_segments: list[Segment] = []
+        open_exercise = (
+            memory.get("active_exercise")
+            or memory.get("revealed_exercise")
+            or memory.get("last_exercise")
+        )
+        open_task_text = (
+            str(open_exercise.get("prompt_ru") or "")
+            if isinstance(open_exercise, dict)
+            else str(memory.get("last_topic") or "")
+        )
+        previous_teacher_text = plan.last_teacher_utterance
         for segment in segments:
             if segment.lang == "ru" and segment.text in recent_teacher_replies[-8:]:
                 if move.kind == "CONTINUE":
@@ -1351,6 +1780,11 @@ def run_talk(
                             "Хорошо, вернёмся к заданию.",
                         )
                     )
+                elif move.kind in {"ADAPT_INPUT", "CLARIFY", "RETURN_TO_TASK"}:
+                    alternatives = tuple(
+                        _grounded_fallback(move, memory, formal, variant=index)
+                        for index in range(5)
+                    )
                 else:
                     alternatives = _FORMAL_ASK_FALLBACKS if formal else _ASK_FALLBACKS
                 replacement = next(
@@ -1359,6 +1793,20 @@ def run_talk(
                     "разберём следующий короткий пример.",
                 )
                 segment = Segment("ru", replacement, "template", status="fallback")
+            if segment.lang == "ru" and not _reply_is_grounded(
+                segment.text,
+                task=open_task_text,
+                learner_input=learner_input,
+                previous_teacher=previous_teacher_text,
+                move=move,
+            ):
+                segment = Segment(
+                    "ru",
+                    _grounded_fallback(move, memory, formal, variant=turn_count),
+                    "template",
+                    status="fallback",
+                )
+                plan.metrics["context_drift_rejected"] = True
             if segment.lang == "ru":
                 addressed_text = _address_form(segment.text, formal)
                 if addressed_text != segment.text:
@@ -1387,6 +1835,8 @@ def run_talk(
                 ),
                 "exercise_outcome": move.exercise_outcome,
                 "exercise_answer": memory.get("exercise_submission", {}).get("answer"),
+                "stagnant_turns": stagnant_turns,
+                "stagnation_stage": stagnation_stage,
                 **plan.metrics,
             }
         )

@@ -35,6 +35,10 @@ _ACTIONS = frozenset(
         "acknowledge_japanese",
         "continue",
         "acknowledge",
+        "adapt_input",
+        "clarify",
+        "return_to_task",
+        "show_answer",
         "evaluate_exercise",
     }
 )
@@ -91,7 +95,9 @@ SYSTEM_PROMPT = """Ты — русскоязычный текстовый сло
 запрошенное кодом действие и заполни каждый русский слот коротким естественным
 текстом ровно в одном или двух предложениях. Не добавляй полей и не меняй
 учебное решение. Не возвращай названия слотов, ID или заглушки вроде teacher_reply.
-Не вставляй шутки в ru_slots: юмор обрабатывается отдельно."""
+Не вставляй шутки в ru_slots: юмор обрабатывается отдельно. Каждая реплика должна
+опираться на открытое задание, последнюю реплику ученика или последнюю реплику
+учителя. Не вводи новые предметы, действия и образы, которых нет в контексте."""
 
 FACT_ANSWER_SYSTEM_PROMPT = """Ты формулируешь короткий ответ на вопрос ученика по одному
 переданному факту. Верни только JSON по схеме. В ru_slots[0] верни ровно маркер
@@ -236,6 +242,9 @@ class TeacherTurnPlan:
     humor_topic: str = ""
     humor_style_examples: tuple[dict[str, str], ...] = ()
     previous_humor: str | None = None
+    open_task: str = ""
+    last_learner_utterance: str = ""
+    last_teacher_utterance: str = ""
     seed: int = 1
     turn_index: int = 0
 
@@ -302,6 +311,7 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
     metrics: dict[str, Any] = {}
     errors: list[str] = []
     failure_reasons: list[str] = []
+    candidate_texts: list[list[str]] = []
     gate_failures = 0
     attempts = 0
     if slots:
@@ -322,6 +332,11 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
         user_payload = {
             "required_action": plan.action,
             "allowed_actions": list(plan.allowed_actions),
+            "context": {
+                "open_task": plan.open_task,
+                "last_learner_utterance": plan.last_learner_utterance,
+                "last_teacher_utterance": plan.last_teacher_utterance,
+            },
             "ru_slots": [
                 {
                     "instruction": slot.instruction,
@@ -358,6 +373,10 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
                 except json.JSONDecodeError as exc:
                     reason = "truncated_response" if _looks_truncated_json(exc) else "invalid_json"
                     raise SlotProtocolError(reason, str(exc)) from exc
+                if isinstance(candidate, dict) and isinstance(candidate.get("ru_slots"), list):
+                    candidate_texts.append(
+                        [value for value in candidate["ru_slots"] if isinstance(value, str)]
+                    )
                 _validate_llm_payload(candidate, plan, len(slots))
                 payload = candidate
                 break
@@ -396,7 +415,12 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
     for index, part in enumerate(plan.parts):
         if isinstance(part, RussianSlot):
             if not part.use_model:
-                output.append(Segment("ru", part.fallback_text, "template"))
+                fallback = part.fallback_text
+                if part.fallback_variants and part.id not in {"backchannel", "wrap_up"}:
+                    fallback = part.fallback_variants[plan.turn_index % len(part.fallback_variants)]
+                    if part.fact_mode:
+                        fallback = _substitute_facts(fallback, part.fact_values)
+                output.append(Segment("ru", fallback, "template"))
                 continue
             if payload is None:
                 fallback = (
@@ -458,6 +482,7 @@ def compose_turn(plan: TeacherTurnPlan, llm: ChatClient) -> list[Segment]:
             "fallback_used": bool(slots and payload is None),
             "slot_errors": errors,
             "failure_reasons": failure_reasons,
+            "candidate_texts": candidate_texts,
             "gate_failures": gate_failures,
             "wall_time_ms": (time.perf_counter() - started) * 1000,
             "client_metrics": metrics,
@@ -543,6 +568,48 @@ def _validate_llm_payload(payload: Any, plan: TeacherTurnPlan, slot_count: int) 
             _validate_wrap_up(value, slot.fact_values)
         elif slot.fact_mode:
             _validate_fact_template(value, slot.fact_values)
+        if plan.open_task or plan.last_learner_utterance or plan.last_teacher_utterance:
+            _validate_contextual_slot(value, plan)
+
+
+def _validate_contextual_slot(value: str, plan: TeacherTurnPlan) -> None:
+    """Reject Russian slots that do not refer to the open exchange or task."""
+    if plan.action in {"show_answer", "wrap_up"}:
+        return
+    instruction_markers = (
+        "выбери",
+        "выберите",
+        "ответь",
+        "ответьте",
+        "запиши",
+        "запишите",
+        "назови",
+        "назовите",
+        "повтори",
+        "повторите",
+    )
+    if any(marker in value.casefold() for marker in instruction_markers) and plan.open_task:
+        return
+    context_fields = (
+        (plan.open_task, plan.last_teacher_utterance)
+        if plan.action == "return_to_task"
+        else (plan.open_task, plan.last_learner_utterance, plan.last_teacher_utterance)
+    )
+    context = " ".join(context_fields).casefold()
+    response_words = {
+        word[:3] if len(word) >= 4 else word for word in re.findall(r"[а-яё]{3,}", value.casefold())
+    }
+    context_words = {
+        word[:3] if len(word) >= 4 else word for word in re.findall(r"[а-яё]{3,}", context)
+    }
+    if len(response_words & context_words) >= 2:
+        return
+    if plan.action == "answer_question" and plan.open_task:
+        return
+    raise SlotProtocolError(
+        "context_drift",
+        "Russian slot does not intersect the open task or recent dialogue context",
+    )
 
 
 def _validate_fact_template(value: str, facts: tuple[str, ...]) -> None:

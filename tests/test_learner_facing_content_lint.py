@@ -5,7 +5,6 @@ from pathlib import Path
 
 from japanese_sensei.content_builder import load_content
 
-
 _SERVICE_WORDS = re.compile(
     r"\b(?:gloss|fallback|slot|teacher_reply|metadata|schema|token|prompt|payload|"
     r"json|yaml|sqlite|api|llm)\b|базовый\s+глосс",

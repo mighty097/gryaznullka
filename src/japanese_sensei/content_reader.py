@@ -224,7 +224,10 @@ class ContentRepository:
                 if exercise["data"].get("choices")
                 else "kana_transcription"
                 if any(
-                    any(0x3040 <= ord(char) <= 0x30FF or 0x3400 <= ord(char) <= 0x9FFF for char in answer)
+                    any(
+                        0x3040 <= ord(char) <= 0x30FF or 0x3400 <= ord(char) <= 0x9FFF
+                        for char in answer
+                    )
                     for answer in exercise["data"].get("accept", [])
                 )
                 else "text",

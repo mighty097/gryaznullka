@@ -1,0 +1,80 @@
+Last login: Fri Dec  4 20:32:10 on ttys000
+mighty093@mighty093-OSX ~ % ollama serve
+Error: listen tcp 127.0.0.1:11434: bind: address already in use
+mighty093@mighty093-OSX ~ % cd ~/Projects/gryaznullka
+
+# Установка зависимостей
+uv sync --frozen --extra dev
+
+# Модель
+ollama pull qwen3.5:4b
+
+# Существующий профиль ученика
+export SENSEI_HOME="$HOME/Projects/japanese-sensei/data"
+
+# Свободный диалог
+python -m japanese_sensei.cli talk --model qwen3.5:4b
+
+# Урок на сегодня
+python -m japanese_sensei.cli today --minutes 12 --model qwen3.5:4b
+zsh: command not found: #
+Checked 13 packages in 5ms
+zsh: command not found: #
+pulling manifest 
+writing manifest 
+success 
+zsh: command not found: #
+zsh: command not found: #
+zsh: command not found: python
+zsh: command not found: #
+zsh: command not found: python
+mighty093@mighty093-OSX gryaznullka % cd ~/Projects/gryaznullka
+git branch --show-current
+teacher-v1
+mighty093@mighty093-OSX gryaznullka % export SENSEI_HOME="$HOME/Projects/japanese-sensei/data"
+ls "$SENSEI_HOME"
+uv run sensei backup
+backups
+content.sqlite
+dictionaries
+learner.sqlite
+learner.sqlite.pre-migration-v5-20261204T044257.362262Z.bak
+learner.sqlite.pre-migration-v5-20261204T044257.362262Z.bak-shm
+learner.sqlite.pre-migration-v5-20261204T044257.362262Z.bak-wal
+learner.sqlite.pre-migration-v7-20261204T053743.345089Z.bak
+learner.sqlite.pre-migration-v7-20261204T053743.345089Z.bak-shm
+learner.sqlite.pre-migration-v7-20261204T053743.345089Z.bak-wal
+Резервная копия создана: /Users/mighty093/Projects/japanese-sensei/data/backups/learner_20261206T094133.225428Z.sqlite
+Удалено устаревших копий: 0
+mighty093@mighty093-OSX gryaznullka % uv run sensei talk --model qwen3.5:4b
+Ошибка беседы: 'surface'
+mighty093@mighty093-OSX gryaznullka % cd ~/Projects/gryaznullka
+
+uv run sensei talk --model qwen3.5:4b
+
+RU> Темы на выбор: 1) Первые звуки хираганы; 2) Цвета в природе; 3) Частицы: тема и фокус предложения.
+RU> Привет. Выбери тему из списка, и начнём с короткого задания.
+2
+RU> Начнём с задания: Запиши по-японски: синий цвет.
+ao
+RU> Пока неверно. Первая подсказка: этот знак — Базовый глосс — синий или голубой цвет. В отдельных устойчивых сочетаниях японское этот знак（этот знак） может соотноситься и с тем, что по-русски называют зелёным; это значение здесь не изучаем. На этом этапе слово записано только хираганой.
+Он звучит как ao, я не могу писать на хирогане
+RU> Давай начнем с того, что посмотрим на жест руки. Это важный первый шаг к пониманию.
+Что?
+RU> Давай разберём это отдельно. Сначала уточним, какая часть вопроса для тебя важнее всего.
+посмотрим на жест руки при чем тут
+RU> Продолжим шаг за шагом.
+да
+RU> Остановимся на одном примере.
+да
+RU> Сейчас важнее понять основу.
+q
+RU> Продолжим тему «Цвета в природе»: что в ней хотелось бы разобрать?
+как будет красный
+RU> Давай разберём это отдельно. Сначала уточним, какая часть вопроса важнее всего.
+^[[A
+RU> Пойдём дальше без спешки.
+^CБеседа прервана. Ходы сохранены.
+mighty093@mighty093-OSX gryaznullka % uv run sensei today --minutes 12 --model qwen3.5:4b
+Для уровня A0 сейчас нет доступных опубликованных материалов или карточек к повторению.
+mighty093@mighty093-OSX gryaznullka % 

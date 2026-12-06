@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sqlite3
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from japanese_sensei.cli import main
-from japanese_sensei.content_builder import load_content
 from japanese_sensei.database import Database, _execute_sql_script
 from japanese_sensei.dictionary import DictionaryRepository
 from japanese_sensei.japanese_validator import JapaneseValidator
@@ -21,14 +23,33 @@ from japanese_sensei.teacher.director import (
 )
 from japanese_sensei.teacher.explanations import explanation_facts, load_explanations
 from japanese_sensei.teacher.talk import (
+    _exercise_hint,
     _question_facts,
+    _reply_is_grounded,
     _slot_for_move,
     classify_learner_japanese,
     load_humor_style,
     load_persona,
     run_talk,
 )
-from japanese_sensei.teacher.topics import propose_topics
+
+
+def _dictionary_path() -> Path:
+    project_path = Path(__file__).resolve().parents[1] / "data" / "dictionaries" / "jmdict.sqlite"
+    if project_path.is_file():
+        return project_path
+    configured_home = os.environ.get("SENSEI_HOME")
+    candidates = [
+        Path(configured_home).expanduser() / "dictionaries" / "jmdict.sqlite"
+        if configured_home
+        else (
+            Path.home() / "Projects" / "japanese-sensei" / "data" / "dictionaries" / "jmdict.sqlite"
+        )
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    pytest.skip("JMdict fixture is not installed locally")
 
 
 def test_persona_has_valid_language_mix_for_each_level():
@@ -37,6 +58,69 @@ def test_persona_has_valid_language_mix_for_each_level():
     assert persona["language_mix"]["A0"] == {"ru": 0.85, "ja": 0.15}
     assert all(
         abs(ratio["ru"] + ratio["ja"] - 1.0) < 0.001 for ratio in persona["language_mix"].values()
+    )
+
+
+def test_first_kana_writing_hint_explains_latin_and_cyrillic_input_modes():
+    hint = _exercise_hint(
+        {
+            "kind": "ru_to_ja",
+            "answer_mode": "kana_transcription",
+            "accept": ["あお"],
+        }
+    )
+    assert "латиницей" in hint
+    assert "ромадзи Hepburn" in hint
+    assert "русской транскрипцией" in hint
+
+
+def test_context_gate_rejects_repeating_a_concept_the_learner_explicitly_rejected():
+    assert not _reply_is_grounded(
+        "Давай посмотрим на жест руки и определим, какой звук он обозначает.",
+        task="Выбери приблизительное звучание знака.",
+        learner_input="посмотрим на жест руки при чем тут",
+        previous_teacher="Выбери вариант цифрой.",
+        move=Move("RETURN_TO_TASK", "offtopic"),
+    )
+
+
+def test_context_gate_rejects_praise_that_invents_topic_mastery():
+    assert not _reply_is_grounded(
+        "Отлично, что ты понял первые звуки хираганы. Теперь давай писать их по порядку.",
+        task="Первые звуки хираганы",
+        learner_input="Я понял, получилось.",
+        previous_teacher="Привет. Выбери тему.",
+        move=Move("PRAISE_SPECIFIC", "learner_reported_progress"),
+    )
+
+
+def test_context_gate_rejects_unrelated_instruction_that_only_reuses_generic_verb():
+    assert not _reply_is_grounded(
+        "Выбери красный цвет из списка.",
+        task="Выбери приблизительное звучание знака あ.",
+        learner_input="Как будет красный?",
+        previous_teacher="Выбери один вариант цифрой: 1) а; 2) и; 3) у.",
+        move=Move("RETURN_TO_TASK", "offtopic_during_open_exercise"),
+    )
+
+
+def test_context_gate_requires_a_grounded_fact_for_answer_question():
+    assert not _reply_is_grounded(
+        "Красный цвет по-японски — ака.",
+        task="Какой звук передаёт знак あ?",
+        learner_input="Что означает это задание?",
+        previous_teacher="Выбери звук знака.",
+        move=Move("ANSWER_QUESTION", "learner_question"),
+    )
+
+
+def test_context_gate_accepts_a_romaji_reply_that_matches_the_active_answer():
+    assert _reply_is_grounded(
+        "Да, латиница допустима. Ваш ответ ao верен.",
+        task="Запиши по-японски слово «синий цвет»; можно использовать ромадзи.",
+        learner_input="ao",
+        previous_teacher="Можно ответить хираганой, латиницей или русской транскрипцией.",
+        move=Move("EVALUATE_EXERCISE", "learner_answered_active_exercise"),
     )
 
 
@@ -481,9 +565,7 @@ def test_talk_labels_machine_verified_japanese_and_never_outputs_draft_phrase(tm
 
 
 def test_fake_talk_recasts_a_classified_particle_error_from_machine_verified_bank(tmp_path):
-    dictionary_path = (
-        Path(__file__).resolve().parents[1] / "data" / "dictionaries" / "jmdict.sqlite"
-    )
+    dictionary_path = _dictionary_path()
     learner_db = Database(tmp_path / "learner.sqlite")
     learner = LearnerStore(learner_db)
     inputs = iter(["わたしはは学生です。", "пока"])
@@ -527,15 +609,14 @@ def test_fake_talk_recasts_a_classified_particle_error_from_machine_verified_ban
                 verified_bank=bank,
                 topic_catalog=topic_catalog,
             )
-        assert "JA> わたしは学生です。 (проверено машиной)" in output
+        assert "JA> わたしは学生です。" in output
+        assert not any("проверено машиной" in line for line in output)
     finally:
         learner.close()
 
 
 def test_adjacent_wa_ga_error_gets_code_built_gated_recast(tmp_path):
-    dictionary_path = (
-        Path(__file__).resolve().parents[1] / "data" / "dictionaries" / "jmdict.sqlite"
-    )
+    dictionary_path = _dictionary_path()
     learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
     inputs = iter(["わたしはが学生です。", "пока"])
     output: list[str] = []
@@ -577,15 +658,14 @@ def test_adjacent_wa_ga_error_gets_code_built_gated_recast(tmp_path):
                 verified_bank=bank,
                 topic_catalog=topics,
             )
-        assert "JA> わたしは学生です。 (проверено машиной)" in output
+        assert "JA> わたしは学生です。" in output
+        assert not any("проверено машиной" in line for line in output)
     finally:
         learner.close()
 
 
 def test_known_stative_particle_template_recasts_wo_to_ga_through_gate(tmp_path):
-    dictionary_path = (
-        Path(__file__).resolve().parents[1] / "data" / "dictionaries" / "jmdict.sqlite"
-    )
+    dictionary_path = _dictionary_path()
     learner = LearnerStore(Database(tmp_path / "learner.sqlite"))
     inputs = iter(["わたしはねこを好きです。", "пока"])
     output: list[str] = []
@@ -627,7 +707,8 @@ def test_known_stative_particle_template_recasts_wo_to_ga_through_gate(tmp_path)
                 verified_bank=bank,
                 topic_catalog=topics,
             )
-        assert "JA> わたしはねこが好きです。 (проверено машиной)" in output
+        assert "JA> わたしはねこが好きです。" in output
+        assert not any("проверено машиной" in line for line in output)
     finally:
         learner.close()
 
@@ -699,7 +780,7 @@ def test_active_exercise_answer_is_checked_and_first_hint_is_returned(tmp_path):
         assert any(
             "Пока неверно. Первая подсказка: Сначала выдели основное слово." in line
             for line in output
-        )
+        ), "\n".join(output)
         assert learner.connection.execute("SELECT COUNT(*) FROM attempts").fetchone()[0] == 1
     finally:
         learner.close()
@@ -916,7 +997,8 @@ def test_talk_cli_fake_llm_persists_initial_greeting_and_scripted_turns(tmp_path
     assert exit_code == 0
     assert len([line for line in output if line.startswith("RU>")]) >= 3
     assert output[0].startswith("RU> Темы на выбор:")
-    assert output[0].count(")") == 3
+    assert output[0].count(")") == 1
+    assert "Первые звуки хираганы" in output[0]
     database = Database(learner_db)
     learner = LearnerStore(database)
     try:
@@ -933,23 +1015,10 @@ def test_talk_cli_fake_llm_persists_initial_greeting_and_scripted_turns(tmp_path
         learner.close()
 
 
-def test_talk_cli_topic_number_selection_and_decline_persist_the_next_topic(tmp_path):
+def test_talk_cli_keeps_a_new_learner_on_the_alphabet_topic(tmp_path):
     learner_db = tmp_path / "learner.sqlite"
     inputs = iter(["2", "другая тема", "пока"])
     output: list[str] = []
-    verified_units = [
-        unit
-        for unit in load_content(Path(__file__).resolve().parents[1] / "content" / "levels")
-        if unit.data["metadata"].get("publication_status") == "machine_verified"
-    ]
-    expected = propose_topics(
-        {
-            "level": "A0",
-            "available_unit_ids": {unit.data["id"] for unit in verified_units},
-            "seed": 3,
-        },
-        k=12,
-    )
 
     def scripted_input(_prompt: str) -> str:
         try:
@@ -965,19 +1034,19 @@ def test_talk_cli_topic_number_selection_and_decline_persist_the_next_topic(tmp_
         )
         == 0
     )
-    assert any("Тогда следующая тема" in line for line in output)
+    assert not any("Тогда следующая тема" in line for line in output)
     connection = sqlite3.connect(learner_db)
     try:
         focus = connection.execute(
             "SELECT focus FROM learning_sessions WHERE session_type='conversation'"
         ).fetchone()[0]
-        assert focus == f"topic:{expected[3].id}"
+        assert focus == "topic:hiragana-sounds"
     finally:
         connection.close()
     database = Database(learner_db)
     learner = LearnerStore(database)
     try:
-        assert learner.list_recent_topic_ids(limit=3) == [expected[3].id]
+        assert learner.list_recent_topic_ids(limit=3) == ["topic:hiragana-sounds"]
     finally:
         learner.close()
 

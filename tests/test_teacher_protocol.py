@@ -157,6 +157,47 @@ def test_invalid_first_response_retries_and_accepts_valid_second_response(tmp_pa
     assert plan.metrics["failure_reasons"] == ["invalid_json"]
 
 
+def test_context_drift_is_rejected_and_uses_the_open_task_fallback():
+    plan = TeacherTurnPlan(
+        action="return_to_task",
+        allowed_actions=("return_to_task",),
+        parts=(
+            RussianSlot(
+                "teacher_reply",
+                "Одной фразой верни разговор к открытому заданию.",
+                "Вернёмся к заданию: выбери звук знака. Варианты: 1) а; 2) и; 3) у.",
+            ),
+        ),
+        allowed_units={},
+        allowed_grammar_ids=(),
+        model="fake-model",
+        open_task="Выбери приблизительное звучание знака あ.",
+        last_learner_utterance="Посмотрим на жест руки — при чём тут это?",
+        last_teacher_utterance="Выбери один вариант цифрой.",
+    )
+    hallucination = _response(
+        "return_to_task",
+        ["Давай посмотрим на жест руки и определим, какой звук он обозначает."],
+    )
+    client = FakeClient([hallucination, hallucination])
+
+    segments = compose_turn(plan, client)
+
+    assert segments == [
+        Segment(
+            "ru",
+            "Вернёмся к заданию: выбери звук знака. Варианты: 1) а; 2) и; 3) у.",
+            "template",
+            status="fallback",
+        )
+    ]
+    assert plan.metrics["failure_reasons"] == ["context_drift", "context_drift"]
+    assert (
+        plan.metrics["candidate_texts"][0][0]
+        == "Давай посмотрим на жест руки и определим, какой звук он обозначает."
+    )
+
+
 @pytest.mark.parametrize(
     ("response", "expected_reason"),
     [

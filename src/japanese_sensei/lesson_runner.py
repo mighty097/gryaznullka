@@ -53,16 +53,6 @@ def _answer_values(values: list[Any]) -> list[str]:
 
 
 def _mark_japanese_hint_status(value: str, unit: dict[str, Any] | None) -> str:
-    if re.search(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]", value):
-        status = (unit or {}).get("metadata", {}).get("publication_status", "draft_unverified")
-        label = (
-            "проверено машиной"
-            if status == "machine_verified"
-            else "проверено"
-            if status == "published"
-            else "черновик, не проверено"
-        )
-        return f"{value} ({label})"
     return value
 
 
@@ -216,16 +206,6 @@ def _resolve_choice(answer: str, choices: list[str]) -> str:
 
 
 def _display_verified_answer(value: str, unit: dict[str, Any]) -> str:
-    if re.search(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff]", value):
-        status = unit.get("metadata", {}).get("publication_status", "draft_unverified")
-        label = (
-            "проверено машиной"
-            if status == "machine_verified"
-            else "проверено"
-            if status == "published"
-            else "черновик, не проверено"
-        )
-        return f"{value} ({label})"
     return value
 
 
@@ -333,6 +313,13 @@ def evaluate_answer_outcome(
             if normalized_romaji in romaji_accepted:
                 return "correct"
             if normalized_romaji in romaji_partial:
+                return "partial"
+        cyrillic_answer = _cyrillic_to_hiragana(answer)
+        if cyrillic_answer != answer:
+            normalized_cyrillic = normalize_answer(cyrillic_answer)
+            if normalized_cyrillic in romaji_accepted:
+                return "correct"
+            if normalized_cyrillic in romaji_partial:
                 return "partial"
     return "incorrect"
 
@@ -513,6 +500,140 @@ def _romaji_to_hiragana(value: str) -> str:
     return "".join(output)
 
 
+def _cyrillic_to_hiragana(value: str) -> str:
+    """Convert common Russian phonetic kana approximations without guessing."""
+    normalized = unicodedata.normalize("NFKC", value).casefold()
+    normalized = re.sub(r"[\s\u3000]+", "", normalized)
+    syllables = {
+        "а": "a",
+        "и": "i",
+        "у": "u",
+        "э": "e",
+        "е": "e",
+        "о": "o",
+        "ка": "ka",
+        "ки": "ki",
+        "ку": "ku",
+        "кэ": "ke",
+        "ке": "ke",
+        "ко": "ko",
+        "са": "sa",
+        "си": "shi",
+        "ши": "shi",
+        "су": "su",
+        "сэ": "se",
+        "се": "se",
+        "со": "so",
+        "та": "ta",
+        "ти": "chi",
+        "чи": "chi",
+        "ту": "tsu",
+        "цу": "tsu",
+        "тэ": "te",
+        "те": "te",
+        "то": "to",
+        "на": "na",
+        "ни": "ni",
+        "ну": "nu",
+        "нэ": "ne",
+        "не": "ne",
+        "но": "no",
+        "ха": "ha",
+        "хи": "hi",
+        "фу": "fu",
+        "хэ": "he",
+        "хе": "he",
+        "хо": "ho",
+        "ма": "ma",
+        "ми": "mi",
+        "му": "mu",
+        "мэ": "me",
+        "ме": "me",
+        "мо": "mo",
+        "я": "ya",
+        "ю": "yu",
+        "ё": "yo",
+        "ра": "ra",
+        "ри": "ri",
+        "ру": "ru",
+        "рэ": "re",
+        "ре": "re",
+        "ро": "ro",
+        "ва": "wa",
+        "во": "wo",
+        "га": "ga",
+        "ги": "gi",
+        "гу": "gu",
+        "гэ": "ge",
+        "ге": "ge",
+        "го": "go",
+        "дза": "za",
+        "дзи": "ji",
+        "дзу": "zu",
+        "дзэ": "ze",
+        "дзе": "ze",
+        "дзо": "zo",
+        "за": "za",
+        "зи": "ji",
+        "зу": "zu",
+        "зэ": "ze",
+        "зе": "ze",
+        "зо": "zo",
+        "да": "da",
+        "дэ": "de",
+        "де": "de",
+        "до": "do",
+        "ба": "ba",
+        "би": "bi",
+        "бу": "bu",
+        "бэ": "be",
+        "бе": "be",
+        "бо": "bo",
+        "па": "pa",
+        "пи": "pi",
+        "пу": "pu",
+        "пэ": "pe",
+        "пе": "pe",
+        "по": "po",
+        "кя": "kya",
+        "кю": "kyu",
+        "кё": "kyo",
+        "ся": "sha",
+        "сю": "shu",
+        "сё": "sho",
+        "тя": "cha",
+        "тю": "chu",
+        "тё": "cho",
+        "ня": "nya",
+        "ню": "nyu",
+        "нё": "nyo",
+        "ря": "rya",
+        "рю": "ryu",
+        "рё": "ryo",
+        "гя": "gya",
+        "гю": "gyu",
+        "гё": "gyo",
+        "бя": "bya",
+        "бю": "byu",
+        "бё": "byo",
+        "пя": "pya",
+        "пю": "pyu",
+        "пё": "pyo",
+    }
+    if not normalized or not re.fullmatch(r"[а-яё]+", normalized):
+        return value
+    output: list[str] = []
+    index = 0
+    keys = sorted(syllables, key=len, reverse=True)
+    while index < len(normalized):
+        match = next((key for key in keys if normalized.startswith(key, index)), None)
+        if match is None:
+            return value
+        output.append(syllables[match])
+        index += len(match)
+    return _romaji_to_hiragana("".join(output))
+
+
 class LessonRunner:
     def __init__(
         self,
@@ -651,9 +772,10 @@ class LessonRunner:
             # Due cards are a short warm-up, not a reason to postpone new material.
             for review_index, selection in enumerate(plan.reviews, start=1):
                 unit = selection.unit
-                is_draft = (
-                    unit["metadata"].get("publication_status", "draft_unverified") != "published"
-                )
+                is_draft = unit["metadata"].get("publication_status", "draft_unverified") not in {
+                    "machine_verified",
+                    "published",
+                }
                 if selection.card_id is None:
                     continue
                 reviewed_cards.append(selection.card_id)
@@ -706,9 +828,10 @@ class LessonRunner:
             for selection in plan.new_units:
                 unit = selection.unit
                 self.learner.introduce_grammar_patterns_for_unit(unit["id"])
-                is_draft = (
-                    unit["metadata"].get("publication_status", "draft_unverified") != "published"
-                )
+                is_draft = unit["metadata"].get("publication_status", "draft_unverified") not in {
+                    "machine_verified",
+                    "published",
+                }
                 unit_ids.append(unit["id"])
                 turn = None
                 if self.model_gateway is not None and self.model_name:
@@ -1016,33 +1139,153 @@ class LessonRunner:
         if learner_input.casefold() in {"/выход", "/exit", "пока", "завершить занятие"}:
             raise LessonExit
         japanese_input = bool(re.search(r"[\u3040-\u30ff\u3400-\u9fff]", learner_input))
+        japanese_analysis: dict[str, Any] = {"japanese_input": japanese_input}
+        if japanese_input and self.model_gateway is not None:
+            # Import lazily: talk.py reuses answer evaluation from this module.
+            from japanese_sensei.teacher.talk import (
+                _gated_simple_recast,
+                classify_learner_japanese,
+            )
+
+            known_terms: set[str] = set()
+            for module in self.engine.content.list_modules("A0"):
+                for unit in self.engine.content.list_units(module["id"]):
+                    if unit["metadata"].get("publication_status") not in {
+                        "machine_verified",
+                        "published",
+                    }:
+                        continue
+                    known_terms.update(
+                        value
+                        for value in (unit.get("headword"), unit.get("kana"), unit.get("tts"))
+                        if value
+                    )
+                    for pattern in unit.get("patterns", []):
+                        known_terms.update(
+                            value for value in (pattern.get("ja"), pattern.get("kana")) if value
+                        )
+            from japanese_sensei.teacher.explanations import load_explanations
+
+            for card in load_explanations():
+                for example in card.get("examples", []):
+                    known_terms.update(example.get("allowed_terms", []))
+            japanese_analysis = classify_learner_japanese(
+                learner_input,
+                self.model_gateway.validator,
+                known_terms,
+                self.learner.get_grammar_pattern_progress(),
+            )
+            japanese_analysis = _gated_simple_recast(
+                learner_input,
+                japanese_analysis,
+                self.model_gateway.validator,
+                known_terms,
+            )
         move = decide(
             state,
             learner_input,
             {
                 "last_topic": topic_title,
-                "japanese_analysis": {"japanese_input": japanese_input},
+                "japanese_analysis": japanese_analysis,
             },
         )
-        replies = {
-            "ANSWER_QUESTION": "Вопрос заметил. Разберём его отдельно после этого упражнения.",
-            "BACKCHANNEL": "Понял. Какой момент сейчас хочется уточнить?",
-            "SLOW_DOWN": "Хорошо. Сократим шаг и разберём только одну часть.",
-            "ACKNOWLEDGE_JAPANESE": (
-                "Вижу японскую фразу. Не буду угадывать исправление; сверим её на примере."
-            ),
-            "ACKNOWLEDGE": "Понял. Перейдём к следующему короткому заданию.",
-            "PRAISE_SPECIFIC": "Ты отметил конкретный результат. Продолжим от него.",
-            "CALLBACK": f"Вернёмся к теме «{topic_title}» и продолжим с упражнения.",
-            "WRAP_UP": "На сегодня остановимся. Прогресс этого занятия сохранён.",
-        }
-        reply = replies.get(move.kind, "Принял. Продолжим с короткого упражнения по этой теме.")
-        self.output(reply)
+        japanese_segment = None
+        serialized_segments: list[dict[str, Any]] = []
+        if move.kind == "RECAST" and move.verified_recast:
+            from japanese_sensei.teacher.protocol import Segment
+
+            japanese_segment = Segment("ja", move.verified_recast, "gated", move.unit_ids)
+        if self.model_gateway is not None and self.model_name:
+            from japanese_sensei.teacher.personas import compile_character, load_characters
+            from japanese_sensei.teacher.protocol import TeacherTurnPlan, compose_turn
+            from japanese_sensei.teacher.talk import _slot_for_move
+
+            profile = self.learner.get_profile() or {"preferences": {}}
+            preferences = profile.get("preferences", {})
+            character_id = (
+                preferences.get("teacher_persona", "calm-sensei")
+                if isinstance(preferences, dict)
+                else "calm-sensei"
+            )
+            characters = load_characters()
+            character = compile_character(characters.get(character_id, characters["calm-sensei"]))
+            slot_memory = {
+                "last_topic": topic_title,
+                "selected_topic": {"title_ru": topic_title},
+                "japanese_analysis": japanese_analysis,
+            }
+            slot = _slot_for_move(move, character, "A0", slot_memory, learner_input)
+            parts = ([japanese_segment] if japanese_segment else []) + [slot]
+            allowed_units = (
+                {unit_id: set(move.unit_terms) for unit_id in move.unit_ids}
+                if japanese_segment
+                else {}
+            )
+            plan = TeacherTurnPlan(
+                action=move.kind.casefold(),
+                allowed_actions=(move.kind.casefold(),),
+                parts=tuple(parts),
+                allowed_units=allowed_units,
+                allowed_grammar_ids=move.unit_grammar_ids,
+                validator=self.model_gateway.validator,
+                model=self.model_name,
+                seed=state.seed,
+                turn_index=turn_index,
+            )
+            composed = compose_turn(plan, self.model_gateway.client)
+            for segment in composed:
+                if segment.lang == "ja":
+                    self.output(segment.text)
+                else:
+                    self.output(segment.text)
+                serialized_segments.append(
+                    {
+                        "lang": segment.lang,
+                        "text": segment.text,
+                        "source": segment.source,
+                        "status": segment.status,
+                    }
+                )
+        else:
+            replies = {
+                "ANSWER_QUESTION": "Вопрос заметил. Разберём его отдельно после этого упражнения.",
+                "BACKCHANNEL": "Понял. Какой момент сейчас хочется уточнить?",
+                "SLOW_DOWN": "Хорошо. Сократим шаг и разберём только одну часть.",
+                "ACKNOWLEDGE_JAPANESE": (
+                    "Вижу японскую фразу. Не буду угадывать исправление; сверим её на примере."
+                ),
+                "ACKNOWLEDGE": "Понял. Перейдём к следующему короткому заданию.",
+                "PRAISE_SPECIFIC": "Ты отметил конкретный результат. Продолжим от него.",
+                "CALLBACK": f"Вернёмся к теме «{topic_title}» и продолжим с упражнения.",
+                "WRAP_UP": "На сегодня остановимся. Прогресс этого занятия сохранён.",
+            }
+            reply = (
+                "В этой фразе частица «ва» уже обозначает тему; дополнительная частица «га» "
+                "не нужна. Сравни с вариантом выше."
+                if move.kind == "RECAST"
+                else replies.get(
+                    move.kind, "Принял. Продолжим с короткого упражнения по этой теме."
+                )
+            )
+            if japanese_segment:
+                self.output(move.verified_recast)
+                serialized_segments.append(
+                    {
+                        "lang": "ja",
+                        "text": move.verified_recast,
+                        "source": "gated",
+                        "status": "ok",
+                    }
+                )
+            self.output(reply)
+            serialized_segments.append(
+                {"lang": "ru", "text": reply, "source": "template", "status": "ok"}
+            )
         self.learner.record_dialog_turn(
             session_id,
             turn_index + 1,
             move.kind,
-            [{"lang": "ru", "text": reply, "source": "template", "status": "ok"}],
+            serialized_segments,
         )
         if move.kind == "WRAP_UP":
             raise LessonExit
@@ -1117,10 +1360,9 @@ class LessonRunner:
         )
         try:
             for index, item in enumerate(plan, start=1):
-                is_draft = (
-                    item.unit["metadata"].get("publication_status", "draft_unverified")
-                    != "published"
-                )
+                is_draft = item.unit["metadata"].get(
+                    "publication_status", "draft_unverified"
+                ) not in {"machine_verified", "published"}
                 marker = " — ЧЕРНОВИК, НЕ ПРОВЕРЕНО" if is_draft else ""
                 mistake_label = _MISTAKE_LABELS_RU.get(item.tag, "причина пока не определена")
                 self.output(f"\n[РАЗБОР ОШИБКИ: {mistake_label}{marker}]")
@@ -1450,7 +1692,10 @@ class LessonRunner:
         answer_for_record = _resolve_choice(answer, choices)
         answer_options = {
             "accept_partial": exercise.get("accept_partial", []),
-            "allow_romaji": exercise["kind"] in {"kana_to_sound_ru", "kana_to_reading"},
+            "allow_romaji": (
+                exercise.get("answer_mode") == "kana_transcription"
+                or exercise["kind"] in {"kana_to_sound_ru", "kana_to_reading"}
+            ),
         }
         answer_outcome = evaluate_answer_outcome(answer_for_record, accepted, **answer_options)
         if exercise["kind"] == "free_text" and answer_outcome == "incorrect":

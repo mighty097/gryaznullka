@@ -246,9 +246,14 @@ def _today_parser(parser: argparse.ArgumentParser) -> None:
     data_dir = default_data_dir()
     parser.add_argument("--learner-db", type=Path, default=data_dir / "learner.sqlite")
     parser.add_argument("--content-db", type=Path, default=data_dir / "content.sqlite")
+    parser.add_argument(
+        "--dictionary-db", type=Path, default=data_dir / "dictionaries/jmdict.sqlite"
+    )
     parser.add_argument("--level", default=None)
     parser.add_argument("--minutes", type=int, default=15)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--model", default="qwen3.5:4b")
+    parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--preview-drafts", action="store_true")
     parser.add_argument(
         "--fake-llm",
@@ -498,6 +503,8 @@ def main(
                         verified_bank.append(
                             {
                                 "unit_id": source_unit.data["id"],
+                                "unit_type": source_unit.data["type"],
+                                "prerequisites": list(source_unit.data["prerequisites"]),
                                 "unit_status": "machine_verified",
                                 "phrase_status": "machine_verified",
                                 "ja": pattern["ja"],
@@ -522,7 +529,9 @@ def main(
                     unit = content.get_unit(content_id)
                     if unit is None:
                         continue
-                    known_terms.add(unit["surface"])
+                    headword = unit.get("headword", "")
+                    if headword:
+                        known_terms.add(headword)
                     for pattern in unit["patterns"]:
                         if pattern.get("ja"):
                             known_terms.add(pattern["ja"])
@@ -712,11 +721,14 @@ def main(
     database = None
     dictionary = None
     try:
+        use_live_model = bool(getattr(args, "model", None)) and not (
+            args.command == "today" and args.fake_llm
+        )
         database_paths = [
             ("учебного контента", args.content_db),
             ("ученика", args.learner_db),
         ]
-        if getattr(args, "model", None):
+        if use_live_model:
             database_paths.append(("словаря", args.dictionary_db))
         _validate_database_paths(*database_paths)
         database = Database(args.learner_db)
@@ -726,7 +738,7 @@ def main(
                 profile = learner.get_profile()
                 level = args.level or (profile["current_level"] if profile else "A0")
                 model_gateway = None
-                model_name = getattr(args, "model", None)
+                model_name = getattr(args, "model", None) if use_live_model else None
                 if model_name:
                     dictionary = DictionaryRepository(args.dictionary_db)
                     model_gateway = ModelGateway(

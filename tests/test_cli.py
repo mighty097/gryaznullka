@@ -252,6 +252,16 @@ def test_lesson_hides_unverified_content_by_default(tmp_path):
     assert not any("Хирагана あ" in line for line in output)
 
 
+def test_content_reader_exposes_derived_kana_answer_mode(tmp_path):
+    from japanese_sensei.content_reader import ContentRepository
+
+    content_db = _content_database(tmp_path)
+    with ContentRepository(content_db) as content:
+        exercises = content.list_exercises("kana:a")
+    write_exercise = next(item for item in exercises if item["kind"] == "sound_ru_to_kana")
+    assert write_exercise["answer_mode"] == "kana_transcription"
+
+
 def test_interactive_draft_lesson_records_attempt_and_fsrs_review(tmp_path):
     content_db = _content_database(tmp_path)
     learner_db = tmp_path / "learner.sqlite"
@@ -579,6 +589,38 @@ def test_today_runs_bounded_topic_lesson_and_persists_one_session(tmp_path):
         )
     finally:
         connection.close()
+
+
+def test_talk_loads_headwords_for_existing_learner_cards(tmp_path):
+    from japanese_sensei.database import Database
+    from japanese_sensei.learner_store import LearnerStore
+
+    content_db = _content_database(tmp_path)
+    learner_db = tmp_path / "learner.sqlite"
+    database = Database(learner_db)
+    learner = LearnerStore(database)
+    session_id = learner.start_session()
+    _seed_all_kana_a_exercises(learner, session_id)
+    learner.finish_session(session_id)
+    learner.close()
+
+    output: list[str] = []
+    exit_code = main(
+        [
+            "talk",
+            "--content-db",
+            str(content_db),
+            "--learner-db",
+            str(learner_db),
+            "--fake-llm",
+        ],
+        input_fn=lambda _prompt: "/выход",
+        output_fn=output.append,
+    )
+
+    assert exit_code == 0
+    assert any("Сессия сохранена" in line for line in output)
+    assert not any("Ошибка беседы" in line for line in output)
 
 
 def test_today_runs_three_due_fsrs_cards_without_new_units(tmp_path):
@@ -1024,10 +1066,7 @@ def test_review_errors_cli_repeats_two_top_tags_without_fsrs_scheduling(tmp_path
     assert any("РАЗБОР ОШИБКИ: письмо и знаки" in line for line in output)
     assert any("Ты ответил: неверно" in line for line in output)
     assert any("Похоже на частую путаницу: Путает звучание знака." in line for line in output)
-    assert any(
-        "Вспомни, какой звук обозначает знак あ. (черновик, не проверено)" in line
-        for line in output
-    )
+    assert any("Вспомни, какой звук обозначает знак あ." in line for line in output)
     assert not any("unclassified" in line.casefold() for line in output)
     connection = sqlite3.connect(learner_db)
     try:
