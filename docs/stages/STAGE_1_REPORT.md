@@ -111,6 +111,8 @@ Director распознаёт:
 ## Git log
 
 ```text
+50b51ea docs: use uv commands for first-run instructions
+7ef17bc docs: record stage one verification commits
 106bfa6 docs: keep stage one reopened for owner acceptance
 31440fc eval: benchmark Russian teacher slots across models
 86fb7e0 test: gate teacher dialogue behavior at scale
