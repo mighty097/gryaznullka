@@ -54,6 +54,7 @@ def test_owner_session_transcript_is_a_real_talk_regression(tmp_path):
     assert "Базовый глосс" not in joined
     assert "（этот знак）" not in joined
     assert "жест руки" not in joined
+    assert "Сейчас доступна только тема 1" in joined
     assert "Продолжим шаг за шагом" not in joined
     assert "Остановимся на одном примере" not in joined
     assert "Сейчас важнее понять основу" not in joined

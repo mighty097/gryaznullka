@@ -3,6 +3,7 @@
 УЧИТЕЛЬ> RU> Темы на выбор: 1) Первые звуки хираганы.
 УЧИТЕЛЬ> RU> Привет. Выбери тему из списка, и начнём с короткого задания.
 УЧЕНИК> 2
+УЧИТЕЛЬ> RU> Сейчас доступна только тема 1. Начнём с неё — сначала освоим азбуку.
 УЧИТЕЛЬ> JA> あ (проверено машиной)
 УЧИТЕЛЬ> RU> Начнём с задания: Выбери приблизительное звучание знака.
 УЧЕНИК> ao
@@ -30,7 +31,7 @@
 ## Russian slot source audit
 
 - `turn=0 move=GREET_AND_PROPOSE_TOPIC ru_source=template:ok,template:ok`
-- `turn=1 move=START_TOPIC ru_source=template:ok`
+- `turn=1 move=START_TOPIC ru_source=template:ok,template:ok`
 - `turn=2 move=EVALUATE_EXERCISE ru_source=template:ok`
 - `turn=3 move=ADAPT_INPUT ru_source=template:ok`
 - `turn=4 move=CLARIFY ru_source=template:ok`

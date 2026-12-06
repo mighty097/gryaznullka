@@ -1166,8 +1166,6 @@ def _choose_topic(
         return None
     if normalized in {"1", "2", "3"}:
         index = int(normalized) - 1
-        if len(proposals) == 1:
-            return proposals[0]
         return proposals[index] if index < len(proposals) else None
     for topic in proposals:
         title = topic["title_ru"].casefold()
@@ -1388,6 +1386,22 @@ def run_talk(
             memory["active_exercise"] = memory["last_exercise"]
         if state.turn_index > 0 and proposals:
             selected = _choose_topic(learner_input, proposals, memory.get("selected_topic"))
+            if learner_input.strip() in {"1", "2", "3"} and selected is None:
+                available_count = min(len(proposals), 3)
+                extra_topic_note = Segment(
+                    "ru",
+                    (
+                        "Сейчас доступна только тема 1. Начнём с неё — сначала освоим азбуку."
+                        if available_count == 1
+                        else f"Такого номера нет. Выбери тему от 1 до {available_count}."
+                    ),
+                    "template",
+                )
+                if available_count == 1:
+                    # Preserve the novice-safe first topic, but explain that the
+                    # requested menu number was unavailable instead of pretending
+                    # that it selected the only item.
+                    selected = proposals[0]
             explicit_topic = learner_input.strip() in {"1", "2", "3"} or (
                 selected is not None
                 and any(
