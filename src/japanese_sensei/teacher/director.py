@@ -24,6 +24,10 @@ MoveKind = Literal[
     "CONTINUE",
     "ACKNOWLEDGE",
     "EVALUATE_EXERCISE",
+    "ADAPT_INPUT",
+    "CLARIFY",
+    "RETURN_TO_TASK",
+    "SHOW_ANSWER",
 ]
 
 _SLOW_REQUESTS = ("не понимаю", "непонятно", "помедленнее", "медленнее")
@@ -35,6 +39,10 @@ _THANKS_REQUESTS = ("спасибо", "благодарю")
 _LISTENING_REQUESTS = ("я слушаю", "слушаю", "понятно")
 _TIRED_SIGNALS = ("устал", "устала", "усталость", "нет сил", "хватит", "перерыв")
 _RECOVERED_SIGNALS = ("я готов", "я готова", "мне лучше", "можем продолжить", "давай дальше")
+_CANT_DO_SIGNALS = ("не могу", "нет клавиатуры", "не умею писать", "не могу ввести")
+_CONFUSED_SIGNALS = ("что?", "что", "не понял", "не поняла", "непонятно", "не понял тебя")
+_AFFIRM_SIGNALS = {"да", "ага", "угу", "ок", "окей", "хорошо", "понятно"}
+_OFFTOPIC_SIGNALS = ("при чём тут", "при чем тут", "не по теме", "жест руки")
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +131,25 @@ def decide(
         return Move("GREET_AND_PROPOSE_TOPIC", "first_turn")
     if any(token in text for token in _EXIT_REQUESTS):
         return Move("WRAP_UP", "learner_requested_exit")
+
+    if any(token in text for token in _CANT_DO_SIGNALS) and (
+        memory.get("active_exercise") or memory.get("last_exercise")
+    ):
+        return Move("ADAPT_INPUT", "learner_cannot_use_current_input_mode")
+    if (not text or text in _CONFUSED_SIGNALS) and (
+        memory.get("active_exercise") or memory.get("last_exercise")
+    ):
+        return Move("CLARIFY", "learner_confused_about_open_exercise")
+    if any(token in text for token in _OFFTOPIC_SIGNALS) and (
+        memory.get("active_exercise") or memory.get("last_exercise")
+    ):
+        return Move("RETURN_TO_TASK", "offtopic_during_open_exercise")
+    if text in _AFFIRM_SIGNALS and memory.get("revealed_exercise"):
+        return Move("SHOW_ANSWER", "learner_affirmed_without_answer")
+    if text in _AFFIRM_SIGNALS and memory.get("active_exercise"):
+        return Move("SHOW_ANSWER", "learner_affirmed_without_answer")
+    if text in _AFFIRM_SIGNALS and memory.get("selected_topic"):
+        return Move("START_EXERCISE", "affirmative_advances_to_next_exercise")
 
     if memory.get("topic_just_selected"):
         return Move("START_TOPIC", "learner_selected_topic")

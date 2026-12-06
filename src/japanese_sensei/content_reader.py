@@ -218,6 +218,17 @@ class ContentRepository:
             exercise["accept_partial"] = exercise["data"].get("accept_partial", [])
             exercise["choices"] = exercise["data"].get("choices", [])
             exercise["grammar_pattern_id"] = exercise["data"].get("grammar_pattern_id")
+            exercise["answer_mode"] = exercise["data"].get(
+                "answer_mode",
+                "choice"
+                if exercise["data"].get("choices")
+                else "kana_transcription"
+                if any(
+                    any(0x3040 <= ord(char) <= 0x30FF or 0x3400 <= ord(char) <= 0x9FFF for char in answer)
+                    for answer in exercise["data"].get("accept", [])
+                )
+                else "text",
+            )
             practice_only_kinds = {
                 "choose_meaning",
                 "choose_kana",

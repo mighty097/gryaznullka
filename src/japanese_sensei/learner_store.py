@@ -355,7 +355,11 @@ class LearnerStore:
                ORDER BY started_at DESC, id DESC LIMIT ?""",
             (limit,),
         ).fetchall()
-        return [row["focus"][len("topic:") :] for row in rows]
+        topic_ids = []
+        for row in rows:
+            topic_id = row["focus"][len("topic:") :]
+            topic_ids.append(topic_id if topic_id.startswith("topic:") else f"topic:{topic_id}")
+        return topic_ids
 
     def record_dialog_turn(
         self,

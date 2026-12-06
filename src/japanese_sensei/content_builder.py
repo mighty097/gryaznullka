@@ -70,6 +70,7 @@ EXERCISE_ALLOWED = EXERCISE_REQUIRED | {
     "prompt_ru",
     "prompt_ja",
     "hint_ru",
+    "answer_mode",
     "accept_partial",
     "choices",
     "mastery_eligible",
@@ -608,6 +609,23 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
             path,
             f"exercises[{index}].id",
         )
+        answer_mode = exercise.get("answer_mode")
+        if answer_mode is None:
+            answer_mode = (
+                "kana_transcription"
+                if any(_contains_japanese(answer) for answer in accepts)
+                and exercise_kind not in choice_kinds
+                else "choice"
+                if choices
+                else "text"
+            )
+        if answer_mode not in {"text", "choice", "kana_transcription"}:
+            raise _error(
+                path,
+                f"exercises[{index}].answer_mode must be text, choice or kana_transcription",
+            )
+        if answer_mode == "choice" and not choices:
+            raise _error(path, f"exercises[{index}].answer_mode=choice requires choices")
         grammar_pattern_id = exercise.get("grammar_pattern_id")
         if grammar_pattern_id is not None:
             grammar_pattern_id = _text(
@@ -658,6 +676,8 @@ def _normalize_unit(path: Path, source_root: Path) -> _Unit:
                 "grammar_pattern_id": grammar_pattern_id,
             }
         )
+        if "answer_mode" in exercise:
+            exercises[-1]["answer_mode"] = answer_mode
 
     for index, mistake in enumerate(mistakes):
         if mistake["tag"] not in ERROR_TAGS:
