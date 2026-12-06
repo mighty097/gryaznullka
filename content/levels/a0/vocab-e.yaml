@@ -33,11 +33,7 @@ patterns:
       status: machine_verified
       content_hash: 93d64e580506af6c74c564e94df0be445f5bab3622b19b7ed0bf4f95fde482dc
       report: content/verification_report.json
-      date: "2026-12-05"
-
-
-
-
+      date: "2026-12-06"
 
 
 
@@ -101,7 +97,7 @@ metadata:
     status: machine_verified
     content_hash: 93d64e580506af6c74c564e94df0be445f5bab3622b19b7ed0bf4f95fde482dc
     report: content/verification_report.json
-    date: "2026-12-05"
+    date: "2026-12-06"
   i_plus_one: true
   script: hiragana
   jmdict_entry_id: '1202270'

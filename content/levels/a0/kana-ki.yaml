@@ -37,11 +37,7 @@ patterns:
       status: machine_verified
       content_hash: b5e0d719c8df90a5864f681fd02bd8619404cee7a5f6997ba6786ff39961bbd7
       report: content/verification_report.json
-      date: "2026-12-05"
-
-
-
-
+      date: "2026-12-06"
 
 
 
@@ -94,6 +90,6 @@ metadata:
     status: machine_verified
     content_hash: b5e0d719c8df90a5864f681fd02bd8619404cee7a5f6997ba6786ff39961bbd7
     report: content/verification_report.json
-    date: "2026-12-05"
+    date: "2026-12-06"
   script: hiragana
   sound_ru_approximation: приблизительно «ки»; точное описание произношения требует фонетической проверки

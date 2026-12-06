@@ -32,11 +32,7 @@ patterns:
       status: machine_verified
       content_hash: 655f2d97f1b1817989edb7676aa608a2b529ddf56027e8bc0e24a417895ab0c5
       report: content/verification_report.json
-      date: "2026-12-05"
-
-
-
-
+      date: "2026-12-06"
 
 
 
@@ -89,7 +85,7 @@ metadata:
     status: machine_verified
     content_hash: 655f2d97f1b1817989edb7676aa608a2b529ddf56027e8bc0e24a417895ab0c5
     report: content/verification_report.json
-    date: "2026-12-05"
+    date: "2026-12-06"
   script: hiragana
   sound_ru_approximation: приблизительно «у»; губы менее округлены, чем в русском «у»
   phonetic_reference: '[ɯ̟] (губы менее округлены, чем при русском «у»)'

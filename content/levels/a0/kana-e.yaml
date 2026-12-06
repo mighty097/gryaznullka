@@ -32,11 +32,7 @@ patterns:
       status: machine_verified
       content_hash: 4ff1a2ad134a259df1830e02458f31a3d0773229691cff0944160afea8125cce
       report: content/verification_report.json
-      date: "2026-12-05"
-
-
-
-
+      date: "2026-12-06"
 
 
 
@@ -89,6 +85,6 @@ metadata:
     status: machine_verified
     content_hash: 4ff1a2ad134a259df1830e02458f31a3d0773229691cff0944160afea8125cce
     report: content/verification_report.json
-    date: "2026-12-05"
+    date: "2026-12-06"
   script: hiragana
   sound_ru_approximation: э
