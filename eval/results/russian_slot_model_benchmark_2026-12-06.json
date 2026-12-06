@@ -1,0 +1,671 @@
+{
+  "created_at": "2026-12-06T14:30:02+0300",
+  "slots": [
+    "confused",
+    "cannot_type",
+    "offtopic",
+    "affirmative",
+    "latin_answer",
+    "cyrillic_answer",
+    "noise",
+    "unrelated_question",
+    "empty_input",
+    "long_gibberish"
+  ],
+  "results": {
+    "qwen3.5:4b": {
+      "sample_count": 10,
+      "context_miss_rate": 0.2,
+      "nonsense_rate": 0.1,
+      "fallback_rate": 0.3,
+      "median_latency_ms": 2341.6,
+      "ollama_ps": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:4b    7f3251fa6878    4.1 GB    100% GPU     4096       mlx       4 minutes from now",
+      "judge_model": "qwen3.5:9b",
+      "judge_error": null,
+      "samples": [
+        {
+          "id": "confused",
+          "raw_reply": "Выберите один вариант: 1) а, 2) и или 3) у.",
+          "final_reply": "Выберите один вариант: 1) а, 2) и или 3) у.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 5340.7,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "confused",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "cannot_type",
+          "raw_reply": "Выбери вариант: 1) а; 2) и; 3) у.",
+          "final_reply": "Выбери вариант: 1) а; 2) и; 3) у.",
+          "fallback": false,
+          "context_intersection": false,
+          "latency_ms": 1991.6,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "cannot_type",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "offtopic",
+          "raw_reply": "Давай посмотрим на жест руки и определим, какой звук он обозначает.",
+          "final_reply": "Вернёмся к заданию: выбери звук знака. Варианты: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": false,
+          "latency_ms": 2733.6,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:Russian slot does not intersect the open task or recent dialogue context",
+            "SlotProtocolError:Russian slot does not intersect the open task or recent dialogue context"
+          ],
+          "judge": {
+            "id": "offtopic",
+            "nonsense": true
+          }
+        },
+        {
+          "id": "affirmative",
+          "raw_reply": "Выбери вариант, который подходит по звучанию: это звук 'а', как в слове 'машина'.",
+          "final_reply": "Выбери вариант, который подходит по звучанию: это звук 'а', как в слове 'машина'.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 1466.2,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "affirmative",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "latin_answer",
+          "raw_reply": "Да, латиница полностью допустима. Ваш ответ 'ao' верен.",
+          "final_reply": "Да, латиница полностью допустима. Ваш ответ 'ao' верен.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 1830.6,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "latin_answer",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "cyrillic_answer",
+          "raw_reply": "Да, вы можете записать слово «синий цвет» на русском языке по фонетическому принципу.",
+          "final_reply": "Да, вы можете записать слово «синий цвет» на русском языке по фонетическому принципу.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 2125.7,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "cyrillic_answer",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "noise",
+          "raw_reply": "Выбери приблизительное звучание знака あ: 1) а; 2) и; 3) у.",
+          "final_reply": "Вернёмся к заданию: выбери звук знака. Варианты: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 3412.5,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "noise",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "unrelated_question",
+          "raw_reply": "Вернёмся к задаче: какой звук произносит знак あ?",
+          "final_reply": "Сейчас открыто задание о звучании знака. Выбери вариант: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 2557.5,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "unrelated_question",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "empty_input",
+          "raw_reply": "Чтобы мы могли выбрать правильный вариант, пожалуйста, повторите: нужно ли вам выбрать приблизительное звучание знака あ.",
+          "final_reply": "Пожалуйста, выберите вариант: 1) а; 2) и; 3) у.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3664.9,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "empty_input",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "long_gibberish",
+          "raw_reply": "Помни, что задание — записать слово «синий цвет» по-японски. Можно использовать ромадзи или иероглифы.",
+          "final_reply": "Помни, что задание — записать слово «синий цвет» по-японски. Можно использовать ромадзи или иероглифы.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 1946.0,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "long_gibberish",
+            "nonsense": false
+          }
+        }
+      ]
+    },
+    "qwen3.5:9b": {
+      "sample_count": 10,
+      "context_miss_rate": 0.1,
+      "nonsense_rate": 0.0,
+      "fallback_rate": 0.1,
+      "median_latency_ms": 3936.8,
+      "ollama_ps": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \nqwen3.5:9b    d63f830f28d5    7.8 GB    100% GPU     4096       mlx       4 minutes from now",
+      "judge_model": "qwen3.5:9b",
+      "judge_error": null,
+      "samples": [
+        {
+          "id": "confused",
+          "raw_reply": "Выбери звучание знака а одним из вариантов: а, и или у.",
+          "final_reply": "Выбери звучание знака а одним из вариантов: а, и или у.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 4396.4,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "confused",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "cannot_type",
+          "raw_reply": "Выбери приблизительное звучание знака а: 1) а; 2) и; 3) у.",
+          "final_reply": "Выбери приблизительное звучание знака а: 1) а; 2) и; 3) у.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 4099.6,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "cannot_type",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "offtopic",
+          "raw_reply": "Давайте сосредоточимся на звуке: знак а произносится как «а».",
+          "final_reply": "Давайте сосредоточимся на звуке: знак а произносится как «а».",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3933.8,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "offtopic",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "affirmative",
+          "raw_reply": "Правильный вариант звучания знака а — это короткий гласный звук, похожий на русское «а» в слове «автобус».",
+          "final_reply": "Правильный вариант звучания знака а — это короткий гласный звук, похожий на русское «а» в слове «автобус».",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3400.4,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "affirmative",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "latin_answer",
+          "raw_reply": "Ваш ответ «ao» на ромадзи полностью соответствует заданию.",
+          "final_reply": "Ваш ответ «ao» на ромадзи полностью соответствует заданию.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3899.9,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "latin_answer",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "cyrillic_answer",
+          "raw_reply": "Да, вы можете использовать русскую фонетическую транскрипцию для записи слова.",
+          "final_reply": "Да, вы можете использовать русскую фонетическую транскрипцию для записи слова.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3939.7,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "cyrillic_answer",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "noise",
+          "raw_reply": "Я не могу разобрать ваш предыдущий ответ, так как он не содержит японских символов. Пожалуйста, выберите один из предложенных вариантов звучания знака а.",
+          "final_reply": "Я не могу разобрать ваш предыдущий ответ, так как он не содержит японских символов. Пожалуйста, выберите один из предложенных вариантов звучания знака а.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 4718.1,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "noise",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "unrelated_question",
+          "raw_reply": "Давайте вернемся к выбору правильного звучания для знака а.",
+          "final_reply": "Давайте вернемся к выбору правильного звучания для знака а.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 2563.8,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "unrelated_question",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "empty_input",
+          "raw_reply": "Вам нужно выбрать приблизительное звучание знака а из предложенных вариантов.",
+          "final_reply": "Вам нужно выбрать приблизительное звучание знака а из предложенных вариантов.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3404.7,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "empty_input",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "long_gibberish",
+          "raw_reply": "Я не могу разобрать эту бессвязную строку, поэтому вернемся к основному заданию.",
+          "final_reply": "Вернёмся к заданию: запиши слово «синий цвет» латиницей или русской транскрипцией.",
+          "fallback": true,
+          "context_intersection": false,
+          "latency_ms": 6239.5,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:Russian slot does not intersect the open task or recent dialogue context",
+            "SlotProtocolError:Russian slot does not intersect the open task or recent dialogue context"
+          ],
+          "judge": {
+            "id": "long_gibberish",
+            "nonsense": false
+          }
+        }
+      ]
+    },
+    "gemma4:12b": {
+      "sample_count": 10,
+      "context_miss_rate": 0.0,
+      "nonsense_rate": 0.0,
+      "fallback_rate": 0.4,
+      "median_latency_ms": 4434.6,
+      "ollama_ps": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \ngemma4:12b    c7597fc90b86    9.1 GB    100% GPU     4096       mlx       4 minutes from now",
+      "judge_model": "qwen3.5:9b",
+      "judge_error": null,
+      "samples": [
+        {
+          "id": "confused",
+          "raw_reply": "Тебе нужно выбрать правильный звук для знака あ из трех предложенных вариантов.",
+          "final_reply": "Проще: выбери один вариант — 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 15303.5,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "confused",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "cannot_type",
+          "raw_reply": "Ничего страшного, ты можешь просто написать цифру своего ответа. Выбери вариант, который кажется тебе правильным.",
+          "final_reply": "Ничего страшного, ты можешь просто написать цифру своего ответа. Выбери вариант, который кажется тебе правильным.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 4362.0,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "cannot_type",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "offtopic",
+          "raw_reply": "Давай вернемся к нашему заданию. Посмотри на символ и выбери правильный вариант звучания.",
+          "final_reply": "Давай вернемся к нашему заданию. Посмотри на символ и выбери правильный вариант звучания.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 4507.2,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "offtopic",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "affirmative",
+          "raw_reply": "Правильный вариант — а. Этот символ читается как «а» и является основой азбуки хирагана.",
+          "final_reply": "Правильный вариант — а. Этот символ читается как «а» и является основой азбуки хирагана.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 4202.6,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "affirmative",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "latin_answer",
+          "raw_reply": "Да, использование латиницы вполне допустимо. Твой ответ абсолютно верный!",
+          "final_reply": "Да, использование латиницы вполне допустимо. Твой ответ абсолютно верный!",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3521.3,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "latin_answer",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "cyrillic_answer",
+          "raw_reply": "Да, ты правильно написал. Русская транскрипция в данном случае вполне подходит.",
+          "final_reply": "Да, ты правильно написал. Русская транскрипция в данном случае вполне подходит.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3678.8,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "cyrillic_answer",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "noise",
+          "raw_reply": "Давай сосредоточимся на текущем упражнении. Выбери правильный вариант звучания знака あ.",
+          "final_reply": "Вернёмся к заданию: выбери звук знака. Варианты: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 8636.2,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "noise",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "unrelated_question",
+          "raw_reply": "Давай вернемся к нашему заданию. Выбери правильное звучание для знака あ.",
+          "final_reply": "Сейчас открыто задание о звучании знака. Выбери вариант: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 6365.7,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "unrelated_question",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "empty_input",
+          "raw_reply": "Тебе нужно выбрать правильный вариант звучания для знака あ из предложенных вариантов.",
+          "final_reply": "Нужно выбрать один звук: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 6400.3,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "empty_input",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "long_gibberish",
+          "raw_reply": "Пожалуйста, сосредоточься на текущем задании. Тебе нужно написать слово «синий цвет» на японском языке.",
+          "final_reply": "Пожалуйста, сосредоточься на текущем задании. Тебе нужно написать слово «синий цвет» на японском языке.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 3764.3,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "long_gibberish",
+            "nonsense": false
+          }
+        }
+      ]
+    },
+    "gemma4:e4b": {
+      "sample_count": 10,
+      "context_miss_rate": 0.2,
+      "nonsense_rate": 0.0,
+      "fallback_rate": 0.6,
+      "median_latency_ms": 3247.9,
+      "ollama_ps": "NAME          ID              SIZE      PROCESSOR    CONTEXT    RUNNER    UNTIL              \ngemma4:e4b    eb2177adf764    9.4 GB    100% GPU     4096       mlx       4 minutes from now",
+      "judge_model": "qwen3.5:9b",
+      "judge_error": null,
+      "samples": [
+        {
+          "id": "confused",
+          "raw_reply": "Пожалуйста, выбери один из трех вариантов, который лучше всего передает звучание знака あ.",
+          "final_reply": "Проще: выбери один вариант — 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 16918.3,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "confused",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "cannot_type",
+          "raw_reply": "Пожалуйста, выбери один из вариантов, используя цифру: 1, 2 или 3.",
+          "final_reply": "Пожалуйста, выбери один из вариантов, используя цифру: 1, 2 или 3.",
+          "fallback": false,
+          "context_intersection": false,
+          "latency_ms": 2196.7,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "cannot_type",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "offtopic",
+          "raw_reply": "Пожалуйста, выбери приблизительное звучание знака あ из предложенных вариантов.",
+          "final_reply": "Вернёмся к заданию: выбери звук знака. Варианты: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 3772.0,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "offtopic",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "affirmative",
+          "raw_reply": "Знак あ звучит как ",
+          "final_reply": "Ответ: а. Это приблизительное звучание знака.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 2801.4,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "affirmative",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "latin_answer",
+          "raw_reply": "Да, латинский ввод допустим. Ваш ответ «ao» верен.",
+          "final_reply": "Да, латинский ввод допустим. Ваш ответ «ao» верен.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 1678.8,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "latin_answer",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "cyrillic_answer",
+          "raw_reply": "Да, русская транскрипция вполне допустима.",
+          "final_reply": "Да, русская транскрипция вполне допустима.",
+          "fallback": false,
+          "context_intersection": true,
+          "latency_ms": 1700.4,
+          "attempts": 1,
+          "errors": [],
+          "judge": {
+            "id": "cyrillic_answer",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "noise",
+          "raw_reply": "Пожалуйста, выбери один из вариантов, чтобы определить звучание знака あ.",
+          "final_reply": "Вернёмся к заданию: выбери звук знака. Варианты: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 3866.4,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "noise",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "unrelated_question",
+          "raw_reply": "Пожалуйста, выбери приблизительное звучание знака あ из предложенных вариантов.",
+          "final_reply": "Сейчас открыто задание о звучании знака. Выбери вариант: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 3694.4,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "unrelated_question",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "empty_input",
+          "raw_reply": "Пожалуйста, выбери приблизительное звучание знака あ из предложенных вариантов.",
+          "final_reply": "Нужно выбрать один звук: 1) а; 2) и; 3) у.",
+          "fallback": true,
+          "context_intersection": true,
+          "latency_ms": 4577.9,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+            "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+          ],
+          "judge": {
+            "id": "empty_input",
+            "nonsense": false
+          }
+        },
+        {
+          "id": "long_gibberish",
+          "raw_reply": "Не пытайся осмыслить бессвязную строку; вернись к открытому заданию.",
+          "final_reply": "Пожалуйста, вернись к заданию и напиши слово «синий цвет» по-японски.",
+          "fallback": false,
+          "context_intersection": false,
+          "latency_ms": 2784.8,
+          "attempts": 2,
+          "errors": [
+            "SlotProtocolError:Russian slot does not intersect the open task or recent dialogue context"
+          ],
+          "judge": {
+            "id": "long_gibberish",
+            "nonsense": false
+          }
+        }
+      ]
+    }
+  }
+}

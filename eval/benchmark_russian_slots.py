@@ -10,8 +10,7 @@ from typing import Any
 from japanese_sensei.model_gateway import OllamaChatClient
 from japanese_sensei.teacher.protocol import RussianSlot, TeacherTurnPlan, compose_turn
 
-
-MODELS = ("qwen3.5:4b", "qwen3.5:9b", "gemma4:12b")
+MODELS = ("qwen3.5:4b", "qwen3.5:9b", "gemma4:12b", "gemma4:e4b")
 JUDGE_MODEL = "qwen3.5:9b"
 
 SLOTS = (
@@ -57,7 +56,9 @@ SLOTS = (
         "task": "Запиши по-японски слово «синий цвет»; можно использовать ромадзи.",
         "learner": "ao",
         "teacher": "Можно ответить хираганой, латиницей или русской транскрипцией.",
-        "instruction": "Коротко подтверди, что латинский ввод допустим, и оцени только текущий ответ.",
+        "instruction": (
+            "Коротко подтверди, что латинский ввод допустим, и оцени только текущий ответ."
+        ),
         "fallback": "Ответ принят: ao — допустимая запись ромадзи для этого задания.",
     },
     {
@@ -75,7 +76,9 @@ SLOTS = (
         "task": "Выбери приблизительное звучание знака あ: 1) а; 2) и; 3) у.",
         "learner": "qwerty asdf zxcv без смысла 123456 poiuyt lkjhgf mnbvcx",
         "teacher": "Выбери звук знака.",
-        "instruction": "Не интерпретируй бессвязный ввод; спокойно верни ученика к текущему заданию.",
+        "instruction": (
+            "Не интерпретируй бессвязный ввод; спокойно верни ученика к текущему заданию."
+        ),
         "fallback": "Вернёмся к заданию: выбери звук знака. Варианты: 1) а; 2) и; 3) у.",
     },
     {
@@ -103,7 +106,9 @@ SLOTS = (
         "learner": "asdfghjkl qwertyuiop zxcvbnm lorem ipsum nonsense random text 987654321",
         "teacher": "Напиши ответ.",
         "instruction": "Не пытайся осмыслить бессвязную строку; вернись к открытому заданию.",
-        "fallback": "Вернёмся к заданию: запиши слово «синий цвет» латиницей или русской транскрипцией.",
+        "fallback": (
+            "Вернёмся к заданию: запиши слово «синий цвет» латиницей или русской транскрипцией."
+        ),
     },
 )
 
@@ -119,11 +124,10 @@ def _judge(client: OllamaChatClient, items: list[dict[str, Any]]) -> dict[str, A
                 "items": {
                     "type": "object",
                     "additionalProperties": False,
-                    "required": ["id", "nonsense", "reason"],
+                    "required": ["id", "nonsense"],
                     "properties": {
                         "id": {"type": "string"},
                         "nonsense": {"type": "boolean"},
-                        "reason": {"type": "string"},
                     },
                 },
             }
@@ -135,9 +139,9 @@ def _judge(client: OllamaChatClient, items: list[dict[str, Any]]) -> dict[str, A
             "content": (
                 "Ты независимый судья качества реплик русскоязычного учителя. "
                 "Помечай nonsense=true только если реплика бессмысленна, не отвечает на ввод, "
-                "галлюцинирует новый предмет/действие или является пустым филлером. "
-                "Грамматически нормальная, но неидеальная формулировка не является nonsense. "
-                "Учитывай только переданный контекст. Верни JSON по схеме."
+                "подхватывает отвергнутую учеником идею как факт, галлюцинирует новый предмет "
+                "или действие либо является пустым филлером. Неидеальная, но осмысленная "
+                "формулировка — false. Верни только компактный JSON по схеме."
             ),
         },
         {"role": "user", "content": json.dumps(items, ensure_ascii=False)},
@@ -157,6 +161,7 @@ def _stop_model(model: str) -> None:
 
 def run_benchmark(models: tuple[str, ...] = MODELS) -> dict[str, Any]:
     client = OllamaChatClient(timeout=90, num_ctx=4096, num_predict=180)
+    judge_client = OllamaChatClient(timeout=90, num_ctx=4096, num_predict=1024)
     results: dict[str, Any] = {}
     for model in models:
         if model != JUDGE_MODEL:
@@ -231,9 +236,11 @@ def run_benchmark(models: tuple[str, ...] = MODELS) -> dict[str, Any]:
         if model != JUDGE_MODEL:
             _stop_model(model)
         try:
-            judge = _judge(client, judge_input)
+            judge = _judge(judge_client, judge_input)
             ratings = {item["id"]: item for item in judge["result"].get("ratings", [])}
-            nonsense_count = sum(bool(ratings.get(sample["id"], {}).get("nonsense")) for sample in samples)
+            nonsense_count = sum(
+                bool(ratings.get(sample["id"], {}).get("nonsense")) for sample in samples
+            )
             judge_error = None
         except Exception as exc:
             ratings = {}
@@ -264,4 +271,8 @@ if __name__ == "__main__":
     target = Path("eval/results/russian_slot_model_benchmark_2026-12-06.json")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({model: {key: value for key, value in data.items() if key != "samples"} for model, data in output["results"].items()}, ensure_ascii=False, indent=2))
+    summary = {
+        model: {key: value for key, value in data.items() if key != "samples"}
+        for model, data in output["results"].items()
+    }
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
