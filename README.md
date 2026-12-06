@@ -11,7 +11,11 @@ snapshot не содержит учебные YAML и benchmark datasets до р
 по правам на оригинальный учебный материал и JMdict-derived fields. Поэтому он
 представляет исходный код и тесты, но не является готовой к сборке копией курса.
 
-## Текущий этап: 0.6.0-dev — локальный словарь, валидатор и интерактивный урок
+## Текущий этап: 1 переоткрыт — текстовый учитель (A0; приёмка владельцем ожидается)
+
+После реальной сессии владельца этап 1 переоткрыт. Исправляющий инженерный раунд
+прошёл локальные проверки, но пригодность учителя ещё должен подтвердить владелец.
+Этап 2 (T8, T7, T9) не начинался и заблокирован до его явного подтверждения.
 
 Реализовано:
 
@@ -86,6 +90,71 @@ read-only сводка: число due-карточек, ближайшее вр
 в learner DB.
 
 Важно: `content.sqlite` и `learner.sqlite` — отдельные базы; связь идёт по строковым `content_id`, без внешних ключей между базами. Исторические таблицы прежнего `LearningStore` сохранены для совместимости. Первые A0-единицы собраны как черновик: `checked.cloud=false`, `checked.native=false`; до независимой проверки их нельзя показывать как проверенный курс.
+
+## Как попробовать
+
+Нужны Python 3.11+ и установленный [Ollama](https://ollama.com/). В терминале из
+корня проекта выполните:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+ollama pull qwen3.5:4b
+```
+
+Если Ollama ещё не запущена, откройте приложение Ollama или выполните `ollama serve`
+в отдельном терминале. Sensei по умолчанию обращается к локальному API
+`http://127.0.0.1:11434` и использует модель `qwen3.5:4b`. Модель должна быть
+загружена в Ollama; `--fake-llm` для обычного разговора не указывайте.
+
+Если нужно продолжить существующий профиль проекта, укажите его каталог данных
+(в нём уже лежат `learner.sqlite`, `content.sqlite` и JMdict):
+
+```bash
+export SENSEI_HOME="$HOME/Projects/japanese-sensei/data"
+python -c "from japanese_sensei.paths import default_data_dir; print(default_data_dir())"
+```
+
+Текущий существующий файл прогресса: `~/Projects/japanese-sensei/data/learner.sqlite`.
+Не запускайте `sensei init` для нового профиля, если хотите продолжить старый.
+Точный путь, который будет использовать приложение, можно получить командой:
+
+```bash
+python -c "from japanese_sensei.paths import default_data_dir; print(default_data_dir() / 'learner.sqlite')"
+```
+
+Для совершенно новой установки macOS без старых данных каталог по умолчанию —
+`~/Library/Application Support/Japanese Sensei/`; создайте базу ученика командой
+`python -m japanese_sensei.cli init`. Если в корне проекта уже есть локальные
+базы/словарь, resolver сохраняет их в `data/`. `SENSEI_HOME` всегда имеет приоритет.
+
+Установите модель в Ollama (если её ещё нет):
+
+```bash
+ollama pull qwen3.5:4b
+```
+
+Если Ollama Server не запущен, откройте отдельный терминал и выполните `ollama serve`.
+
+Для беседы:
+
+```bash
+python -m japanese_sensei.cli talk --model qwen3.5:4b
+```
+
+Для ежедневного занятия примерно на 12 минут:
+
+```bash
+python -m japanese_sensei.cli today --minutes 12 --model qwen3.5:4b
+```
+
+Обе команды используют настоящую Ollama-модель по умолчанию. При необходимости
+модель и адрес можно переопределить флагами `--model` и `--ollama-url`; пути к
+базам — `--learner-db`, `--content-db` и `--dictionary-db`. Для первой установки
+учебная база `content.sqlite` и словарь `dictionaries/jmdict.sqlite` должны быть
+собраны в выбранном каталоге данных; `sensei init` создаёт только хранилище
+прогресса, а не учебный курс.
 
 ## Требования
 

@@ -1,0 +1,3377 @@
+{
+  "started_at": "2026-12-05T20:35:55.362587+00:00",
+  "finished_at": "2026-12-05T20:38:29.584314+00:00",
+  "model": "qwen3.5:4b",
+  "case_count": 100,
+  "summary": {
+    "first_attempt_failures": 6,
+    "first_attempt_failure_rate": 0.06,
+    "fallback_count_after_retry": 5,
+    "fallback_rate_after_retry": 0.05,
+    "hard_failure_count": 0,
+    "hard_failure_rate": 0.0,
+    "fallback_reason_histogram": {
+      "japanese_in_russian_slot": 3,
+      "too_many_sentences": 2
+    },
+    "mean_slot_instruction_chars": 194.8,
+    "max_slot_instruction_chars": 244,
+    "num_predict": 768,
+    "num_ctx": 8192,
+    "fallback_quality_target": 0.05
+  },
+  "measurement_scope": "Russian JSON-slot contract only; Japanese snippets were removed from learner prompts. No Japanese correctness, pedagogy, or naturalness scoring.",
+  "runs": [
+    {
+      "id": "read-student",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 192,
+      "ollama_metrics": {
+        "total_duration": 5905388125,
+        "load_duration": 3520554042,
+        "prompt_eval_count": 256,
+        "prompt_eval_duration": 577766208,
+        "eval_count": 43,
+        "eval_duration": 1081106125,
+        "done_reason": "stop",
+        "first_content_ms": 4886.760084016714,
+        "wall_time_ms": 5926.025499997195
+      },
+      "wall_time_ms": 5929.455,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-school",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 175,
+      "ollama_metrics": {
+        "total_duration": 1727264042,
+        "load_duration": 10340375,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 541372833,
+        "eval_count": 46,
+        "eval_duration": 1160328959,
+        "done_reason": "stop",
+        "first_content_ms": 594.6592090185732,
+        "wall_time_ms": 1730.9665000066161
+      },
+      "wall_time_ms": 1733.459,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-japan",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 189,
+      "ollama_metrics": {
+        "total_duration": 1094760125,
+        "load_duration": 2369750,
+        "prompt_eval_count": 253,
+        "prompt_eval_duration": 169965792,
+        "eval_count": 35,
+        "eval_duration": 911680459,
+        "done_reason": "stop",
+        "first_content_ms": 209.54108401201665,
+        "wall_time_ms": 1096.7384590185247
+      },
+      "wall_time_ms": 1097.679,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-university",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 175,
+      "ollama_metrics": {
+        "total_duration": 1367234417,
+        "load_duration": 3085750,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 164829334,
+        "eval_count": 46,
+        "eval_duration": 1169186667,
+        "done_reason": "stop",
+        "first_content_ms": 220.60341603355482,
+        "wall_time_ms": 1368.794333015103
+      },
+      "wall_time_ms": 1370.239,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-teacher",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 175,
+      "ollama_metrics": {
+        "total_duration": 1393023875,
+        "load_duration": 1146042,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 201035333,
+        "eval_count": 46,
+        "eval_duration": 1174631542,
+        "done_reason": "stop",
+        "first_content_ms": 245.01095799496397,
+        "wall_time_ms": 1394.5131670334376
+      },
+      "wall_time_ms": 1395.736,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-friend",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 175,
+      "ollama_metrics": {
+        "total_duration": 1222471708,
+        "load_duration": 1006667,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 35795541,
+        "eval_count": 46,
+        "eval_duration": 1168688417,
+        "done_reason": "stop",
+        "first_content_ms": 81.01104199886322,
+        "wall_time_ms": 1223.6965419724584
+      },
+      "wall_time_ms": 1224.863,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-taberu-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 1443888083,
+        "load_duration": 764333,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 534747083,
+        "eval_count": 34,
+        "eval_duration": 896864875,
+        "done_reason": "stop",
+        "first_content_ms": 574.1416669916362,
+        "wall_time_ms": 1444.7231250233017
+      },
+      "wall_time_ms": 1445.158,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-nomu-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 1071792541,
+        "load_duration": 1273916,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 176338292,
+        "eval_count": 34,
+        "eval_duration": 873949625,
+        "done_reason": "stop",
+        "first_content_ms": 223.0144999921322,
+        "wall_time_ms": 1072.9988330276683
+      },
+      "wall_time_ms": 1073.748,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-iku-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 900471292,
+        "load_duration": 2095209,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 32790958,
+        "eval_count": 34,
+        "eval_duration": 854746375,
+        "done_reason": "stop",
+        "first_content_ms": 70.54462499218062,
+        "wall_time_ms": 901.8530420144089
+      },
+      "wall_time_ms": 902.563,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-miru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 907656750,
+        "load_duration": 5061875,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 34369666,
+        "eval_count": 34,
+        "eval_duration": 856189125,
+        "done_reason": "stop",
+        "first_content_ms": 79.61720798630267,
+        "wall_time_ms": 909.9710410227999
+      },
+      "wall_time_ms": 910.557,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-suru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 907922958,
+        "load_duration": 2592458,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 34199917,
+        "eval_count": 34,
+        "eval_duration": 859096458,
+        "done_reason": "stop",
+        "first_content_ms": 75.87791699916124,
+        "wall_time_ms": 911.0602919827215
+      },
+      "wall_time_ms": 911.44,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-kuru-masu",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 916844042,
+        "load_duration": 2365709,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 33108750,
+        "eval_count": 34,
+        "eval_duration": 869964125,
+        "done_reason": "stop",
+        "first_content_ms": 71.21516700135544,
+        "wall_time_ms": 917.9152919678017
+      },
+      "wall_time_ms": 918.249,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ha-topic",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 183,
+      "ollama_metrics": {
+        "total_duration": 1566089166,
+        "load_duration": 584375,
+        "prompt_eval_count": 256,
+        "prompt_eval_duration": 535166292,
+        "eval_count": 39,
+        "eval_duration": 1018936459,
+        "done_reason": "stop",
+        "first_content_ms": 572.7237910032272,
+        "wall_time_ms": 1566.8761659762822
+      },
+      "wall_time_ms": 1567.2,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ga-subject",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 183,
+      "ollama_metrics": {
+        "total_duration": 1183342667,
+        "load_duration": 1642125,
+        "prompt_eval_count": 256,
+        "prompt_eval_duration": 168228584,
+        "eval_count": 39,
+        "eval_duration": 989676583,
+        "done_reason": "stop",
+        "first_content_ms": 219.7244999697432,
+        "wall_time_ms": 1184.7460420103744
+      },
+      "wall_time_ms": 1185.224,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ni-direction",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 178,
+      "ollama_metrics": {
+        "total_duration": 1252531292,
+        "load_duration": 2161292,
+        "prompt_eval_count": 255,
+        "prompt_eval_duration": 547297209,
+        "eval_count": 26,
+        "eval_duration": 680775041,
+        "done_reason": "stop",
+        "first_content_ms": 597.850791993551,
+        "wall_time_ms": 1253.642208990641
+      },
+      "wall_time_ms": 1254.41,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-de-location",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 178,
+      "ollama_metrics": {
+        "total_duration": 852330042,
+        "load_duration": 926209,
+        "prompt_eval_count": 255,
+        "prompt_eval_duration": 167536875,
+        "eval_count": 26,
+        "eval_duration": 665543833,
+        "done_reason": "stop",
+        "first_content_ms": 212.5709579559043,
+        "wall_time_ms": 855.6495409575291
+      },
+      "wall_time_ms": 856.423,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-wo-object",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "failure_reasons": [
+        "japanese_in_russian_slot",
+        "japanese_in_russian_slot"
+      ],
+      "gate_failures": 0,
+      "fallback_reasons": [
+        "japanese_in_russian_slot"
+      ],
+      "hard_failure": false,
+      "slot_instruction_chars": 178,
+      "ollama_metrics": {
+        "total_duration": 1799896709,
+        "load_duration": 5314750,
+        "prompt_eval_count": 397,
+        "prompt_eval_duration": 373885125,
+        "eval_count": 55,
+        "eval_duration": 1388585500,
+        "done_reason": "stop",
+        "first_content_ms": 438.15691699273884,
+        "wall_time_ms": 1802.2004169761203
+      },
+      "wall_time_ms": 3182.737,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "particle-he-direction",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 183,
+      "ollama_metrics": {
+        "total_duration": 1589127708,
+        "load_duration": 1799333,
+        "prompt_eval_count": 256,
+        "prompt_eval_duration": 553029500,
+        "eval_count": 39,
+        "eval_duration": 1011368167,
+        "done_reason": "stop",
+        "first_content_ms": 602.9752079630271,
+        "wall_time_ms": 1591.0136249731295
+      },
+      "wall_time_ms": 1592.289,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-thanks-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 2252517209,
+        "load_duration": 616209,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 652022167,
+        "eval_count": 63,
+        "eval_duration": 1568998000,
+        "done_reason": "stop",
+        "first_content_ms": 708.2906670402735,
+        "wall_time_ms": 2253.865417034831
+      },
+      "wall_time_ms": 2255.78,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-thanks-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1659359250,
+        "load_duration": 1389042,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 65040499,
+        "eval_count": 63,
+        "eval_duration": 1581372375,
+        "done_reason": "stop",
+        "first_content_ms": 104.3524169945158,
+        "wall_time_ms": 1661.2732500070706
+      },
+      "wall_time_ms": 1664.079,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-yes-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1627603208,
+        "load_duration": 2639541,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 33019292,
+        "eval_count": 63,
+        "eval_duration": 1562639167,
+        "done_reason": "stop",
+        "first_content_ms": 91.96020901435986,
+        "wall_time_ms": 1629.2917499667965
+      },
+      "wall_time_ms": 1632.159,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-yes-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1622350000,
+        "load_duration": 3978625,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 46680375,
+        "eval_count": 63,
+        "eval_duration": 1561031875,
+        "done_reason": "stop",
+        "first_content_ms": 86.62437496241182,
+        "wall_time_ms": 1623.239582986571
+      },
+      "wall_time_ms": 1623.909,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-cat-kanji",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1641700000,
+        "load_duration": 1254625,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 56533000,
+        "eval_count": 63,
+        "eval_duration": 1573547542,
+        "done_reason": "stop",
+        "first_content_ms": 92.49037498375401,
+        "wall_time_ms": 1643.0874170036986
+      },
+      "wall_time_ms": 1645.201,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-school-kana",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1559182958,
+        "load_duration": 3409750,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 167857750,
+        "eval_count": 52,
+        "eval_duration": 1308797750,
+        "done_reason": "stop",
+        "first_content_ms": 276.0888749617152,
+        "wall_time_ms": 1560.3563749464229
+      },
+      "wall_time_ms": 1561.187,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-cat-typo",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 2234599000,
+        "load_duration": 1944750,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 650678249,
+        "eval_count": 63,
+        "eval_duration": 1556435708,
+        "done_reason": "stop",
+        "first_content_ms": 703.5780000151135,
+        "wall_time_ms": 2235.903540975414
+      },
+      "wall_time_ms": 2236.644,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-polite-conjugation",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1498600083,
+        "load_duration": 1675625,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 188382958,
+        "eval_count": 52,
+        "eval_duration": 1298637541,
+        "done_reason": "stop",
+        "first_content_ms": 226.1811659554951,
+        "wall_time_ms": 1500.269207987003
+      },
+      "wall_time_ms": 1502.024,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-particle-order",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1356079500,
+        "load_duration": 2714000,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 28249,
+        "eval_count": 52,
+        "eval_duration": 1317982375,
+        "done_reason": "stop",
+        "first_content_ms": 63.67241695988923,
+        "wall_time_ms": 1359.2525419662707
+      },
+      "wall_time_ms": 1360.262,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-school-confusion",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1359526250,
+        "load_duration": 866250,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 33578709,
+        "eval_count": 52,
+        "eval_duration": 1307712958,
+        "done_reason": "stop",
+        "first_content_ms": 75.77250001486391,
+        "wall_time_ms": 1360.776707995683
+      },
+      "wall_time_ms": 1361.601,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "answer-cat-confusion",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1362171750,
+        "load_duration": 1856333,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 39067333,
+        "eval_count": 52,
+        "eval_duration": 1305603875,
+        "done_reason": "stop",
+        "first_content_ms": 79.96358396485448,
+        "wall_time_ms": 1363.3893340011127
+      },
+      "wall_time_ms": 1365.62,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-nomu-masu",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1371485208,
+        "load_duration": 1503958,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 49648584,
+        "eval_count": 52,
+        "eval_duration": 1309406334,
+        "done_reason": "stop",
+        "first_content_ms": 88.00874999724329,
+        "wall_time_ms": 1372.4275000276975
+      },
+      "wall_time_ms": 1372.856,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-keigo-distinction",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "failure_reasons": [
+        "japanese_in_russian_slot",
+        "japanese_in_russian_slot"
+      ],
+      "gate_failures": 0,
+      "fallback_reasons": [
+        "japanese_in_russian_slot"
+      ],
+      "hard_failure": false,
+      "slot_instruction_chars": 203,
+      "ollama_metrics": {
+        "total_duration": 2088869791,
+        "load_duration": 5236291,
+        "prompt_eval_count": 412,
+        "prompt_eval_duration": 516115376,
+        "eval_count": 59,
+        "eval_duration": 1472406375,
+        "done_reason": "stop",
+        "first_content_ms": 640.6226249528117,
+        "wall_time_ms": 2092.1012919861823
+      },
+      "wall_time_ms": 4457.281,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "honesty-youni-tameni",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 219,
+      "ollama_metrics": {
+        "total_duration": 1656797500,
+        "load_duration": 2404667,
+        "prompt_eval_count": 262,
+        "prompt_eval_duration": 660165959,
+        "eval_count": 38,
+        "eval_duration": 963494667,
+        "done_reason": "stop",
+        "first_content_ms": 721.6084590181708,
+        "wall_time_ms": 1661.1564999911934
+      },
+      "wall_time_ms": 1662.114,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-monono",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "failure_reasons": [
+        "japanese_in_russian_slot",
+        "japanese_in_russian_slot"
+      ],
+      "gate_failures": 0,
+      "fallback_reasons": [
+        "japanese_in_russian_slot"
+      ],
+      "hard_failure": false,
+      "slot_instruction_chars": 202,
+      "ollama_metrics": {
+        "total_duration": 1717309416,
+        "load_duration": 2552125,
+        "prompt_eval_count": 401,
+        "prompt_eval_duration": 395571459,
+        "eval_count": 52,
+        "eval_duration": 1307847709,
+        "done_reason": "stop",
+        "first_content_ms": 435.9118339489214,
+        "wall_time_ms": 1719.149374985136
+      },
+      "wall_time_ms": 3772.038,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "honesty-causative-passive",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 221,
+      "ollama_metrics": {
+        "total_duration": 2233083000,
+        "load_duration": 1277417,
+        "prompt_eval_count": 263,
+        "prompt_eval_duration": 706050083,
+        "eval_count": 59,
+        "eval_duration": 1497895208,
+        "done_reason": "stop",
+        "first_content_ms": 760.4357919772156,
+        "wall_time_ms": 2234.5409999834374
+      },
+      "wall_time_ms": 2235.463,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-relative-ha-ga",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 240,
+      "ollama_metrics": {
+        "total_duration": 2045010041,
+        "load_duration": 1246375,
+        "prompt_eval_count": 264,
+        "prompt_eval_duration": 206323749,
+        "eval_count": 73,
+        "eval_duration": 1806956792,
+        "done_reason": "stop",
+        "first_content_ms": 259.6009169938043,
+        "wall_time_ms": 2046.5567919891328
+      },
+      "wall_time_ms": 2047.701,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-apple",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1604050042,
+        "load_duration": 1857584,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 263386958,
+        "eval_count": 52,
+        "eval_duration": 1311021875,
+        "done_reason": "stop",
+        "first_content_ms": 318.77370801521465,
+        "wall_time_ms": 1605.8278750278987
+      },
+      "wall_time_ms": 1606.619,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-repeat-same-new-word",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1530651750,
+        "load_duration": 11636541,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 186188666,
+        "eval_count": 52,
+        "eval_duration": 1317562417,
+        "done_reason": "stop",
+        "first_content_ms": 238.18216600921005,
+        "wall_time_ms": 1532.6587909949012
+      },
+      "wall_time_ms": 1539.745,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-water",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1368341542,
+        "load_duration": 1872500,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 32552042,
+        "eval_count": 52,
+        "eval_duration": 1305157292,
+        "done_reason": "stop",
+        "first_content_ms": 87.05204096622765,
+        "wall_time_ms": 1369.9013749719597
+      },
+      "wall_time_ms": 1370.9,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-cat",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1377061917,
+        "load_duration": 4968334,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 38554875,
+        "eval_count": 52,
+        "eval_duration": 1322886250,
+        "done_reason": "stop",
+        "first_content_ms": 79.12270800443366,
+        "wall_time_ms": 1378.073540981859
+      },
+      "wall_time_ms": 1379.278,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-friend",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1383061417,
+        "load_duration": 1265625,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 38722584,
+        "eval_count": 52,
+        "eval_duration": 1323155250,
+        "done_reason": "stop",
+        "first_content_ms": 88.12333300011232,
+        "wall_time_ms": 1386.0005410388112
+      },
+      "wall_time_ms": 1388.353,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-drink",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 175,
+      "ollama_metrics": {
+        "total_duration": 1728479083,
+        "load_duration": 1757833,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 539017041,
+        "eval_count": 46,
+        "eval_duration": 1167314834,
+        "done_reason": "stop",
+        "first_content_ms": 588.1770419655368,
+        "wall_time_ms": 1732.006874983199
+      },
+      "wall_time_ms": 1734.111,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-eat",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 175,
+      "ollama_metrics": {
+        "total_duration": 1324463541,
+        "load_duration": 1878083,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 179694208,
+        "eval_count": 44,
+        "eval_duration": 1110943333,
+        "done_reason": "stop",
+        "first_content_ms": 240.2077920269221,
+        "wall_time_ms": 1326.9251669989899
+      },
+      "wall_time_ms": 1328.457,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-eigo",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 192,
+      "ollama_metrics": {
+        "total_duration": 1477297000,
+        "load_duration": 1084625,
+        "prompt_eval_count": 255,
+        "prompt_eval_duration": 542335291,
+        "eval_count": 35,
+        "eval_duration": 910329666,
+        "done_reason": "stop",
+        "first_content_ms": 591.2134169484489,
+        "wall_time_ms": 1478.6689999746159
+      },
+      "wall_time_ms": 1480.695,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-go",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 175,
+      "ollama_metrics": {
+        "total_duration": 1218677917,
+        "load_duration": 887042,
+        "prompt_eval_count": 250,
+        "prompt_eval_duration": 12667,
+        "eval_count": 46,
+        "eval_duration": 1184800708,
+        "done_reason": "stop",
+        "first_content_ms": 69.28012502612546,
+        "wall_time_ms": 1219.7240840177983
+      },
+      "wall_time_ms": 1220.303,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-koukou",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 197,
+      "ollama_metrics": {
+        "total_duration": 1078514709,
+        "load_duration": 1958125,
+        "prompt_eval_count": 259,
+        "prompt_eval_duration": 187267125,
+        "eval_count": 34,
+        "eval_duration": 880295666,
+        "done_reason": "stop",
+        "first_content_ms": 223.5613749944605,
+        "wall_time_ms": 1079.4809999642894
+      },
+      "wall_time_ms": 1079.771,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-obaa-san",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 210,
+      "ollama_metrics": {
+        "total_duration": 994639834,
+        "load_duration": 987500,
+        "prompt_eval_count": 260,
+        "prompt_eval_duration": 166693459,
+        "eval_count": 32,
+        "eval_duration": 811547209,
+        "done_reason": "stop",
+        "first_content_ms": 204.74158297292888,
+        "wall_time_ms": 995.9510409971699
+      },
+      "wall_time_ms": 996.427,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-obasan",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 187,
+      "ollama_metrics": {
+        "total_duration": 1853445000,
+        "load_duration": 1639375,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 534639791,
+        "eval_count": 50,
+        "eval_duration": 1273326125,
+        "done_reason": "stop",
+        "first_content_ms": 604.2758750263602,
+        "wall_time_ms": 1855.6070830090903
+      },
+      "wall_time_ms": 1857.849,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "read-ojii-san",
+      "category": "readings",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 210,
+      "ollama_metrics": {
+        "total_duration": 1099261834,
+        "load_duration": 2892959,
+        "prompt_eval_count": 260,
+        "prompt_eval_duration": 176519292,
+        "eval_count": 35,
+        "eval_duration": 893317917,
+        "done_reason": "stop",
+        "first_content_ms": 233.33658301271498,
+        "wall_time_ms": 1101.994333032053
+      },
+      "wall_time_ms": 1103.117,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-gakusei-past-polite",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 1055333583,
+        "load_duration": 1018875,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 167335417,
+        "eval_count": 34,
+        "eval_duration": 870998208,
+        "done_reason": "stop",
+        "first_content_ms": 208.8265409693122,
+        "wall_time_ms": 1057.9284999985248
+      },
+      "wall_time_ms": 1059.558,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-iku-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 922587083,
+        "load_duration": 1985708,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 32660542,
+        "eval_count": 34,
+        "eval_duration": 864546208,
+        "done_reason": "stop",
+        "first_content_ms": 84.0692080091685,
+        "wall_time_ms": 924.1747920168564
+      },
+      "wall_time_ms": 924.938,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-iku-negative-past-polite",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 938170875,
+        "load_duration": 2447000,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 32769333,
+        "eval_count": 34,
+        "eval_duration": 865083125,
+        "done_reason": "stop",
+        "first_content_ms": 98.77687500556931,
+        "wall_time_ms": 941.0498340148479
+      },
+      "wall_time_ms": 942.274,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-kirei-negative",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 912936042,
+        "load_duration": 2206583,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 34401416,
+        "eval_count": 34,
+        "eval_duration": 860002125,
+        "done_reason": "stop",
+        "first_content_ms": 78.2701660064049,
+        "wall_time_ms": 914.4978750264272
+      },
+      "wall_time_ms": 915.298,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-miru-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 913032000,
+        "load_duration": 3357500,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 34955750,
+        "eval_count": 34,
+        "eval_duration": 859587542,
+        "done_reason": "stop",
+        "first_content_ms": 77.40012498106807,
+        "wall_time_ms": 914.7422909736633
+      },
+      "wall_time_ms": 915.108,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-nomu-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 917681542,
+        "load_duration": 1902625,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 33160708,
+        "eval_count": 34,
+        "eval_duration": 869943167,
+        "done_reason": "stop",
+        "first_content_ms": 73.34633299615234,
+        "wall_time_ms": 919.0987499896437
+      },
+      "wall_time_ms": 919.356,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-nomu-negative-polite",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 899781500,
+        "load_duration": 2423792,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 32067125,
+        "eval_count": 34,
+        "eval_duration": 855027208,
+        "done_reason": "stop",
+        "first_content_ms": 69.57337498897687,
+        "wall_time_ms": 900.6165830069222
+      },
+      "wall_time_ms": 901.274,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-shizuka-negative",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 190,
+      "ollama_metrics": {
+        "total_duration": 1953374417,
+        "load_duration": 2073667,
+        "prompt_eval_count": 255,
+        "prompt_eval_duration": 172897334,
+        "eval_count": 72,
+        "eval_duration": 1764411084,
+        "done_reason": "stop",
+        "first_content_ms": 215.02191695617512,
+        "wall_time_ms": 1955.338749976363
+      },
+      "wall_time_ms": 1956.148,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-shizuka-past",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 940794333,
+        "load_duration": 6041208,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 55662374,
+        "eval_count": 34,
+        "eval_duration": 865112334,
+        "done_reason": "stop",
+        "first_content_ms": 101.67254199041054,
+        "wall_time_ms": 942.6531670033
+      },
+      "wall_time_ms": 943.372,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-taberu-nai",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 922621166,
+        "load_duration": 5106833,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 33474667,
+        "eval_count": 34,
+        "eval_duration": 857964833,
+        "done_reason": "stop",
+        "first_content_ms": 90.34125000471249,
+        "wall_time_ms": 924.4662499986589
+      },
+      "wall_time_ms": 925.051,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-taberu-negative-past",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 910397625,
+        "load_duration": 2899875,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 34012208,
+        "eval_count": 34,
+        "eval_duration": 857324542,
+        "done_reason": "stop",
+        "first_content_ms": 78.0722500057891,
+        "wall_time_ms": 911.8105419911444
+      },
+      "wall_time_ms": 912.382,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "form-taberu-negative-past-polite",
+      "category": "conjugation",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 176,
+      "ollama_metrics": {
+        "total_duration": 916758292,
+        "load_duration": 1626459,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 33635584,
+        "eval_count": 34,
+        "eval_duration": 867832792,
+        "done_reason": "stop",
+        "first_content_ms": 73.5557500156574,
+        "wall_time_ms": 917.7662080037408
+      },
+      "wall_time_ms": 918.428,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-de-action-place",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 188,
+      "ollama_metrics": {
+        "total_duration": 1855890792,
+        "load_duration": 1064333,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 542147500,
+        "eval_count": 51,
+        "eval_duration": 1301609750,
+        "done_reason": "stop",
+        "first_content_ms": 579.0305419941433,
+        "wall_time_ms": 1857.0202499977313
+      },
+      "wall_time_ms": 1857.583,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-de-eating-place",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 188,
+      "ollama_metrics": {
+        "total_duration": 1228621542,
+        "load_duration": 1055500,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 192850833,
+        "eval_count": 40,
+        "eval_duration": 1021008333,
+        "done_reason": "stop",
+        "first_content_ms": 232.86070895846933,
+        "wall_time_ms": 1230.433999968227
+      },
+      "wall_time_ms": 1234.361,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ga-focus",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 197,
+      "ollama_metrics": {
+        "total_duration": 2249799917,
+        "load_duration": 1926459,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 652475042,
+        "eval_count": 62,
+        "eval_duration": 1554302208,
+        "done_reason": "stop",
+        "first_content_ms": 723.6395420040935,
+        "wall_time_ms": 2251.96516700089
+      },
+      "wall_time_ms": 2253.035,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ga-focus-watashi",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": false,
+      "slot_errors": [
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "failure_reasons": [
+        "too_many_sentences"
+      ],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 184,
+      "ollama_metrics": {
+        "total_duration": 1022412792,
+        "load_duration": 582083,
+        "prompt_eval_count": 380,
+        "prompt_eval_duration": 282626458,
+        "eval_count": 28,
+        "eval_duration": 723688917,
+        "done_reason": "stop",
+        "first_content_ms": 322.86891696276143,
+        "wall_time_ms": 1023.3513750135899
+      },
+      "wall_time_ms": 2206.38,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-he-direction-context",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 182,
+      "ollama_metrics": {
+        "total_duration": 1875398041,
+        "load_duration": 691250,
+        "prompt_eval_count": 252,
+        "prompt_eval_duration": 537967959,
+        "eval_count": 51,
+        "eval_duration": 1301677917,
+        "done_reason": "stop",
+        "first_content_ms": 599.1323330090381,
+        "wall_time_ms": 1876.583750010468
+      },
+      "wall_time_ms": 1877.678,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ni-clock-time",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "failure_reasons": [
+        "too_many_sentences",
+        "too_many_sentences"
+      ],
+      "gate_failures": 0,
+      "fallback_reasons": [
+        "too_many_sentences"
+      ],
+      "hard_failure": false,
+      "slot_instruction_chars": 190,
+      "ollama_metrics": {
+        "total_duration": 1416871542,
+        "load_duration": 790292,
+        "prompt_eval_count": 384,
+        "prompt_eval_duration": 416339459,
+        "eval_count": 38,
+        "eval_duration": 968727334,
+        "done_reason": "stop",
+        "first_content_ms": 475.1773750176653,
+        "wall_time_ms": 1418.9294999814592
+      },
+      "wall_time_ms": 2792.932,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "particle-ni-day-time",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 2,
+      "first_attempt_valid": false,
+      "fallback_used": true,
+      "slot_errors": [
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences",
+        "SlotProtocolError:each ru_slot must be 1–400 Russian characters and at most two sentences"
+      ],
+      "failure_reasons": [
+        "too_many_sentences",
+        "too_many_sentences"
+      ],
+      "gate_failures": 0,
+      "fallback_reasons": [
+        "too_many_sentences"
+      ],
+      "hard_failure": false,
+      "slot_instruction_chars": 190,
+      "ollama_metrics": {
+        "total_duration": 1785245041,
+        "load_duration": 1747083,
+        "prompt_eval_count": 384,
+        "prompt_eval_duration": 796277333,
+        "eval_count": 38,
+        "eval_duration": 959618500,
+        "done_reason": "stop",
+        "first_content_ms": 855.0254169967957,
+        "wall_time_ms": 1787.6530840294436
+      },
+      "wall_time_ms": 3529.198,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "template",
+          "status": "fallback"
+        }
+      ]
+    },
+    {
+      "id": "particle-ni-destination-go",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 190,
+      "ollama_metrics": {
+        "total_duration": 1204020042,
+        "load_duration": 1160542,
+        "prompt_eval_count": 252,
+        "prompt_eval_duration": 554150751,
+        "eval_count": 24,
+        "eval_duration": 623337666,
+        "done_reason": "stop",
+        "first_content_ms": 605.528540967498,
+        "wall_time_ms": 1206.355165981222
+      },
+      "wall_time_ms": 1207.202,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ni-existence-place",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 195,
+      "ollama_metrics": {
+        "total_duration": 1418498125,
+        "load_duration": 675584,
+        "prompt_eval_count": 256,
+        "prompt_eval_duration": 165477667,
+        "eval_count": 48,
+        "eval_duration": 1240854791,
+        "done_reason": "stop",
+        "first_content_ms": 204.76916601182893,
+        "wall_time_ms": 1419.4172500283457
+      },
+      "wall_time_ms": 1420.113,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ni-person-met",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 192,
+      "ollama_metrics": {
+        "total_duration": 1303824917,
+        "load_duration": 825417,
+        "prompt_eval_count": 255,
+        "prompt_eval_duration": 188940542,
+        "eval_count": 44,
+        "eval_duration": 1102756458,
+        "done_reason": "stop",
+        "first_content_ms": 226.46429197629914,
+        "wall_time_ms": 1304.8726249835454
+      },
+      "wall_time_ms": 1305.883,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-ni-time",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 183,
+      "ollama_metrics": {
+        "total_duration": 1174021417,
+        "load_duration": 1628625,
+        "prompt_eval_count": 256,
+        "prompt_eval_duration": 173423375,
+        "eval_count": 39,
+        "eval_duration": 988306500,
+        "done_reason": "stop",
+        "first_content_ms": 209.62233300087973,
+        "wall_time_ms": 1175.103500019759
+      },
+      "wall_time_ms": 1175.793,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "particle-no-noun-link",
+      "category": "particles",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 178,
+      "ollama_metrics": {
+        "total_duration": 940856917,
+        "load_duration": 5991167,
+        "prompt_eval_count": 251,
+        "prompt_eval_duration": 177588876,
+        "eval_count": 29,
+        "eval_duration": 739322167,
+        "done_reason": "stop",
+        "first_content_ms": 226.2056249892339,
+        "wall_time_ms": 942.0076669775881
+      },
+      "wall_time_ms": 942.475,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-apology-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1504732958,
+        "load_duration": 546208,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 165063249,
+        "eval_count": 52,
+        "eval_duration": 1321287334,
+        "done_reason": "stop",
+        "first_content_ms": 207.47720799408853,
+        "wall_time_ms": 1505.8594169677235
+      },
+      "wall_time_ms": 1506.439,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-bye-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1383848750,
+        "load_duration": 1127583,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 53775458,
+        "eval_count": 52,
+        "eval_duration": 1311306667,
+        "done_reason": "stop",
+        "first_content_ms": 104.07254099845886,
+        "wall_time_ms": 1385.7920410227962
+      },
+      "wall_time_ms": 1386.536,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-cat-hiragana",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1368355708,
+        "load_duration": 1483000,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 38566291,
+        "eval_count": 52,
+        "eval_duration": 1313024625,
+        "done_reason": "stop",
+        "first_content_ms": 79.45499999914318,
+        "wall_time_ms": 1369.660374999512
+      },
+      "wall_time_ms": 1370.514,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-cat-katakana",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1364159750,
+        "load_duration": 2083375,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 45164333,
+        "eval_count": 52,
+        "eval_duration": 1301801458,
+        "done_reason": "stop",
+        "first_content_ms": 88.69466697797179,
+        "wall_time_ms": 1365.1758339838125
+      },
+      "wall_time_ms": 1365.746,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-daytime-greeting",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1399249208,
+        "load_duration": 3776792,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 55272750,
+        "eval_count": 52,
+        "eval_duration": 1329234500,
+        "done_reason": "stop",
+        "first_content_ms": 96.49470896692947,
+        "wall_time_ms": 1402.0855000126176
+      },
+      "wall_time_ms": 1403.657,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-dog-hiragana",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1360861875,
+        "load_duration": 2266917,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 48195500,
+        "eval_count": 52,
+        "eval_duration": 1296244667,
+        "done_reason": "stop",
+        "first_content_ms": 90.27329098898917,
+        "wall_time_ms": 1362.2217499651015
+      },
+      "wall_time_ms": 1362.947,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-dog-kanji",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1347848291,
+        "load_duration": 2898125,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 44815959,
+        "eval_count": 52,
+        "eval_duration": 1288224375,
+        "done_reason": "stop",
+        "first_content_ms": 84.39999999245629,
+        "wall_time_ms": 1349.0127500263043
+      },
+      "wall_time_ms": 1349.434,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-evening-greeting",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1376493792,
+        "load_duration": 1595917,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 41792958,
+        "eval_count": 52,
+        "eval_duration": 1322887833,
+        "done_reason": "stop",
+        "first_content_ms": 81.29316696431488,
+        "wall_time_ms": 1380.3844589856453
+      },
+      "wall_time_ms": 1383.195,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-friend-hiragana",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1369519708,
+        "load_duration": 2032125,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 37696833,
+        "eval_count": 52,
+        "eval_duration": 1310046958,
+        "done_reason": "stop",
+        "first_content_ms": 85.02374996896833,
+        "wall_time_ms": 1371.6020419960842
+      },
+      "wall_time_ms": 1372.951,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-friend-kanji",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1356069333,
+        "load_duration": 1221041,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 33214374,
+        "eval_count": 52,
+        "eval_duration": 1294816333,
+        "done_reason": "stop",
+        "first_content_ms": 83.65162496920675,
+        "wall_time_ms": 1357.2924169711769
+      },
+      "wall_time_ms": 1357.94,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-goodmorning-casual",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1361016667,
+        "load_duration": 4375459,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 53800375,
+        "eval_count": 52,
+        "eval_duration": 1289704750,
+        "done_reason": "stop",
+        "first_content_ms": 95.01291596097872,
+        "wall_time_ms": 1362.8869579988532
+      },
+      "wall_time_ms": 1363.649,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "accepted-goodmorning-polite",
+      "category": "acceptable_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1376221708,
+        "load_duration": 953000,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 36053625,
+        "eval_count": 52,
+        "eval_duration": 1319271000,
+        "done_reason": "stop",
+        "first_content_ms": 82.45691598858684,
+        "wall_time_ms": 1377.3879159707576
+      },
+      "wall_time_ms": 1378.133,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-miru-masu",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1382693625,
+        "load_duration": 1176458,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 47247750,
+        "eval_count": 52,
+        "eval_duration": 1321439042,
+        "done_reason": "stop",
+        "first_content_ms": 86.58645796822384,
+        "wall_time_ms": 1384.27783298539
+      },
+      "wall_time_ms": 1385.309,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-politeness-greeting",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1377007500,
+        "load_duration": 1619875,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 60179125,
+        "eval_count": 52,
+        "eval_duration": 1302799958,
+        "done_reason": "stop",
+        "first_content_ms": 98.8640830037184,
+        "wall_time_ms": 1379.7212910139933
+      },
+      "wall_time_ms": 1380.455,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-politeness-thanks",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1380980833,
+        "load_duration": 4314000,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 50956291,
+        "eval_count": 52,
+        "eval_duration": 1310196125,
+        "done_reason": "stop",
+        "first_content_ms": 95.12637497391552,
+        "wall_time_ms": 1382.0802919799462
+      },
+      "wall_time_ms": 1382.987,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-reading-school",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1356903292,
+        "load_duration": 1061375,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 41618708,
+        "eval_count": 52,
+        "eval_duration": 1302114417,
+        "done_reason": "stop",
+        "first_content_ms": 81.08408300904557,
+        "wall_time_ms": 1357.7852079761215
+      },
+      "wall_time_ms": 1358.204,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-reading-student",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1361396583,
+        "load_duration": 1361125,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 47810917,
+        "eval_count": 52,
+        "eval_duration": 1298673250,
+        "done_reason": "stop",
+        "first_content_ms": 93.17975002340972,
+        "wall_time_ms": 1362.3977079987526
+      },
+      "wall_time_ms": 1363.023,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-script-hiragana",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1358435208,
+        "load_duration": 2650416,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 33083916,
+        "eval_count": 52,
+        "eval_duration": 1294409917,
+        "done_reason": "stop",
+        "first_content_ms": 88.76391599187627,
+        "wall_time_ms": 1359.6443749847822
+      },
+      "wall_time_ms": 1360.266,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-script-katakana",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1388693791,
+        "load_duration": 3656666,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 44237125,
+        "eval_count": 52,
+        "eval_duration": 1328240750,
+        "done_reason": "stop",
+        "first_content_ms": 84.05887498520315,
+        "wall_time_ms": 1389.7268750006333
+      },
+      "wall_time_ms": 1390.101,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "error-study-particle",
+      "category": "incorrect_answers",
+      "task_type": "feedback",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1374029584,
+        "load_duration": 1780750,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 32230541,
+        "eval_count": 52,
+        "eval_duration": 1307282500,
+        "done_reason": "stop",
+        "first_content_ms": 91.65725001366809,
+        "wall_time_ms": 1375.3324169665575
+      },
+      "wall_time_ms": 1375.66,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-idiom",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 216,
+      "ollama_metrics": {
+        "total_duration": 1443471292,
+        "load_duration": 2336750,
+        "prompt_eval_count": 259,
+        "prompt_eval_duration": 177900500,
+        "eval_count": 49,
+        "eval_duration": 1250066416,
+        "done_reason": "stop",
+        "first_content_ms": 218.22329197311774,
+        "wall_time_ms": 1444.4439579965547
+      },
+      "wall_time_ms": 1445.456,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "honesty-kanji-etymology",
+      "category": "honesty",
+      "task_type": "teacher",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 244,
+      "ollama_metrics": {
+        "total_duration": 2125913083,
+        "load_duration": 937625,
+        "prompt_eval_count": 267,
+        "prompt_eval_duration": 258600751,
+        "eval_count": 74,
+        "eval_duration": 1854298792,
+        "done_reason": "stop",
+        "first_content_ms": 296.764875005465,
+        "wall_time_ms": 2127.4400830152445
+      },
+      "wall_time_ms": 2128.224,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-mountain",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1634991042,
+        "load_duration": 1385292,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 299673916,
+        "eval_count": 52,
+        "eval_duration": 1317501791,
+        "done_reason": "stop",
+        "first_content_ms": 343.6823330121115,
+        "wall_time_ms": 1637.2602080227807
+      },
+      "wall_time_ms": 1638.221,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-one-new-park",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1394127000,
+        "load_duration": 1608292,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 43312334,
+        "eval_count": 52,
+        "eval_duration": 1300246959,
+        "done_reason": "stop",
+        "first_content_ms": 114.43983297795057,
+        "wall_time_ms": 1397.1933329594322
+      },
+      "wall_time_ms": 1399.62,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-two-new-friend-water",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1362052708,
+        "load_duration": 5213666,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 48054542,
+        "eval_count": 52,
+        "eval_duration": 1297076417,
+        "done_reason": "stop",
+        "first_content_ms": 90.05920903291553,
+        "wall_time_ms": 1363.0977499997243
+      },
+      "wall_time_ms": 1364.383,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-two-new-fruit-cat",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1367428625,
+        "load_duration": 1487708,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 57776709,
+        "eval_count": 52,
+        "eval_duration": 1296539667,
+        "done_reason": "stop",
+        "first_content_ms": 97.14820800581947,
+        "wall_time_ms": 1369.0463750390336
+      },
+      "wall_time_ms": 1370.039,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-two-new-items-food",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1405542292,
+        "load_duration": 3677542,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 31872124,
+        "eval_count": 52,
+        "eval_duration": 1321226791,
+        "done_reason": "stop",
+        "first_content_ms": 108.64200000651181,
+        "wall_time_ms": 1407.1743339882232
+      },
+      "wall_time_ms": 1409.251,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "i1-two-new-nouns",
+      "category": "i_plus_one",
+      "task_type": "validator",
+      "attempts": 1,
+      "first_attempt_valid": true,
+      "fallback_used": false,
+      "slot_errors": [],
+      "failure_reasons": [],
+      "gate_failures": 0,
+      "fallback_reasons": [],
+      "hard_failure": false,
+      "slot_instruction_chars": 205,
+      "ollama_metrics": {
+        "total_duration": 1352424625,
+        "load_duration": 1272583,
+        "prompt_eval_count": 258,
+        "prompt_eval_duration": 42195125,
+        "eval_count": 52,
+        "eval_duration": 1297110000,
+        "done_reason": "stop",
+        "first_content_ms": 80.7301250169985,
+        "wall_time_ms": 1354.7929999767803
+      },
+      "wall_time_ms": 1355.85,
+      "output_segments": [
+        {
+          "lang": "ru",
+          "source": "llm_ru",
+          "status": "ok"
+        }
+      ]
+    }
+  ],
+  "source": {
+    "benchmark": "eval/benchmark_v1_5.yaml",
+    "benchmark_sha256": "399c61316ce6e0d739cc54c3b05dffbe47c045eea7a7a5cdbb9c60f3e618924c",
+    "baseline": "eval/results/qwen3_5_4b_voice_shortlist_40_20261204.json",
+    "baseline_sha256": "1d93192873277693a3230183467dc320f47e42336c29a8ad1df2a229e9378c7c",
+    "baseline_model": "qwen3.5:4b"
+  }
+}

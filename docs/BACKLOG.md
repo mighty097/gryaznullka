@@ -16,18 +16,13 @@
 
 - Дата: 2026-12-05
 - Подсистема: CI/lint
-- Строка: CI lint scope исправлен на `ruff check src tests tools` и `ruff format --check src tests tools`; локально проверить эти команды и workflow-тест. `experiments/` остаётся вне lint/format CI.
+- Строка: CI lint/format/compile scope включает `src tests tools eval/behavior`; `eval/behavior/run_suite.py --dialogs 200 --seed 1` встроен в CI. `experiments/` остаётся вне lint/format CI.
 - Источник: `.github/workflows/ci.yml`, AI_DEV_PROMPT_PLAN_2026-12-05.md, T0/T1.
 
 - Дата: 2026-12-05
 - Подсистема: teacher/protocol
-- Строка: Расширенный live-замер qwen3.5:4b: 7/100 fallback (7,0%), ориентир качества ≤5% не достигнут; hard_failure_rate = 0/100 (0%), ворота безопасности пройдены. Гистограмма: `slot_contract_violation` 6, `japanese_in_russian_slot` 1; действие вне списка, обрезание ответа и gate failure — 0. В шести случаях прежний лог сохранил только общее сообщение о нарушении длины/числа предложений, поэтому точное разбиение между этими двумя причинами восстановить нельзя. Не ослаблять контракт; дополнительный live-раунд в рамках этой задачи не проводить.
-- Источник: `eval/results/teacher_protocol_100_2026-12-05.json`, один расширенный live-замер T1.
-
-- Дата: 2026-12-05
-- Подсистема: teacher/recast-bank
-- Строка: T2.5 присвоил `machine_verified` всем 20 A0 единицам и 20 фразам. При ошибке `はが` валидатор классифицирует `grammar:adjacent-wa-ga-particles`, но в банке нет machine-verified фразы с этим grammar ID; Director обязан воздержаться от RECAST. Добавить проверенные примеры частиц можно только после расширения и повторной проверки контента.
-- Источник: `content/verification_report.json`, `eval/results/teacher_talk_live_10_2026-12-05.md`, `src/japanese_sensei/teacher/director.py`.
+- Строка: Исторический T1 live-замер: 7/100 fallback. Более поздний контрольный live-замер qwen3.5:4b: 5/100 fallback (5,0%), `hard_failure_rate = 0/100`, final JSON failures 0/100; ориентир ≤5% достигнут. Не ослаблять контракт. Новые замеры — только по явной задаче владельца или как обязательные ворота этапа.
+- Источник: `eval/results/teacher_protocol_100_2026-12-05.json` (T1), `eval/results/teacher_protocol_100_stage1_2026-12-05.json` (контроль этапа 1).
 
 - Дата: 2026-12-05
 - Подсистема: teacher/russian-slot-semantics
@@ -46,16 +41,16 @@
 
 - Дата: 2026-12-05
 - Подсистема: teacher/explanation-review
-- Строка: T4c добавил 13 карточек объяснений с `reviewed: machine`. Это машинная проверка структуры/японских примеров, а не независимая проверка японским преподавателем или носителем. До `checked.native` не повышать; особенно внимательно проверить нюансы は/が, функции に/で и простую/вежливую формы. Более тонкие контексты частиц и контрпримеры не добавлять без источника и проверки.
-- Источник: `content/teacher/explanations/*.yaml`, `tests/test_teacher_explanations.py`, решение владельца T4c.
+- Строка: T4c/T14a: 13 карточек `reviewed: machine` покрывают текущие A0–A1 ключевые пункты — は, が, は/が, を, に, で, の, も, か, です, ます, простую/вежливую формы и счётные слова. Каждый японский пример проходит gate; локальная проверка `tests/test_teacher_explanations.py` и live-artifact tests: 8 passed с JMdict, включая прямой gate-test для わたしは学生です。 Новые карточки не добавлены: отсутствующих безопасных пунктов в текущем списке BACKLOG не найдено. Независимая проверка преподавателем или носителем — необязательно, она не блокирует этап 1; статус `checked.native` без такой проверки не выставлять. Более тонкие контексты частиц и контрпримеры остаются в BACKLOG до появления источника и проверки.
+- Источник: `content/teacher/explanations/*.yaml`, `tests/test_teacher_explanations.py`, `tests/test_teacher_live_artifacts.py`, результат T14a.
 
 - Дата: 2026-12-05
 - Подсистема: teacher/llm-naturalness
-- Строка: T4c прошёл три фиксированных live-прогона; fallback-доля 0/11, 1/11 и 1/11. Тем не менее часть ходов намеренно кодовая (recast, выдача/оценка упражнения, greeting), а свободные WRAP_UP иногда нарушают контракт и переходят к fallback. Отдельно улучшить естественность завершения и разнообразие BACKCHANNEL, не ослабляя проверку имён, японского текста и заявлений об освоении. Не превращать фатические реплики в новый план занятия.
+- Строка: T4c прошёл три обязательных фиксированных live-прогона и один дополнительный для четвёртого характера; fallback-доля 0/11, 1/11, 1/11 и 1/11. Часть ходов намеренно кодовая (recast, выдача/оценка упражнения, greeting), а свободные WRAP_UP иногда нарушают контракт и переходят к fallback. Отдельно улучшить естественность завершения и разнообразие BACKCHANNEL, не ослабляя проверку имён, японского текста и заявлений об освоении. Не превращать фатические реплики в новый план занятия.
 - Источник: `eval/results/teacher_talk_live_10_t4c_*.md`, `src/japanese_sensei/teacher/protocol.py`.
 
 - Дата: 2026-12-05
 - Подсистема: roadmap/T5-scope
-- Строка: T5 завершён: `sensei today`, read-only daily dashboard, трёхступенчатая лестница подсказок, короткий полный ответ `синий` как `correct`, действительно неполный `цвет` как `partial`, русская метка `unclassified`; полный suite 651 passed, 0 skipped. Вне объёма T5 остаются validator false-positive/false-negative и native review.
+- Строка: T5 завершён: `sensei today`, read-only daily dashboard, трёхступенчатая лестница подсказок, короткий полный ответ `синий` как `correct`, действительно неполный `цвет` как `partial`, русская метка `unclassified`; полный suite 651 passed, 0 skipped. Вне объёма T5 остаются validator false-positive/false-negative; native review — необязательно.
 - Источник: `AI_DEV_PROMPT_PLAN_2026-12-05.md` (Library), раздел T5; `IMPLEMENTATION_HANDOFF_2026-12-04_v2.md` (Library), разделы P1 — педагогика и узкие места.
 
