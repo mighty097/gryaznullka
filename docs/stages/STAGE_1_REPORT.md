@@ -111,6 +111,8 @@ Director распознаёт:
 ## Git log
 
 ```text
+d4775fc fix: explain unavailable novice topic selection
+d1a0377 docs: refresh stage one git log
 50b51ea docs: use uv commands for first-run instructions
 7ef17bc docs: record stage one verification commits
 106bfa6 docs: keep stage one reopened for owner acceptance
@@ -136,6 +138,7 @@ e6d96ba fix: accept concise full A0 color answers
 УЧИТЕЛЬ> RU> Темы на выбор: 1) Первые звуки хираганы.
 УЧИТЕЛЬ> RU> Привет. Выбери тему из списка, и начнём с короткого задания.
 УЧЕНИК> 2
+УЧИТЕЛЬ> RU> Сейчас доступна только тема 1. Начнём с неё — сначала освоим азбуку.
 УЧИТЕЛЬ> JA> あ (проверено машиной)
 УЧИТЕЛЬ> RU> Начнём с задания: Выбери приблизительное звучание знака.
 УЧЕНИК> ao
@@ -163,7 +166,7 @@ e6d96ba fix: accept concise full A0 color answers
 ## Russian slot source audit
 
 - `turn=0 move=GREET_AND_PROPOSE_TOPIC ru_source=template:ok,template:ok`
-- `turn=1 move=START_TOPIC ru_source=template:ok`
+- `turn=1 move=START_TOPIC ru_source=template:ok,template:ok`
 - `turn=2 move=EVALUATE_EXERCISE ru_source=template:ok`
 - `turn=3 move=ADAPT_INPUT ru_source=template:ok`
 - `turn=4 move=CLARIFY ru_source=template:ok`
@@ -175,7 +178,6 @@ e6d96ba fix: accept concise full A0 color answers
 - `turn=10 move=CLARIFY ru_source=template:ok`
 
 Exit code: `130`. Learner DB: temporary test database, deleted after run.
-Note: `qwen3.5:4b` was the configured model. These particular turns were resolved by deterministic Director actions and verified-content templates, so no model-generated Russian slot was needed in this exact replay. Raw model-slot generations are measured separately in `russian_slot_model_benchmark_2026-12-06.json`.
 ```
 
 ### qwen3.5:9b
@@ -188,6 +190,7 @@ Note: `qwen3.5:4b` was the configured model. These particular turns were resolve
 УЧИТЕЛЬ> RU> Темы на выбор: 1) Первые звуки хираганы.
 УЧИТЕЛЬ> RU> Привет. Выбери тему из списка, и начнём с короткого задания.
 УЧЕНИК> 2
+УЧИТЕЛЬ> RU> Сейчас доступна только тема 1. Начнём с неё — сначала освоим азбуку.
 УЧИТЕЛЬ> JA> あ (проверено машиной)
 УЧИТЕЛЬ> RU> Начнём с задания: Выбери приблизительное звучание знака.
 УЧЕНИК> ao
@@ -212,9 +215,21 @@ Note: `qwen3.5:4b` was the configured model. These particular turns were resolve
 УЧЕНИК> ^C
 УЧИТЕЛЬ> Беседа прервана. Ходы сохранены.
 
-Exit code: `130`. Learner DB: temporary test database, deleted after run.
+## Russian slot source audit
 
-Note: `qwen3.5:9b` was the configured model. These particular turns were resolved by deterministic Director actions and verified-content templates, so no model-generated Russian slot was needed in this exact replay. Raw model-slot generations are measured separately in `russian_slot_model_benchmark_2026-12-06.json`.
+- `turn=0 move=GREET_AND_PROPOSE_TOPIC ru_source=template:ok,template:ok`
+- `turn=1 move=START_TOPIC ru_source=template:ok,template:ok`
+- `turn=2 move=EVALUATE_EXERCISE ru_source=template:ok`
+- `turn=3 move=ADAPT_INPUT ru_source=template:ok`
+- `turn=4 move=CLARIFY ru_source=template:ok`
+- `turn=5 move=CLARIFY ru_source=template:fallback`
+- `turn=6 move=SHOW_ANSWER ru_source=template:ok`
+- `turn=7 move=START_EXERCISE ru_source=template:ok`
+- `turn=8 move=RETURN_TO_TASK ru_source=template:ok`
+- `turn=9 move=RETURN_TO_TASK ru_source=template:fallback`
+- `turn=10 move=CLARIFY ru_source=template:ok`
+
+Exit code: `130`. Learner DB: temporary test database, deleted after run.
 ```
 
 
