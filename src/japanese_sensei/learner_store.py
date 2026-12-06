@@ -379,13 +379,17 @@ class LearnerStore:
             or not isinstance(segment["lang"], str)
             or segment["lang"] not in {"ru", "ja"}
             or not isinstance(segment["source"], str)
-            or segment["source"] not in {"bank", "template", "gated", "llm_ru"}
+            or segment["source"]
+            not in {"bank", "template", "gated", "gated_ja", "llm", "llm_ru", "tool"}
             or not isinstance(segment["status"], str)
             or segment["status"] not in {"ok", "fallback"}
             or not isinstance(segment["text"], str)
             or not segment["text"].strip()
-            or (segment["lang"] == "ja" and segment["source"] == "llm_ru")
-            or (segment["lang"] == "ru" and segment["source"] not in {"llm_ru", "template"})
+            or (segment["lang"] == "ja" and segment["source"] in {"llm", "llm_ru", "tool"})
+            or (
+                segment["lang"] == "ru"
+                and segment["source"] not in {"llm", "llm_ru", "template", "tool"}
+            )
             for segment in segments
         ):
             raise ValueError("dialog turn segments do not match the storage contract")

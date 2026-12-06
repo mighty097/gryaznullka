@@ -1,4 +1,4 @@
-"""Terminal conversation loop driven by the deterministic Director."""
+"""Interactive teacher conversation with a model-led dialogue and code-owned learning tools."""
 
 from __future__ import annotations
 
@@ -16,8 +16,14 @@ from japanese_sensei.grammar_catalog import load_grammar_catalog
 from japanese_sensei.japanese_validator import JapaneseValidator
 from japanese_sensei.learner_store import LearnerStore
 from japanese_sensei.lesson_runner import evaluate_answer_outcome
-from japanese_sensei.model_gateway import OllamaChatClient
 from japanese_sensei.skills import skill_for_exercise
+from japanese_sensei.teacher.conversation import (
+    ConversationClient,
+    ConversationEngine,
+    ConversationError,
+    ConversationUnavailableError,
+    OllamaConversationClient,
+)
 from japanese_sensei.teacher.director import (
     DirectorState,
     Move,
@@ -36,6 +42,7 @@ from japanese_sensei.teacher.protocol import (
     compose_turn,
     gate_japanese,
 )
+from japanese_sensei.teacher.tools import LearningTools
 from japanese_sensei.teacher.topics import load_topics, propose_topics
 
 _JAPANESE_RE = re.compile(r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u9fff\uf900-\ufaff]")
@@ -427,6 +434,193 @@ class TalkResult:
     final_state: DirectorState
     humor_samples: tuple[dict[str, Any], ...] = ()
     turn_metrics: tuple[dict[str, Any], ...] = ()
+
+
+def _run_conversation_loop(
+    learner: LearnerStore,
+    *,
+    session_id: str,
+    state: DirectorState,
+    input_fn: Callable[[str], str],
+    output_fn: Callable[[str], None],
+    model: str,
+    persona: dict[str, Any],
+    validator: JapaneseValidator | None,
+    known_terms: set[str],
+    verified_bank: list[dict[str, Any]],
+    lookup_bank: list[dict[str, Any]],
+    explanation_cards: list[dict[str, Any]],
+    selected_topic: dict[str, Any] | None,
+    topic_proposals: list[dict[str, Any]],
+    client: ConversationClient,
+    mode: str = "conversation",
+    lesson_minutes: int = 15,
+) -> TalkResult:
+    toolbox = LearningTools(
+        learner,
+        session_id=session_id,
+        validator=validator,
+        verified_bank=verified_bank,
+        lookup_bank=lookup_bank,
+        topic_units={
+            str(item.get("id", "")): list(item.get("unit_ids", []))
+            for item in topic_proposals
+            if item.get("id")
+        },
+        selected_topic_id=str(selected_topic.get("id")) if selected_topic else None,
+        grammar_cards=explanation_cards,
+        known_terms=known_terms,
+    )
+    engine = ConversationEngine(
+        client,
+        model=model,
+        tool_handlers=toolbox.handlers(),
+        validator=validator,
+        known_terms=known_terms,
+    )
+    turn_metrics: list[dict[str, Any]] = []
+    turn_count = 0
+    topic_title = selected_topic.get("title_ru") if selected_topic else None
+    available_topics = [
+        {"id": item.get("id", ""), "title": item.get("title_ru", "")}
+        for item in topic_proposals[:3]
+    ]
+
+    def lesson_state() -> dict[str, Any]:
+        active = None if toolbox.active_exercise_completed else toolbox.active_exercise
+        return {
+            "level": str((learner.get_profile() or {}).get("current_level", "A0")),
+            "topic": topic_title,
+            "available_topics": available_topics,
+            "default_topic_id": str(selected_topic.get("id")) if selected_topic else None,
+            "open_exercise": (
+                {
+                    "id": active.get("id"),
+                    "unit_id": active.get("unit_id"),
+                    "prompt_ru": active.get("prompt_ru"),
+                    "prompt_ja": active.get("prompt_ja"),
+                    "answer_mode": active.get("answer_mode", "text"),
+                    "response_instructions": active.get("response_instructions"),
+                    "choices": active.get("choices", []),
+                }
+                if active
+                else None
+            ),
+            "weak_spots": [
+                item.get("tag", "") for item in learner.list_recent_mistakes(days=14, limit=3)
+            ],
+            "due_review_count": len(learner.list_due_cards(limit=50)),
+            "mode": mode,
+            "lesson_minutes": lesson_minutes,
+            "exercise_target": 3 if lesson_minutes <= 10 else 4 if lesson_minutes <= 20 else 5,
+            "completed_exercises": len(toolbox.checked_answers),
+            "progress_facts": list(toolbox.checked_answers),
+        }
+
+    def director_advice() -> str:
+        if toolbox.active_exercise and not toolbox.active_exercise_completed:
+            return "Продолжай открытое упражнение, если ученик не сменил тему вопросом."
+        if topic_title:
+            return f"Можно предложить доступную тему «{topic_title}», но не навязывай её."
+        if mode == "lesson":
+            return "Предложи начать с одного доступного упражнения через next_exercise."
+        return "Сначала уточни интерес ученика и предложи только доступные темы."
+
+    def emit(result: Any) -> None:
+        nonlocal turn_count
+        output_fn(f"RU> {result.text}")
+        ru_text = _JAPANESE_RE.sub("", result.text).strip()
+        stored_segments: list[dict[str, str]] = []
+        if ru_text:
+            stored_segments.append(
+                {"lang": "ru", "text": ru_text, "source": "llm_ru", "status": "ok"}
+            )
+        for fragment in result.japanese_fragments:
+            stored_segments.append(
+                {"lang": "ja", "text": fragment, "source": "gated_ja", "status": "ok"}
+            )
+        if stored_segments:
+            learner.record_dialog_turn(
+                session_id,
+                turn_count,
+                "LLM_CONVERSATION" if not result.tool_calls else "LLM_TOOL_CONVERSATION",
+                stored_segments,
+            )
+        turn_metrics.append(
+            {
+                "turn_index": turn_count,
+                "sources": list(result.sources),
+                "tool_names": list(result.tool_names),
+                "tool_calls": result.tool_calls,
+                "tool_results": list(result.tool_results),
+                "open_exercise_id": (
+                    str(toolbox.active_exercise.get("id")) if toolbox.active_exercise else None
+                ),
+                "regenerations": result.regenerations,
+                "removed_phrases": list(result.removed_phrases),
+                "removed_sentences": list(result.removed_sentences),
+                "japanese_fragments": list(result.japanese_fragments),
+                "metrics": list(result.metrics),
+            }
+        )
+        turn_count += 1
+
+    def safe_reply(learner_input: str | None) -> Any | None:
+        nonlocal turn_count
+        try:
+            return engine.reply(
+                learner_input,
+                persona_prompt=str(persona.get("character_prompt", "")),
+                lesson_state=lesson_state(),
+                director_advice=director_advice(),
+                mode=mode,
+            )
+        except ConversationUnavailableError:
+            raise
+        except ConversationError as exc:
+            output_fn(
+                "RU> Не удалось подготовить безопасный ответ. Попробуем переформулировать вопрос."
+            )
+            turn_metrics.append(
+                {
+                    "turn_index": turn_count,
+                    "sources": ["safety_error"],
+                    "error": str(exc),
+                    "tool_calls": 0,
+                    "regenerations": 0,
+                    "removed_phrases": [],
+                    "removed_sentences": [],
+                    "japanese_fragments": [],
+                    "metrics": [],
+                }
+            )
+            turn_count += 1
+            return None
+
+    try:
+        initial = safe_reply(None)
+        if initial is not None:
+            emit(initial)
+        while initial is not None:
+            try:
+                learner_input = input_fn("")
+            except EOFError:
+                break
+            if not learner_input.strip():
+                continue
+            if re.fullmatch(
+                r"\[(?:UP|DOWN|LEFT|RIGHT|HOME|END|PAGEUP|PAGEDOWN)\]",
+                learner_input.strip(),
+                re.IGNORECASE,
+            ):
+                continue
+            response = safe_reply(learner_input)
+            if response is None:
+                break
+            emit(response)
+    finally:
+        learner.finish_session(session_id, f"Диалоговых ходов: {turn_count}")
+    return TalkResult(session_id, turn_count, state, turn_metrics=tuple(turn_metrics))
 
 
 def classify_learner_japanese(
@@ -1184,7 +1378,7 @@ def run_talk(
     output_fn: Callable[[str], None],
     seed: int = 1,
     fake_llm: bool = True,
-    model: str = "qwen3.5:4b",
+    model: str = "qwen3.5:9b",
     ollama_url: str = "http://127.0.0.1:11434",
     persona: dict[str, Any] | None = None,
     validator: JapaneseValidator | None = None,
@@ -1193,7 +1387,12 @@ def run_talk(
     show_machine_label: bool = False,
     topic_catalog: list[dict[str, Any]] | None = None,
     llm_client: ChatClient | None = None,
+    conversation_client: ConversationClient | None = None,
+    mode: str = "conversation",
+    lesson_minutes: int = 15,
 ) -> TalkResult:
+    if mode not in {"conversation", "lesson"}:
+        raise ValueError("Conversation mode must be 'conversation' or 'lesson'")
     profile = learner.get_profile() or {"current_level": "A0", "preferences": {}}
     if persona is None:
         preferences = profile.get("preferences", {})
@@ -1207,7 +1406,7 @@ def run_talk(
         tuning = preferences.get("teacher_tuning", {}) if isinstance(preferences, dict) else {}
         persona = compile_character(character, tuning=tuning)
     humor_style = load_humor_style()
-    llm = llm_client or (FakeTeacherLLM() if fake_llm else OllamaChatClient(base_url=ollama_url))
+    llm = llm_client or (FakeTeacherLLM() if fake_llm else None)
     level = str(profile.get("current_level", "A0"))
     state = DirectorState(
         seed=seed,
@@ -1351,7 +1550,7 @@ def run_talk(
     turn_metrics: list[dict[str, Any]] = []
     recent_teacher_replies: list[str] = []
     session_id = learner.start_session(
-        "conversation",
+        "lesson" if mode == "lesson" else "conversation",
         focus=(proposals[0]["id"] if proposals else "terminal conversation"),
         model_provider="fake" if fake_llm else "ollama",
         model_name="fake-llm" if fake_llm else model,
@@ -1359,6 +1558,47 @@ def run_talk(
     turn_count = 0
     stagnant_turns = 0
     stagnation_stage = 0
+
+    if not fake_llm and llm_client is None:
+        try:
+            return _run_conversation_loop(
+                learner,
+                session_id=session_id,
+                state=state,
+                input_fn=input_fn,
+                output_fn=output_fn,
+                model=model,
+                persona=persona,
+                validator=validator,
+                known_terms=known_terms or set(),
+                verified_bank=verified_bank_items,
+                lookup_bank=verified_bank_all,
+                explanation_cards=explanation_cards,
+                selected_topic=memory.get("selected_topic"),
+                topic_proposals=proposals,
+                client=conversation_client or OllamaConversationClient(base_url=ollama_url),
+                mode=mode,
+                lesson_minutes=lesson_minutes,
+            )
+        except ConversationUnavailableError:
+            output_fn("Локальная модель не ответила. Временно включаю аварийный режим учителя.")
+            return run_talk(
+                learner,
+                input_fn=input_fn,
+                output_fn=output_fn,
+                seed=seed,
+                fake_llm=True,
+                model=model,
+                ollama_url=ollama_url,
+                persona=persona,
+                validator=validator,
+                known_terms=known_terms,
+                verified_bank=verified_bank,
+                show_machine_label=show_machine_label,
+                topic_catalog=topic_catalog,
+                mode=mode,
+                lesson_minutes=lesson_minutes,
+            )
 
     def emit_turn(learner_input: str) -> Move:
         nonlocal state, turn_count, last_humor, stagnant_turns, stagnation_stage

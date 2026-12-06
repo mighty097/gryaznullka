@@ -232,7 +232,7 @@ def _talk_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--persona", type=Path)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--fake-llm", action="store_true", help="offline deterministic fake model")
-    parser.add_argument("--model", default="qwen3.5:4b")
+    parser.add_argument("--model", default="qwen3.5:9b")
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument(
         "--machine-label",
@@ -252,7 +252,7 @@ def _today_parser(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--level", default=None)
     parser.add_argument("--minutes", type=int, default=15)
     parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--model", default="qwen3.5:4b")
+    parser.add_argument("--model", default="qwen3.5:9b")
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--preview-drafts", action="store_true")
     parser.add_argument(
@@ -260,6 +260,54 @@ def _today_parser(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="автономные реплики Director без обращения к Ollama",
     )
+
+
+def _verified_teacher_bank(source: Path) -> tuple[list[dict[str, object]], set[str]]:
+    bank: list[dict[str, object]] = []
+    known_terms: set[str] = set()
+    for source_unit in load_content(source):
+        data = source_unit.data
+        metadata = data["metadata"]
+        machine = metadata.get("machine_verification", {})
+        unit_hash = machine_content_hash(data)
+        if (
+            metadata.get("publication_status") != "machine_verified"
+            or machine.get("status") != "machine_verified"
+            or machine.get("content_hash") != unit_hash
+        ):
+            continue
+        terms = {data["headword"]} if data.get("headword") else set()
+        for pattern in data["patterns"]:
+            phrase_machine = pattern["checked"].get("machine", {})
+            if (
+                phrase_machine.get("status") != "machine_verified"
+                or phrase_machine.get("content_hash") != unit_hash
+            ):
+                continue
+            phrase_terms = terms | {
+                value for value in (pattern.get("ja"), pattern.get("kana")) if value
+            }
+            bank.append(
+                {
+                    "unit_id": data["id"],
+                    "unit_type": data["type"],
+                    "title_ru": data["title_ru"],
+                    "prerequisites": list(data["prerequisites"]),
+                    "unit_status": "machine_verified",
+                    "phrase_status": "machine_verified",
+                    "ja": pattern["ja"],
+                    "grammar_pattern_id": pattern.get("grammar_pattern_id"),
+                    "headword": data.get("headword", ""),
+                    "kana": data.get("kana", ""),
+                    "meaning_ru": data.get("meaning_ru", ""),
+                    "explanation_ru": data.get("explanation_ru", ""),
+                    "exercises": data.get("exercises", []),
+                    "terms": sorted(phrase_terms),
+                }
+            )
+            known_terms.update(phrase_terms)
+        known_terms.update(terms)
+    return bank, known_terms
 
 
 def main(
@@ -504,6 +552,7 @@ def main(
                             {
                                 "unit_id": source_unit.data["id"],
                                 "unit_type": source_unit.data["type"],
+                                "title_ru": source_unit.data["title_ru"],
                                 "prerequisites": list(source_unit.data["prerequisites"]),
                                 "unit_status": "machine_verified",
                                 "phrase_status": "machine_verified",
@@ -737,6 +786,27 @@ def main(
             try:
                 profile = learner.get_profile()
                 level = args.level or (profile["current_level"] if profile else "A0")
+                if args.command == "today" and not args.fake_llm:
+                    source_content = Path(__file__).resolve().parents[2] / "content" / "levels"
+                    verified_bank, known_terms = _verified_teacher_bank(source_content)
+                    dictionary = DictionaryRepository(args.dictionary_db)
+                    validator = JapaneseValidator(dictionary)
+                    result = run_talk(
+                        learner,
+                        input_fn=input_fn,
+                        output_fn=output_fn,
+                        seed=args.seed,
+                        fake_llm=False,
+                        model=args.model,
+                        ollama_url=args.ollama_url,
+                        validator=validator,
+                        known_terms=known_terms,
+                        verified_bank=verified_bank,
+                        mode="lesson",
+                        lesson_minutes=args.minutes,
+                    )
+                    output_fn(f"Дневной разговорный урок завершён. Ходов учителя: {result.turns}.")
+                    return 0
                 model_gateway = None
                 model_name = getattr(args, "model", None) if use_live_model else None
                 if model_name:
