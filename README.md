@@ -93,13 +93,11 @@ read-only сводка: число due-карточек, ближайшее вр
 
 ## Как попробовать
 
-Нужны Python 3.11+ и установленный [Ollama](https://ollama.com/). В терминале из
-корня проекта выполните:
+Нужны `uv`, Python 3.11+ и установленный [Ollama](https://ollama.com/). В терминале
+из корня проекта выполните:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
+uv sync --frozen --extra dev
 ollama pull qwen3.5:4b
 ```
 
@@ -113,7 +111,7 @@ ollama pull qwen3.5:4b
 
 ```bash
 export SENSEI_HOME="$HOME/Projects/japanese-sensei/data"
-python -c "from japanese_sensei.paths import default_data_dir; print(default_data_dir())"
+uv run python -c "from japanese_sensei.paths import default_data_dir; print(default_data_dir())"
 ```
 
 Текущий существующий файл прогресса: `~/Projects/japanese-sensei/data/learner.sqlite`.
@@ -121,12 +119,12 @@ python -c "from japanese_sensei.paths import default_data_dir; print(default_dat
 Точный путь, который будет использовать приложение, можно получить командой:
 
 ```bash
-python -c "from japanese_sensei.paths import default_data_dir; print(default_data_dir() / 'learner.sqlite')"
+uv run python -c "from japanese_sensei.paths import default_data_dir; print(default_data_dir() / 'learner.sqlite')"
 ```
 
 Для совершенно новой установки macOS без старых данных каталог по умолчанию —
 `~/Library/Application Support/Japanese Sensei/`; создайте базу ученика командой
-`python -m japanese_sensei.cli init`. Если в корне проекта уже есть локальные
+`uv run sensei init`. Если в корне проекта уже есть локальные
 базы/словарь, resolver сохраняет их в `data/`. `SENSEI_HOME` всегда имеет приоритет.
 
 Установите модель в Ollama (если её ещё нет):
@@ -140,13 +138,13 @@ ollama pull qwen3.5:4b
 Для беседы:
 
 ```bash
-python -m japanese_sensei.cli talk --model qwen3.5:4b
+uv run sensei talk --model qwen3.5:4b
 ```
 
 Для ежедневного занятия примерно на 12 минут:
 
 ```bash
-python -m japanese_sensei.cli today --minutes 12 --model qwen3.5:4b
+uv run sensei today --minutes 12 --model qwen3.5:4b
 ```
 
 Обе команды используют настоящую Ollama-модель по умолчанию. При необходимости
