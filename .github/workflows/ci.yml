@@ -53,14 +53,28 @@ jobs:
           --deselect=tests/test_lesson_runner.py::test_runner_introduces_linked_grammar_and_records_grammar_card_separately
           --deselect=tests/test_model_gateway.py::test_model_sentence_with_catalogued_noun_copula_is_labeled_as_limited_check
           --deselect=tests/test_model_gateway.py::test_feedback_correction_confidence_uses_catalogued_noun_copula
+          # These gate tests require the ignored local JMdict database; run them in the full local suite.
+          --deselect=tests/test_teacher_talk.py::test_adjacent_wa_ga_error_gets_code_built_gated_recast
+          --deselect=tests/test_teacher_talk.py::test_known_stative_particle_template_recasts_wo_to_ga_through_gate
+          --deselect=tests/test_teacher_talk.py::test_fake_talk_recasts_a_classified_particle_error_from_machine_verified_bank
+          --deselect=tests/test_teacher_explanations.py::test_every_authored_japanese_explanation_example_passes_gate
+          --deselect=tests/test_teacher_explanations.py::test_invalid_japanese_explanation_example_fails_closed
+          --deselect=tests/test_teacher_live_artifacts.py::test_t4c_wa_ga_recast_passes_the_live_japanese_gate
+          --deselect=tests/test_content_verification.py::test_a0_verification_report_covers_all_units_and_phrases
+          --deselect=tests/test_content_verification.py::test_machine_status_hash_is_invalidated_by_content_edit_and_can_be_reverified
+          --deselect=tests/test_content_verification.py::test_negative_control_rejects_ten_independently_corrupted_units
+          --deselect=tests/test_teacher_topics.py::test_topic_catalog_references_only_existing_content_db_units_and_grammar_ids
+
+      - name: Run deterministic teacher behavior suite (200 dialogues per character)
+        run: uv run python eval/behavior/run_suite.py --dialogs 200 --seed 1
 
       - name: Check lint and formatting
         run: |
-          uv run ruff check src tests tools
-          uv run ruff format --check src tests tools
+          uv run ruff check src tests tools eval/behavior
+          uv run ruff format --check src tests tools eval/behavior
 
       - name: Compile application, tests and tools
-        run: uv run python -m compileall -q src tests tools
+        run: uv run python -m compileall -q src tests tools eval/behavior
 
       - name: Check patch whitespace
         env:
